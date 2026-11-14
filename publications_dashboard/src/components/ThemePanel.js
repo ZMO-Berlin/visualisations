@@ -56,6 +56,8 @@ export class ThemePanel {
         this.describe = id => text(this.byId.get(id)?.description);
 
         this.map = new ThemeMap(this.mapBody, {
+            // d3 is a page global; handing it over keeps the map free of that assumption.
+            d3: window.d3,
             settings: this.settings, strings: this.strings, locale: this.locale, tooltip: this.tooltip,
             themeLabel: this.label, areaSlot: id => this.slotOf.get(id) ?? 8,
             onSelectTheme: id => this.store.toggle('theme', id)

@@ -410,7 +410,10 @@ free to read and unknown, so that "unknown" — not matched in OpenAlex — does
 not read as the headline.
 
 The thematic map names each theme at the centre of its densest cluster (a
-"Labels" button hides the names); the regions map lists under it the places it
+"Labels" button hides the names) and zooms and pans like the regions map — the
+buttons, drag and Ctrl/⌘ + scroll, or two fingers on a touch screen — with
+points that shrink as it grows and names held at a legible size, so more of
+them appear the closer one looks; the regions map lists under it the places it
 cannot draw — continents and world regions, which have no single location —
 with their counts; and the citation graph is fitted to its frame, with a key
 for colour, size and arrow.

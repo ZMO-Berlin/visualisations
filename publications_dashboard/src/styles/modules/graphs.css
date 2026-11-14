@@ -155,3 +155,43 @@
     color: var(--c-ink-soft);
     background: var(--c-surface-sunk);
 }
+
+/* ------------------------------------------------- Theme map: zoom and pan */
+
+/* One finger scrolls the page; two reach the map (see ThemeMap.js). */
+.map {
+    --k: 1;
+    cursor: grab;
+    touch-action: pan-x pan-y;
+}
+
+.map:active {
+    cursor: grabbing;
+}
+
+.panel--fullscreen .map {
+    touch-action: none;
+}
+
+/* Set by the zoom: the point radius in map units. Where CSS cannot size a
+   circle the attribute's radius stays, and points simply grow with the map. */
+.map--zoomed .map__point {
+    r: calc(var(--r) * 1px);
+}
+
+.map__point:hover {
+    stroke-width: calc(1.5px / var(--k));
+}
+
+/* Names keep their size on screen at any zoom, and a legible one on a narrow
+   map: --label is set by ThemeMap.js. */
+.map__label {
+    font-size: calc(15px * var(--label, 1));
+    stroke-width: calc(4px * var(--label, 1));
+}
+
+/* The zoom buttons take the corner; the names' switch moves to the other. */
+.map__labels-toggle {
+    right: auto;
+    left: var(--s-2);
+}
