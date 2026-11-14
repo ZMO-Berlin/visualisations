@@ -1,0 +1,187 @@
+/* The save menu and the open-access bar. */
+
+/* ------------------------------------------------------------ Save menu */
+
+/* The wrapper takes the place the save button had in a panel's head: the
+   button keeps its looks from enrichment.css, the wrapper its position. */
+.panel__save {
+    order: 2;
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    margin-left: auto;
+}
+
+.panel__save > .panel__export {
+    order: 0;
+    margin-left: 0;
+}
+
+.panel__save + .panel__fullscreen {
+    margin-left: calc(var(--s-2) - var(--s-4));
+}
+
+.fullscreen-row .panel__save + .panel__fullscreen {
+    margin-left: var(--s-2);
+}
+
+.panel__export[aria-expanded="true"] {
+    color: var(--c-brand);
+    border-color: var(--c-line-strong);
+}
+
+.panel__export--done {
+    color: var(--c-brand);
+    border-color: var(--c-brand);
+}
+
+/* Inside the panel rather than on <body>, so it opens on a panel shown on
+   the full screen too. Below the fixed filter dock (z-index 9), above the
+   charts of the panels that follow. */
+.save-menu {
+    position: absolute;
+    top: calc(100% + var(--s-1));
+    right: 0;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    min-width: 10rem;
+    padding: var(--s-1);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-sm);
+    box-shadow: var(--shadow-2);
+}
+
+.save-menu[hidden] {
+    display: none;
+}
+
+.save-menu--up {
+    top: auto;
+    bottom: calc(100% + var(--s-1));
+}
+
+.save-menu__item {
+    display: block;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-xs);
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    color: var(--c-ink);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.save-menu__item:hover,
+.save-menu__item:focus-visible {
+    background: var(--c-brand-tint);
+    color: var(--c-brand-strong);
+}
+
+.save-menu__item:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+}
+
+/* Read out, not shown: the trigger's tick or colour says the same. */
+.panel__save-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ Share bar */
+
+.share {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+}
+
+/* The 2px gaps show the surface between parts, so two neighbouring fills
+   never merge. */
+.share__bar {
+    display: flex;
+    gap: 2px;
+    height: 1.75rem;
+    border-radius: var(--r-xs);
+    overflow: hidden;
+}
+
+.share--part-1 { --share-fill: var(--c-brand); }
+.share--part-2 { --share-fill: var(--c-bar); }
+.share--part-3 { --share-fill: var(--c-brand-soft); }
+
+/* No answer is drawn as a well with a hairline, not a colour, so it reads
+   as the background the known parts stand on. */
+.share--recessive {
+    --share-fill: var(--c-surface-sunk);
+    --share-edge: var(--c-line-strong);
+}
+
+/* Selected is clay everywhere on the page, as on the ranked bars. */
+.share--selected { --share-fill: var(--c-bar-selected); --share-edge: transparent; }
+
+.share__segment {
+    display: block;
+    min-width: 2px;
+    background: var(--share-fill);
+    box-shadow: inset 0 0 0 1px var(--share-edge, transparent);
+    cursor: pointer;
+}
+
+.share__legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.share__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto 3.5rem;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0.3rem var(--s-1);
+    border-radius: var(--r-sm);
+    font-size: var(--text-sm);
+    color: var(--c-ink);
+    text-align: left;
+}
+
+.share__item:hover {
+    background: var(--c-surface-hover);
+}
+
+.share__swatch {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 2px;
+    background: var(--share-fill);
+    box-shadow: inset 0 0 0 1px var(--share-edge, transparent);
+}
+
+.share__count,
+.share__percent {
+    color: var(--c-ink-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.share__item.share--recessive .share__label {
+    color: var(--c-ink-muted);
+}
+
+.share__item.share--selected .share__label {
+    font-weight: var(--weight-medium);
+    color: var(--c-brand);
+}
+
+.share__item.share--selected .share__swatch {
+    box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3px var(--c-brand);
+}

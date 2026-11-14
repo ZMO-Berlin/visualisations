@@ -400,7 +400,29 @@ searched.
 A year slider under the timeline sets the same range as the From/To selects
 and zooms the timeline to it (a single clicked year keeps the whole axis);
 the author timelines are a heatmap on one scale; and every chart panel has a
-full-screen button. When the dashboard is embedded, the `<iframe>` needs
+full-screen button. The timeline and the small multiples carry a value axis, so
+a saved chart can be read without its tooltips. The themes, regions and
+languages over time tables are shaded by each cell's share of its period, up to
+the largest share among periods with at least ten publications (a single record
+that is all of 1994 would otherwise set the scale), and show only the periods
+inside the year filter. Open access is one bar divided into free to read, not
+free to read and unknown, so that "unknown" — not matched in OpenAlex — does
+not read as the headline.
+
+The thematic map names each theme at the centre of its densest cluster (a
+"Labels" button hides the names); the regions map lists under it the places it
+cannot draw — continents and world regions, which have no single location —
+with their counts; and the citation graph is fitted to its frame, with a key
+for colour, size and arrow.
+
+*Explore patterns* also holds four views added in November 2026: a map of the
+countries of co-authors' institutions (OpenAlex; Germany, ZMO's own country, is
+kept off the colour scale and its count stated), a themes × regions matrix
+whose cells filter to that pair, open access per year, and the share of
+co-authored publications with the mean number of authors per year. Years with
+fewer than ten publications are drawn pale and left out of the line; where most
+years of a selection are that thin, the two time views switch to five-year
+periods. When the dashboard is embedded, the `<iframe>` needs
 `allow="fullscreen"` for that button to appear.
 
 Filters are set from charts all the way down the page but cleared at the top,
@@ -878,9 +900,27 @@ publication timelines with clickable year counts, shared-publication lists for
 collaborator pairs, and expandable volume–chapter families. These views open on
 demand. The network includes encoding guidance and keeps its layout when only
 selection changes. Rankings exclude their own filter; the result list, CSV and
-timeline exports apply all filters. Timeline SVG/PNG exports show total dated
-records, carry the full selected scope, source and dataset identity, and explain
-that the latest year may be incomplete.
+timeline export apply all filters. The timeline SVG export shows total dated
+records, carries the full selected scope, source and dataset identity, and
+explains that the latest year may be incomplete.
+
+**Every chart can be saved.** The arrow button in a panel's head (and in each
+chart under *Explore patterns*, the citation graph and the co-authorship graph)
+opens a small menu: *PNG image*, *Copy image* (where the browser can put an
+image on the clipboard) and, for the timeline and the rankings, *Data (CSV)* —
+the plotted numbers, the whole ranking rather than the page on screen, with the
+dataset id and the selection in the last two columns. The picture is the chart
+exactly as it stands: the filters applied, the bar or theme selected, the page
+of a ranking, the zoom of a map. It is headed by the chart's title and the
+active filters in words, with the size of the selection, and footed by the
+source and the dataset id; the citation graph carries its OpenAlex caveat.
+`shared/snapshot.js` does not redraw anything: it clones the live chart, copies
+the page's own CSS rules (media queries decided against the real window) and
+the fonts the page has loaded into an SVG `<foreignObject>`, and rasterises
+that at twice the screen size. Controls and how-to hints — pager arrows, zoom
+and full-screen buttons, "click a cell to filter" — are left out (anything
+marked `data-no-export`), captions that explain an encoding are kept, and
+labels a ranking truncates on screen are written out in full.
 
 The word explorer has Cloud, Frequency list, Compare units and Source passages
 views. Comparison uses the **complete vocabulary**, including counts below the
@@ -915,8 +955,8 @@ intentional data change, run both relevant generators and
 `python data_prep/update_landing.py` before validation. NLTK is pinned to 3.10.3;
 3.10.1 incorrectly blocked dependencies inside a repository-local virtualenv.
 
-Serve the repository and open `/tests/browser.html` for the six DOM/canvas
-regression checks (focus, comparison styles, localized SVG/PNG, page lifecycle, initial URL restoration, missing cloud dependencies).
+Serve the repository and open `/tests/browser.html` for the nine DOM/canvas
+regression checks (focus, comparison styles, localized SVG/PNG, chart snapshot, a chart that is not laid out, the save menu, page lifecycle, initial URL restoration, missing cloud dependencies).
 These browser checks are manual; the Node/Python suites and syntax/data checks run
 in CI. New behavior tests cover selector semantics, URL round trips, late async
 results, graph invalidation, layout cancellation, name normalization, crawl

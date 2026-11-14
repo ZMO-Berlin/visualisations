@@ -35,11 +35,18 @@ const FRAME = { type: 'MultiPoint', coordinates: [[-24, -36], [150, -36], [150, 
 // in Antarctica.
 const NORTH = 84;
 const SOUTH = -58;
-const MAX_RADIUS = 26;
+// Bubble areas stay proportional to the count (the radius follows its square
+// root); what is smaller than it was is the largest bubble, so that Europe
+// and the Middle East, where places sit a few pixels apart, are not a single
+// overlapping blot.
+const MAX_RADIUS = 20;
 const MIN_RADIUS = 3;
 const LABELS = 8;
 // Rough width of a label character at the map's label size, for collisions.
 const CHAR_WIDTH = 11;
+// Half the height of a label's box, and the gap between a bubble and its name.
+const HALF_LINE = 12;
+const GAP = 3;
 // How long the "how to zoom" note stays after a gesture the map left alone.
 const NUDGE_MS = 1800;
 // A globe: outline, equator and one meridian, on a 24-unit grid.
@@ -189,30 +196,77 @@ export class WorldMap {
 
     /**
      * Sizes in map units divided by the zoom, so they stay the same on screen;
-     * then names for the largest bubbles in view that do not collide, more of
-     * them the further in the reader has zoomed.
+     * then names for the largest bubbles in view, more of them the further in
+     * the reader has zoomed.
+     *
+     * A name goes to the right of its bubble, else the left, above or below —
+     * the first of those that stays in view and covers neither another name
+     * nor another drawn bubble. Around the Levant a name that only avoided
+     * other names lay across the next city's bubble and read as its label.
+     * A bubble with no free side goes unnamed until the reader zooms in.
      */
     #paint() {
         if (!this.order) return;
         const { k } = this.transform;
         const [left, top] = this.transform.invert([0, 0]);
         const [right, bottom] = this.transform.invert([WIDTH, HEIGHT]);
-        const placed = [];
         const limit = Math.max(4, Math.round(LABELS * k));
+
+        // Every size first: a name has to know about bubbles drawn after it.
+        const drawn = [];
         for (const place of this.order) {
             const r = this.radius(this.counts.get(place.id) ?? 0) / k;
             this.#bubbles.get(place.id).setAttribute('r', r.toFixed(2));
+            if (r > 0 && place.x + r >= left && place.x - r <= right && place.y + r >= top && place.y - r <= bottom) {
+                drawn.push({ id: place.id, x: place.x, y: place.y, r });
+            }
+        }
+
+        const placed = [];
+        const half = HALF_LINE / k;
+        const gap = GAP / k;
+        const free = box => box[0] >= left && box[2] <= right && box[1] >= top && box[3] <= bottom
+            && placed.every(other => box[2] < other[0] || box[0] > other[2] || box[3] < other[1] || box[1] > other[3]);
+        // Whether a box touches a circle: the box's nearest point to the centre
+        // lies inside it.
+        const clear = (box, id) => drawn.every(bubble => {
+            if (bubble.id === id) return true;
+            const dx = bubble.x - Math.max(box[0], Math.min(bubble.x, box[2]));
+            const dy = bubble.y - Math.max(box[1], Math.min(bubble.y, box[3]));
+            return dx * dx + dy * dy >= bubble.r * bubble.r;
+        });
+
+        for (const place of this.order) {
             const text = this.#labels.get(place.id);
-            const width = this.label(place.id).length * CHAR_WIDTH / k;
-            const half = 12 / k;
-            const box = [place.x + r + 4 / k, place.y - half, place.x + r + 4 / k + width, place.y + half];
-            const show = r > 0 && placed.length < limit
-                && box[0] >= left && box[2] <= right && box[1] >= top && box[3] <= bottom
-                && placed.every(other => box[2] < other[0] || box[0] > other[2] || box[3] < other[1] || box[1] > other[3]);
-            text.setAttribute('x', box[0].toFixed(2));
-            text.setAttribute('y', (place.y + 6 / k).toFixed(2));
-            text.classList.toggle('world__label--shown', show);
-            if (show) placed.push(box);
+            const r = this.radius(this.counts.get(place.id) ?? 0) / k;
+            let spot = null;
+            if (r > 0 && placed.length < limit) {
+                const width = this.label(place.id).length * CHAR_WIDTH / k;
+                const { x, y } = place;
+                // [anchor, text x, box centre y, box left]
+                const sides = [
+                    ['start', x + r + gap, y, x + r + gap],
+                    ['end', x - r - gap, y, x - r - gap - width],
+                    ['middle', x, y - r - gap - half, x - width / 2],
+                    ['middle', x, y + r + gap + half, x - width / 2]
+                ];
+                for (const [anchor, textX, centreY, boxLeft] of sides) {
+                    const box = [boxLeft, centreY - half, boxLeft + width, centreY + half];
+                    if (free(box) && clear(box, place.id)) {
+                        spot = { anchor, textX, centreY, box };
+                        break;
+                    }
+                }
+            }
+            if (spot) {
+                text.setAttribute('x', spot.textX.toFixed(2));
+                // The baseline sits a little below the box's middle, so the
+                // capitals are centred on it.
+                text.setAttribute('y', (spot.centreY + 6 / k).toFixed(2));
+                text.setAttribute('text-anchor', spot.anchor);
+                placed.push(spot.box);
+            }
+            text.classList.toggle('world__label--shown', Boolean(spot));
         }
     }
 

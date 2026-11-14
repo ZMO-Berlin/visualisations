@@ -5,8 +5,17 @@
  * at most — and directed, so it is laid out once, statically: the simulation
  * runs to rest before anything is drawn, and nothing drifts while the reader
  * looks. An arrow points from the citing publication to the cited one; colour
- * is the citing publication's theme area, size the number of times it is cited
- * within the selection.
+ * is the publication's theme area, size the number of times it is cited
+ * within the selection. A key under the graph says so, inside the frame, so a
+ * saved picture carries it.
+ *
+ * Most of the graph is small separate groups — a pair, a chain of three — and
+ * an unbounded repulsion pushes every one of them away from the bulk until the
+ * picture is a wide ring of strays around an empty middle. So the repulsion
+ * only reaches nearby nodes and the pull towards the middle is firm; the
+ * groups then pack around the larger component instead of drifting off. Even
+ * so the layout does not know the frame, so once it is at rest the view is
+ * fitted to what was drawn, and zooming and panning go on from there.
  *
  * What is absent here is mostly absent from OpenAlex, not from the literature;
  * the caveat above the graph says so before the graph does anything else.
@@ -14,14 +23,29 @@
 
 import { svg, el, mount } from '../../utils/dom.js';
 import { wheelDelta } from '../../utils/zoom.js';
+import { fill } from '../../utils/translations.js';
 
 const WIDTH = 800;
 const HEIGHT = 460;
 const TICKS = 300;
+// Room left around the fitted drawing, in view-box units.
+const MARGIN = 14;
+// A handful of nodes fitted to the frame would be drawn huge; past this
+// scale the view stops growing and centres them instead.
+const MAX_FIT = 1.6;
+const ZOOM_STEP = 1.5;
 
 export class CitationNetwork {
-    constructor(container, { d3, strings, tooltip, slotOf, themeLabel }) {
-        Object.assign(this, { container, d3, strings, tooltip, slotOf, themeLabel });
+    /**
+     * @param {HTMLElement} container
+     * @param {object} deps
+     * @param {(themeId: string) => number} deps.slotOf Palette slot of a theme's area.
+     * @param {(themeId: string) => string} deps.themeLabel
+     * @param {(slot: number) => string|null} [deps.areaLabel] Name of the area
+     *   in a palette slot; without it the key names the themes drawn in it.
+     */
+    constructor(container, { d3, strings, tooltip, slotOf, themeLabel, areaLabel }) {
+        Object.assign(this, { container, d3, strings, tooltip, slotOf, themeLabel, areaLabel });
     }
 
     /**
@@ -41,13 +65,15 @@ export class CitationNetwork {
         const nodes = ids.map(id => ({ id, record: records[id] }));
         const links = edges.map(([source, target]) => ({ source, target }));
         const radius = node => 4 + Math.sqrt(cited.get(node.id) ?? 0) * 2.2;
+        const slot = record => (record.theme ? this.slotOf(record.theme) : 8);
 
+        // The frame is wider than tall, so the vertical pull is the firmer one.
         d3.forceSimulation(nodes)
             .force('link', d3.forceLink(links).id(node => node.id).distance(36))
-            .force('charge', d3.forceManyBody().strength(-45))
+            .force('charge', d3.forceManyBody().strength(-45).distanceMax(110))
             .force('collide', d3.forceCollide(node => radius(node) + 2))
-            .force('x', d3.forceX(WIDTH / 2).strength(0.06))
-            .force('y', d3.forceY(HEIGHT / 2).strength(0.09))
+            .force('x', d3.forceX(WIDTH / 2).strength(0.1))
+            .force('y', d3.forceY(HEIGHT / 2).strength(0.16))
             .stop()
             .tick(TICKS);
 
@@ -76,7 +102,7 @@ export class CitationNetwork {
             const title = [record.title, record.subtitle].filter(Boolean).join(': ') || record.slug;
             const open = () => window.open(record.url, '_blank', 'noopener');
             return svg('circle', {
-                class: `citations__node fill-${record.theme ? this.slotOf(record.theme) : 8}`,
+                class: `citations__node fill-${slot(record)}`,
                 cx: node.x.toFixed(1), cy: node.y.toFixed(1), r: radius(node).toFixed(1),
                 tabindex: '0', role: 'link',
                 'aria-label': `${title} (${record.year ?? '—'})`,
@@ -98,11 +124,108 @@ export class CitationNetwork {
         const viewport = svg('g', {}, [svg('g', {}, lines), svg('g', {}, circles)]);
         const canvas = svg('svg', { class: 'citations', viewBox: `0 0 ${WIDTH} ${HEIGHT}` },
             [svg('defs', {}, [marker]), viewport]);
-        d3.select(canvas).call(d3.zoom().scaleExtent([0.4, 6])
+
+        // The view that shows every node. d3.zoom reads the view box as its
+        // extent, so the transform is in view-box units, as the layout is.
+        const fitted = this.#fit(nodes, radius);
+        const zoom = d3.zoom().scaleExtent([Math.min(0.4, fitted.k / 2), Math.max(6, fitted.k * 6)])
             .filter(event => event.type !== 'wheel' || event.ctrlKey || event.metaKey)
             .wheelDelta(wheelDelta)
-            .on('zoom', event => viewport.setAttribute('transform', event.transform)));
-        mount(this.container, canvas);
+            .on('zoom', event => viewport.setAttribute('transform', event.transform));
+        const view = d3.select(canvas).call(zoom);
+        // Applied at once rather than animated, as on the regions map: a
+        // transition waits on frames a background tab never gets.
+        view.call(zoom.transform, fitted);
+
+        const step = (text, label, action) => el('button', {
+            type: 'button', class: 'network__zoom', 'aria-label': label, title: label, text, on: { click: action }
+        });
+        mount(this.container, el('div', {}, [
+            canvas,
+            el('div', { class: 'network__footer citations__footer' }, [
+                this.#key(nodes, cited, slot),
+                el('div', { class: 'network__controls' }, [
+                    step('−', this.strings.zoomOut, () => view.call(zoom.scaleBy, 1 / ZOOM_STEP)),
+                    step('+', this.strings.zoomIn, () => view.call(zoom.scaleBy, ZOOM_STEP)),
+                    el('button', {
+                        type: 'button', class: 'link-button', text: this.strings.resetView,
+                        on: { click: () => view.call(zoom.transform, fitted) }
+                    })
+                ])
+            ])
+        ]));
+    }
+
+    /** The transform that fits every node, with its radius and a margin, into the frame. */
+    #fit(nodes, radius) {
+        const d3 = this.d3;
+        let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const node of nodes) {
+            const r = radius(node);
+            left = Math.min(left, node.x - r);
+            right = Math.max(right, node.x + r);
+            top = Math.min(top, node.y - r);
+            bottom = Math.max(bottom, node.y + r);
+        }
+        const width = right - left + 2 * MARGIN;
+        const height = bottom - top + 2 * MARGIN;
+        const k = Math.min(MAX_FIT, WIDTH / width, HEIGHT / height);
+        return d3.zoomIdentity
+            .translate(WIDTH / 2 - k * (left + right) / 2, HEIGHT / 2 - k * (top + bottom) / 2)
+            .scale(k);
+    }
+
+    /**
+     * What colour, size and arrow mean. Colour lists only the areas drawn, in
+     * palette order, so the key never names a colour the reader cannot find.
+     */
+    #key(nodes, cited, slot) {
+        const themesBySlot = new Map();
+        for (const { record } of nodes) {
+            const s = slot(record);
+            if (!themesBySlot.has(s)) themesBySlot.set(s, new Map());
+            if (record.theme) {
+                const themes = themesBySlot.get(s);
+                themes.set(record.theme, (themes.get(record.theme) ?? 0) + 1);
+            }
+        }
+        const nameOf = s => {
+            const area = this.areaLabel?.(s);
+            if (area) return area;
+            // Without area names, the themes drawn in that colour, most frequent first.
+            const themes = [...(themesBySlot.get(s)?.entries() ?? [])].sort((a, b) => b[1] - a[1]).map(([id]) => this.themeLabel(id));
+            return themes.length > 2 ? `${themes.slice(0, 2).join('; ')}; …` : themes.join('; ');
+        };
+        const colours = [...themesBySlot.keys()].sort((a, b) => a - b).map(s => el('li', { class: 'citations__key-item' }, [
+            el('span', { class: `legend-swatch series-${s}`, 'aria-hidden': 'true' }),
+            nameOf(s)
+        ]));
+
+        const most = Math.max(0, ...cited.values());
+        const big = 4 + Math.sqrt(most) * 2.2;
+        const sizes = svg('svg', {
+            class: 'citations__key-glyph', viewBox: `0 0 ${(16 + 2 * big).toFixed(1)} ${(2 * big + 2).toFixed(1)}`,
+            width: (16 + 2 * big).toFixed(1), height: (2 * big + 2).toFixed(1), 'aria-hidden': 'true'
+        }, [
+            svg('circle', { class: 'citations__key-node', cx: '5', cy: (big + 1).toFixed(1), r: '4' }),
+            svg('circle', { class: 'citations__key-node', cx: (12 + big).toFixed(1), cy: (big + 1).toFixed(1), r: big.toFixed(1) })
+        ]);
+        const arrow = svg('svg', { class: 'citations__key-glyph', viewBox: '0 0 30 10', width: '30', height: '10', 'aria-hidden': 'true' }, [
+            svg('line', { class: 'citations__link', x1: '1', y1: '5', x2: '22', y2: '5' }),
+            svg('path', { class: 'citations__arrowhead', d: 'M 20 1 L 29 5 L 20 9 z' })
+        ]);
+
+        return el('div', { class: 'citations__key' }, [
+            el('div', { class: 'citations__key-row' }, [
+                el('span', { class: 'citations__key-term', text: this.strings.citationsKeyColour }),
+                el('ul', { class: 'citations__key-list' }, colours)
+            ]),
+            el('div', { class: 'citations__key-row' }, [
+                sizes,
+                most > 1 ? fill(this.strings.citationsKeySize, { n: most }) : this.strings.citationsKeySizeOne
+            ]),
+            el('div', { class: 'citations__key-row' }, [arrow, this.strings.citationsKeyArrow])
+        ]);
     }
 
     destroy() {

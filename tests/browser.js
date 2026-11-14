@@ -1,5 +1,6 @@
-import { el, replaceContent } from '../shared/dom.js';
+import { el, replaceContent, saveMenu } from '../shared/dom.js';
 import { timelineSVG } from '../shared/chart-export.js';
+import { fileName, snapshot } from '../shared/snapshot.js';
 import { bindLifecycle } from '../shared/state-url.js';
 const results = document.getElementById('results');
 const fixture = document.getElementById('fixture');
@@ -34,6 +35,55 @@ await test('SVG export preserves full scope, counts, source and locale and raste
     const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
     canvas.getContext('2d').drawImage(image,0,0);
     assert(canvas.toDataURL('image/png').startsWith('data:image/png;base64,'), 'PNG unavailable');
+});
+await test('A chart snapshot renders the styled node, its title and scope to a PNG', async () => {
+    const node = el('div', {}, [el('button', { class: 'panel__fullscreen', text: 'control' }),
+        el('div', { style: { height: '40px', background: 'rgb(200, 30, 30)' } })]);
+    fixture.replaceChildren(node);
+    const blob = await snapshot(node, { title: 'Titel', scope: 'Filter: 2020', footer: 'Quelle', scale: 1 });
+    assert(blob.type === 'image/png' && blob.size > 500, 'No PNG');
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true }); context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let red = 0; for (let i = 0; i < data.length; i += 4) if (data[i] > 180 && data[i + 1] < 60 && data[i + 2] < 60) red++;
+    assert(red > 1000, 'The node was not drawn');
+    assert(fileName('Sprache des Titels (GND)') === 'zmo-sprache-des-titels-gnd.png', 'Unexpected file name');
+    assert(fileName('Open access', 'zmo', 'csv') === 'zmo-open-access.csv', 'Unexpected CSV file name');
+    assert(!document.querySelector('.snapshot'), 'The measuring copy was left on the page');
+});
+await test('A snapshot of a chart that is not laid out fails instead of saving nothing', async () => {
+    const closed = el('details', {}, [el('summary', { text: 'closed' }), el('div', { text: 'hidden chart' })]);
+    fixture.replaceChildren(closed);
+    let failed = false;
+    try { await snapshot(closed.lastChild, { title: 'x' }); } catch { failed = true; }
+    assert(failed, 'No error for a node inside a closed <details>');
+});
+await test('The save menu opens, moves, closes with Escape and reports a failure', async () => {
+    const ran = [];
+    const menu = saveMenu({ save: 'Save', failed: 'Failed' }, [
+        { label: 'PNG', run: () => ran.push('png') },
+        null,
+        { label: 'Broken', run: () => Promise.reject(new Error('Nothing to export')) }
+    ]);
+    fixture.replaceChildren(menu);
+    const trigger = menu.querySelector('[aria-haspopup="menu"]');
+    const items = [...menu.querySelectorAll('[role="menuitem"]')];
+    assert(items.length === 2, 'Absent items were not skipped');
+    assert(menu.hasAttribute('data-no-export'), 'The menu would appear in the picture');
+    trigger.click();
+    assert(trigger.getAttribute('aria-expanded') === 'true' && document.activeElement === items[0], 'Opening did not focus the first item');
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    assert(document.activeElement === items[1], 'ArrowDown did not move');
+    items[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert(trigger.getAttribute('aria-expanded') === 'false' && document.activeElement === trigger, 'Escape did not close and return focus');
+    trigger.click(); items[0].click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert(ran.join() === 'png', 'The item did not run');
+    trigger.click(); items[1].click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert(trigger.classList.contains('panel__export--failed'), 'The failure was not shown');
+    assert(menu.querySelector('[role="status"]').textContent === 'Failed', 'The failure was not announced');
 });
 await test('Persisted page lifecycle suspends and resumes before final disposal', () => {
     const calls = [];
@@ -73,4 +123,4 @@ await test('Missing cloud scripts retain exact counts and keyboard term controls
     frame.remove();
 });
 fixture.replaceChildren();
-document.getElementById('status').textContent = failures ? `${failures} checks failed` : 'All 6 browser checks passed';
+document.getElementById('status').textContent = failures ? `${failures} checks failed` : 'All 9 browser checks passed';

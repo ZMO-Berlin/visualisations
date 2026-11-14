@@ -13,8 +13,8 @@ import { Pager } from '../../../shared/pager.js';
  * while the data they need is absent.
  */
 export class Analysis {
-    constructor(container, { store, strings, typeLabel, sections = [] }) {
-        Object.assign(this, { container, store, s: strings, typeLabel });
+    constructor(container, { store, strings, typeLabel, exporter, sections = [] }) {
+        Object.assign(this, { container, store, s: strings, typeLabel, exporter });
         this.extras = new Map(sections.map(section => [section.key, section]));
         this.mode = 'count';
         this.sections = new Map();
@@ -51,7 +51,11 @@ export class Analysis {
     }
     trends() {
         if (!this.records) return;
-        const extent = yearExtent(this.all);
+        // A range of several years narrows the x axis to it, as the timeline's
+        // does; otherwise the whole register's span, so the empty years at
+        // either end stay part of the shape.
+        const range = this.filters.years;
+        const extent = range && range[0] < range[1] ? range : yearExtent(this.all);
         if (!extent) return;
         const years = Array.from({ length: extent[1] - extent[0] + 1 }, (_, i) => extent[0] + i);
         const types = rank(countValues(this.records, r => r.type ?? '')).map(row => row.key);
@@ -63,13 +67,28 @@ export class Analysis {
             const n = counts.get(type).get(String(year)) ?? 0;
             return this.mode === 'percentage' ? n / (totals.get(String(year)) || 1) * 100 : n;
         };
+        // The page's own language decides "100%" or "100 %".
+        const percent = new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'percent', maximumFractionDigits: 0 });
+        const scaleLabel = n => this.mode === 'percentage' ? percent.format(n / 100) : String(n);
         mount(this.sections.get('trends').body, el('div', {}, [
-            el('div', { class: 'explore-actions', role: 'group', 'aria-label': this.s.view }, ['count', 'percentage'].map(mode => el('button', { type: 'button', text: this.s[mode], 'aria-pressed': String(mode === this.mode), on: { click: () => { this.mode = mode; this.trends(); } } }))),
+            el('div', { class: 'explore-actions', role: 'group', 'aria-label': this.s.view, dataset: { noExport: '' } }, [
+                ...['count', 'percentage'].map(mode => el('button', { type: 'button', text: this.s[mode], 'aria-pressed': String(mode === this.mode), on: { click: () => { this.mode = mode; this.trends(); } } })),
+                this.exporter?.(`${this.s.trends} (${this.s[this.mode]})`, () => this.sections.get('trends').body)
+            ]),
             el('p', { class: 'explore-hint', text: `${this.s.selected}: ${this.records.length} ${this.s.records}. ${this.mode === 'percentage' ? this.s.percentageHint : `${this.s.scaleMaximum}: ${peak}.`} ${this.s.datedOnly}` }),
+            // Every mini chart shares one vertical scale, so each carries the
+            // same two labels — the shared maximum at the top line and 0 at the
+            // baseline — and a saved picture can be read without the hint.
             el('div', { class: 'trend-grid' }, types.map(type => el('div', {}, [el('h3', { text: this.typeLabel(type) }),
-                el('div', { class: 'mini-chart', 'aria-hidden': 'true' }, years.map(year => el('span', { style: { height: `${value(type, year) / peak * 100}%` } }))),
-                el('div', { class: 'mini-axis' }, [
-                    el('span', { text: extent[0] }), el('span', { text: extent[1] })
+                el('div', { class: 'mini-plot', 'aria-hidden': 'true' }, [
+                    el('div', { class: 'mini-scale' }, [
+                        el('span', { class: 'mini-scale__top', text: scaleLabel(peak) }),
+                        el('span', { class: 'mini-scale__zero', text: scaleLabel(0) })
+                    ]),
+                    el('div', { class: 'mini-chart' }, years.map(year => el('span', { style: { height: `${value(type, year) / peak * 100}%` } }))),
+                    el('div', { class: 'mini-axis' }, [
+                        el('span', { text: extent[0] }), el('span', { text: extent[1] })
+                    ])
                 ])]))),
             el('details', {}, [el('summary', { text: this.s.list }), this.table([this.s.year, ...types.map(this.typeLabel)], years.map(year => [String(year), ...types.map(type => value(type, year).toFixed(this.mode === 'percentage' ? 1 : 0) + (this.mode === 'percentage' ? '%' : ''))]))])
         ]));
@@ -114,7 +133,11 @@ export class Analysis {
             ])
         ]);
         mount(this.sections.get('authors').body, el('div', {}, [
-            el('p', { class: 'explore-hint', text: `${this.s.authorHint} ${fill(this.s.heatLegend, { max: peak })}` }),
+            this.exporter && el('div', { class: 'fullscreen-row' }, [this.exporter(this.s.authorsOverTime, () => this.sections.get('authors').body)]),
+            // How to drive the table stays on the page; what the shading means
+            // goes into a saved picture with it.
+            el('p', { class: 'explore-hint', text: this.s.authorHint, dataset: { noExport: '' } }),
+            el('p', { class: 'explore-hint', text: fill(this.s.heatLegend, { max: peak }) }),
             table
         ]));
     }

@@ -16,6 +16,29 @@ import { el, mount } from '../../utils/dom.js';
 /** Gap between stacked segments, so two adjacent fills never read as one. */
 const SEGMENT_GAP = '2px';
 
+/**
+ * Value ticks from zero to the first round number at or above `max`.
+ *
+ * The step is the smallest of 1, 2 or 5 × 10ⁿ that reaches `max` in at most
+ * four intervals, so the scale has two to five labels, all whole numbers: a
+ * count of publications has no 2.5. A maximum of 1 gets just 0 and 1 rather
+ * than invented fractional steps between them.
+ *
+ * @param {number} max
+ * @returns {number[]}
+ */
+export function niceTicks(max) {
+    for (let magnitude = 1; ; magnitude *= 10) {
+        for (const factor of [1, 2, 5]) {
+            const step = factor * magnitude;
+            const intervals = Math.max(1, Math.ceil(max / step));
+            if (intervals <= 4) {
+                return Array.from({ length: intervals + 1 }, (_, i) => i * step);
+            }
+        }
+    }
+}
+
 export class Timeline {
     /**
      * @param {HTMLElement} container
@@ -58,19 +81,36 @@ export class Timeline {
             return;
         }
 
-        const max = Math.max(...series.map(entry => entry.total), 1);
+        // Columns are scaled to the top tick, not to the busiest year: the
+        // gridlines and the bars then share one scale exactly, and the top
+        // line is a number a reader (or a saved picture) can read off.
+        const ticks = niceTicks(Math.max(...series.map(entry => entry.total), 1));
+        const top = ticks[ticks.length - 1];
         const inRange = year =>
             Boolean(selectedYears) && year >= selectedYears[0] && year <= selectedYears[1];
+        const at = value => `${(value / top) * 100}%`;
 
         mount(this.container, el('div', { class: 'timeline', tabindex: '0', role: 'region', 'aria-label': this.strings.overTime }, [
-            el('div', { class: 'timeline__columns' },
-                series.map(entry => this.#column(entry, max, inRange(entry.year)))),
-            el('div', { class: 'timeline__axis' }, this.#ticks(series)),
+            // The scale sits in its own gutter column so the plot column keeps
+            // the full width the year ticks are positioned over. Each column
+            // already states its count to a screen reader, so the scale is
+            // for the eye only.
+            el('div', { class: 'timeline__plot' }, [
+                el('div', { class: 'timeline__scale', 'aria-hidden': 'true', style: { '--digits': String(String(top).length) } }, ticks.map(tick =>
+                    el('span', { class: 'timeline__value', text: String(tick), style: { bottom: at(tick) } }))),
+                el('div', { class: 'timeline__columns' }, [
+                    // Zero is the baseline the columns stand on; it needs no line.
+                    ...ticks.slice(1).map(tick =>
+                        el('span', { class: 'timeline__gridline', 'aria-hidden': 'true', style: { bottom: at(tick) } })),
+                    ...series.map(entry => this.#column(entry, top, inRange(entry.year)))
+                ]),
+                el('div', { class: 'timeline__axis' }, this.#ticks(series))
+            ]),
             this.#legend(selectedSeries)
         ]));
     }
 
-    #column(entry, max, selected) {
+    #column(entry, top, selected) {
         const { year, total, segments } = entry;
 
         // Segments are appended in series order; the stack is laid out
@@ -116,7 +156,7 @@ export class Timeline {
                 class: 'column__stack',
                 // An empty year still needs a visible baseline, or its column
                 // becomes an invisible click target.
-                style: { height: `${Math.max((total / max) * 100, 0.5)}%`, gap: SEGMENT_GAP }
+                style: { height: `${Math.max((total / top) * 100, 0.5)}%`, gap: SEGMENT_GAP }
             }, fills)
         ]);
     }

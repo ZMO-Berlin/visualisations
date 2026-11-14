@@ -24,13 +24,17 @@ export class RegionPanel {
         this.legend = el('div', { class: 'map-legend', role: 'group', 'aria-label': strings.regions });
         this.mapBody = el('div', { class: 'theme-panel__map' }, [el('p', { class: 'view-status', text: strings.loadingLayer })]);
         this.rankingBody = el('div', { class: 'theme-panel__ranking' });
+        // Directly under the map and inside the saved picture: Africa and
+        // Europe rank near the top of the list yet have no bubble, and a
+        // reader looking only at the map would take that for none.
+        this.unmapped = el('p', { class: 'world__unmapped' });
         this.count = el('p', { class: 'explore-hint' });
         this.notes = el('div', { class: 'theme-panel__notes' });
         this.focusBody = el('div');
         mount(container, el('div', { class: 'theme-panel' }, [
             this.legend,
             el('div', { class: 'theme-panel__grid' }, [
-                this.mapBody,
+                el('div', {}, [this.mapBody, this.unmapped]),
                 el('div', {}, [el('h3', { class: 'theme-panel__subtitle', text: strings.places }), this.rankingBody])
             ]),
             this.count,
@@ -80,9 +84,26 @@ export class RegionPanel {
         this.#renderLegend(state.filters.region);
         this.map.update(this.counts, state.filters.place);
         this.ranking.render(rank(this.counts), state.filters.place);
+        this.#renderUnmapped();
         this.count.textContent = fill(this.strings.regionsCount, {
             n: filtered.filter(record => record.places?.length).length, total: filtered.length
         });
+    }
+
+    /**
+     * The places counted in the ranking that the map cannot draw — continents,
+     * world regions, historical realms: anything without a single coordinate —
+     * largest first, from the same counts as the ranking.
+     */
+    #renderUnmapped() {
+        const SHOWN = 4;
+        const unmapped = rank(this.counts).filter(({ key }) => this.place.has(key) && !this.place.get(key).coord);
+        this.unmapped.hidden = !unmapped.length;
+        if (!unmapped.length) return;
+        const number = n => new Intl.NumberFormat(this.locale).format(n);
+        const named = unmapped.slice(0, SHOWN).map(({ key, count }) => `${this.label(key)} ${number(count)}`);
+        if (unmapped.length > SHOWN) named.push(fill(this.strings.unmappedMore, { n: number(unmapped.length - SHOWN) }));
+        this.unmapped.textContent = fill(this.strings.unmappedPlaces, { list: named.join(', ') });
     }
 
     #renderLegend(selected) {

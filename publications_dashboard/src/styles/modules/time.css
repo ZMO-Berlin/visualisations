@@ -1,0 +1,124 @@
+/* Value axes and the over-time views. */
+
+/* ------------------------------------------------ Publications per year */
+
+/* The value scale takes a gutter column of its own, so the plot column — and
+   the year ticks positioned by percentage across it — keeps the columns'
+   exact width. The top padding is room for the top label, which is centred
+   on its line and so stands half above the plot. */
+.timeline__plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-1);
+    padding-top: var(--s-2);
+}
+
+/* Labels are absolutely positioned on the same percentages as the gridlines,
+   so the gutter would collapse to nothing; the component passes the widest
+   label's digit count instead. The transparent border mirrors the columns'
+   baseline, so 0% and 100% mean the same height on both sides. */
+.timeline__scale {
+    position: relative;
+    width: calc(var(--digits, 1) * 1ch);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid transparent;
+}
+
+.timeline__value {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    color: var(--c-ink-soft);
+    transform: translateY(50%);
+    white-space: nowrap;
+}
+
+/* A stacking context of its own, so the gridlines can sit behind the columns
+   (z-index -1) without dropping behind the panel's white background. No
+   bottom padding: column heights are percentages of the content box and
+   gridline offsets of the padding box, and the two must be the same box for
+   a bar to meet its line exactly. */
+.timeline__columns {
+    position: relative;
+    z-index: 0;
+    padding-bottom: 0;
+}
+
+.timeline__gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--c-line);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.timeline__axis {
+    grid-column: 2;
+}
+
+/* ------------------------------------------------ Document types over time */
+
+/* Each mini chart carries its shared maximum and zero beside it. Only two
+   labels, so they are laid out in flow — which gives the gutter its width —
+   with negative margins that shrink each to zero height, centring one on the
+   top line and the other on the baseline. */
+.mini-plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-1);
+    padding-top: var(--s-1);
+}
+
+.mini-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: var(--text-2xs);
+    line-height: 1;
+    color: var(--c-ink-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* Mirrors the chart's top line and baseline, so both label centres land
+       on them. */
+    border-block: 1px solid transparent;
+}
+
+.mini-scale span {
+    margin-block: -0.5em;
+}
+
+/* The top line is the shared maximum the label names. */
+.mini-plot .mini-chart {
+    border-top: 1px solid var(--c-line);
+}
+
+.mini-plot .mini-axis {
+    grid-column: 2;
+}
+
+/* ------------------------------------------------ Share tables */
+
+/* A heat cell, on the author heatmap's ramp: --heat runs from 0 (empty) to 1
+   (the largest share in the table) and mixes the brand colour into the
+   surface. Replaces the shared stylesheet's sliver gradient. */
+.share-table td.matrix-cell {
+    background: color-mix(in srgb, var(--c-brand) calc(var(--heat, 0) * 100%), var(--c-surface));
+}
+
+.share-table td.matrix-cell button {
+    color: var(--c-brand-strong);
+}
+
+.share-table td.matrix-cell--dark,
+.share-table td.matrix-cell--dark button {
+    color: var(--c-surface);
+}
+
+/* The default focus ring is the brand colour, which vanishes on a dark cell. */
+.share-table td.matrix-cell--dark button:focus-visible {
+    outline-color: var(--c-surface);
+}

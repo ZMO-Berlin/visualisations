@@ -593,7 +593,8 @@
 
 /* ------------------------------------------------------------ Full screen */
 
-.panel__fullscreen {
+.panel__fullscreen,
+.panel__export {
     order: 2;
     display: inline-flex;
     align-items: center;
@@ -610,9 +611,29 @@
     cursor: pointer;
 }
 
-.panel__fullscreen:hover {
+.panel__fullscreen:hover,
+.panel__export:hover {
     color: var(--c-brand);
     border-color: var(--c-line-strong);
+}
+
+/* Save as PNG sits beside it: the pair shares the right edge of the head. */
+.panel__export + .panel__fullscreen {
+    margin-left: calc(var(--s-2) - var(--s-4));
+}
+
+.fullscreen-row .panel__export + .panel__fullscreen {
+    margin-left: var(--s-2);
+}
+
+.panel__export[aria-busy="true"] {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.panel__export--failed {
+    color: var(--c-accent);
+    border-color: var(--c-accent);
 }
 
 /* A panel on the whole screen scrolls inside itself and lets its pictures

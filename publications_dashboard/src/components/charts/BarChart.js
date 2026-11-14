@@ -63,6 +63,11 @@ export class BarChart {
         this.#draw();
     }
 
+    /** The whole ranking last drawn, every page of it: what its CSV holds. */
+    get data() {
+        return this.#data;
+    }
+
     #draw() {
         if (!this.#data.length) {
             mount(this.container, el('p', { class: 'empty', text: this.strings.noData }));

@@ -137,6 +137,144 @@ export function fullscreenButton(section, labels) {
     return button;
 }
 
+// An arrow down onto a tray, on the same 24-unit grid.
+const SAVE = 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14';
+
+// A tick, shown for a moment once a copy has landed on the clipboard.
+const DONE = 'M5 12.5l4.5 4.5L19 7.5';
+
+/**
+ * The save button of a chart: one trigger that opens a short menu of ways to
+ * take the chart away — a PNG, the same picture on the clipboard, the numbers
+ * as CSV.
+ *
+ * The menu lives inside the button's own wrapper, not on `<body>`: a panel on
+ * the full screen shows only its own subtree, so a menu appended elsewhere
+ * would open where nobody can see it. The wrapper is `data-no-export`, so the
+ * menu never appears in the picture it is saving.
+ *
+ * An action may take a second, so the trigger is busy meanwhile; if it fails
+ * the trigger says so in its name and its colour, and the live region reads
+ * it out, since a download that never arrives is otherwise indistinguishable
+ * from a slow one. `run` is called synchronously from the click, before any
+ * `await`, so an action that needs the user's gesture (the clipboard) has it.
+ *
+ * @param {{save: string, failed: string}} labels `save` names the trigger and the menu.
+ * @param {({label: string, run: () => (Promise<void>|void), done?: string}|null)[]} items
+ *   `done`, when given, is said and shown briefly once the action succeeds.
+ */
+export function saveMenu(labels, items) {
+    const path = svg('path', {
+        d: SAVE, fill: 'none', stroke: 'currentColor',
+        'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    });
+    const trigger = el('button', {
+        type: 'button', class: 'panel__export', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+        'aria-label': labels.save, title: labels.save
+    }, [svg('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true', focusable: 'false' }, [path])]);
+    const menu = el('div', { class: 'save-menu', role: 'menu', 'aria-label': labels.save, hidden: true });
+    const status = el('span', { class: 'panel__save-status', role: 'status' });
+    const wrapper = el('div', { class: 'panel__save', 'data-no-export': true }, [trigger, menu, status]);
+
+    let busy = false;
+    let settle = null;
+    const buttons = items.filter(Boolean).map(item => el('button', {
+        type: 'button', role: 'menuitem', tabindex: '-1', class: 'save-menu__item', text: item.label,
+        on: { click: () => choose(item) }
+    }));
+    menu.append(...buttons);
+
+    const outside = event => { if (!wrapper.contains(event.target)) close(false); };
+
+    function open(index) {
+        if (busy) return;
+        menu.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        // Drops down unless the trigger is near the foot of the window (or of
+        // the full screen) and there is room above.
+        const box = trigger.getBoundingClientRect();
+        const need = menu.offsetHeight + 8;
+        menu.classList.toggle('save-menu--up', window.innerHeight - box.bottom < need && box.top > need);
+        buttons.at(index)?.focus();
+        document.addEventListener('pointerdown', outside, true);
+    }
+
+    function close(returnFocus) {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('pointerdown', outside, true);
+        if (returnFocus) trigger.focus();
+    }
+
+    function show(icon, name) {
+        path.setAttribute('d', icon);
+        trigger.title = name;
+        trigger.setAttribute('aria-label', name);
+    }
+
+    async function choose(item) {
+        close(true);
+        if (busy) return;
+        clearTimeout(settle);
+        status.textContent = '';
+        let pending;
+        try { pending = item.run(); } catch (error) { pending = Promise.reject(error); }
+        busy = true;
+        trigger.setAttribute('aria-busy', 'true');
+        let failed = false;
+        try { await pending; }
+        catch (error) { console.error(error); failed = true; }
+        busy = false;
+        trigger.removeAttribute('aria-busy');
+        trigger.classList.toggle('panel__export--failed', failed);
+        trigger.classList.toggle('panel__export--done', !failed && Boolean(item.done));
+        if (failed) {
+            show(SAVE, `${labels.save} — ${labels.failed}`);
+            trigger.title = labels.failed;
+            status.textContent = labels.failed;
+        } else if (item.done) {
+            show(DONE, item.done);
+            status.textContent = item.done;
+            settle = setTimeout(() => {
+                trigger.classList.remove('panel__export--done');
+                show(SAVE, labels.save);
+            }, 2000);
+        } else {
+            show(SAVE, labels.save);
+        }
+    }
+
+    trigger.addEventListener('click', () => (menu.hidden ? open(0) : close(true)));
+    trigger.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            open(event.key === 'ArrowDown' ? 0 : -1);
+        }
+    });
+    menu.addEventListener('keydown', event => {
+        const index = buttons.indexOf(document.activeElement);
+        const move = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: buttons.length - 1 }[event.key];
+        if (move !== undefined) {
+            event.preventDefault();
+            buttons[(move + buttons.length) % buttons.length].focus();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+        } else if (event.key === 'Tab') {
+            close(false);
+        }
+    });
+    // Focus leaving for somewhere else on the page closes the menu. A null
+    // target is ignored: Safari does not focus a clicked button, and closing
+    // then would swallow the click on the item.
+    wrapper.addEventListener('focusout', event => {
+        if (event.relatedTarget && !wrapper.contains(event.relatedTarget)) close(false);
+    });
+    return wrapper;
+}
+
 /** Preserve the user's focus when a subtree genuinely needs replacement. */
 export function replaceContent(container, ...nodes) {
     const active = document.activeElement;

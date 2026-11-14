@@ -22,6 +22,10 @@
 @import './modules/list.css';
 @import './modules/tooltip.css';
 @import './modules/enrichment.css';
+@import './modules/time.css';
+@import './modules/graphs.css';
+@import './modules/extras.css';
+@import './modules/export.css';
 
 /* Breakpoint overrides — must stay last */
 @import './modules/responsive.css';

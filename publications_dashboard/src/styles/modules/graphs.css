@@ -1,0 +1,157 @@
+/* Citation graph, regions map and theme map additions. */
+
+/* --------------------------------------------------------- Citation graph */
+
+/* The key sits left of the zoom controls and wraps under them when narrow;
+   only the controls are left out of a saved picture. */
+.citations__footer {
+    align-items: flex-start;
+}
+
+.citations__key {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 0;
+    font-size: var(--text-xs);
+    color: var(--c-ink-soft);
+}
+
+.citations__key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+}
+
+.citations__key-term {
+    color: var(--c-ink-muted);
+}
+
+.citations__key-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.citations__key-item {
+    display: inline-flex;
+    align-items: center;
+}
+
+.citations__key-glyph {
+    flex: none;
+    overflow: visible;
+}
+
+/* Size, not colour, is what these two circles explain: neutral. */
+.citations__key-node {
+    fill: var(--c-line-strong);
+    stroke: var(--c-ink-soft);
+    stroke-width: 1;
+}
+
+/* On the full screen the key takes a few lines under the graph. */
+.citations-frame.panel--fullscreen .citations {
+    max-height: calc(100vh - 12rem);
+}
+
+/* ------------------------------------------------------------ Regions map */
+
+/* See-through fills with a rim of the surface colour: where bubbles overlap
+   around the Levant, each one's edge still shows through the others. */
+.world__bubble {
+    opacity: 1;
+    fill-opacity: 0.6;
+    stroke: var(--c-surface);
+    stroke-width: 1;
+}
+
+.world__bubble:hover,
+.world__bubble--selected {
+    fill-opacity: 0.9;
+}
+
+/* A halo of the land's colour under each name, as on the co-authorship
+   graph, so a name crossing an outline or a bubble's rim stays legible. */
+.world__label {
+    stroke: var(--c-surface);
+    stroke-width: calc(4px / var(--k));
+}
+
+/* Ranked places that have no point to draw, said under the map rather than
+   left to look like none. */
+.world__unmapped {
+    margin: var(--s-2) 0 0;
+    font-size: var(--text-xs);
+    line-height: var(--lh-snug);
+    color: var(--c-ink-soft);
+}
+
+/* -------------------------------------------------------------- Theme map */
+
+/* In map units: the map is 1,000 wide and scaled to its panel, so 15 reads as
+   about 10px in a half-width column. The points own the hover and the click. */
+.map__labels {
+    pointer-events: none;
+}
+
+.map__label {
+    display: none;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: var(--weight-medium);
+    fill: var(--c-ink);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--c-surface);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.map__label--shown {
+    display: inline;
+}
+
+.map--unlabelled .map__labels {
+    display: none;
+}
+
+/* Pointing at a theme beside the map: its name stays, the others recede
+   with their points. */
+.map--highlighting .map__label {
+    opacity: 0.2;
+}
+
+.map--highlighting .map__label--hl {
+    opacity: 1;
+}
+
+.map__labels-toggle {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-2);
+    min-height: 28px;
+    padding: var(--s-1) var(--s-2);
+    font: inherit;
+    font-size: var(--text-xs);
+    color: var(--c-brand);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+}
+
+.map__labels-toggle:hover {
+    border-color: var(--c-brand);
+}
+
+.map__labels-toggle[aria-pressed="false"] {
+    color: var(--c-ink-soft);
+    background: var(--c-surface-sunk);
+}

@@ -40,6 +40,15 @@ export class VenueChart {
         mount(container, el('div', {}, [this.#tabsContainer, this.#barsContainer]));
     }
 
+    /** The tab on show, `journal` or `publisher`, and its whole ranking. */
+    get field() {
+        return this.#field;
+    }
+
+    get data() {
+        return this.#bars.data;
+    }
+
     /** @param {object[]} records Filtered by everything except venue. */
     render(records, selected) {
         const labels = {

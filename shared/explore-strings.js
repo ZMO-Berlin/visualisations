@@ -9,7 +9,8 @@ const en = {
     external: 'Referenced volume', show: 'Show', noResults: 'No results for this selection.', reset: 'Clear filters',
     scope: 'Rankings show alternatives: each excludes its own filter. The result list applies every filter.',
     publicationMethod: 'These are publications recorded by ZMO, not a complete measure of research output or employment. Names and venues are normalized conservatively. The latest year may be incomplete; historical coverage varies. Authorship includes recorded editorial roles.',
-    networkLegend: 'Node size: publications in this scope. Line width: shared publications (capped for legibility). Select an author to focus their collaborators.',
+    networkLegend: 'Node size: publications in this scope. Line width: shared publications (capped for legibility).',
+    networkHowTo: 'Select an author to focus their collaborators.',
     chartFailed: 'This chart is unavailable. The publication list and other views remain available.',
     missing: 'Missing metadata', undated: 'without a year', untyped: 'without a document type',
     cloud: 'Cloud', list: 'Frequency list', compare: 'Compare units', context: 'Source passages',
@@ -22,6 +23,8 @@ const en = {
     chooseTerm: 'Choose a term to read its source passages.', selected: 'Selected', year: 'Year', publications: 'Publications',
     view: 'View', exportError: 'Export failed. Please try again.', records: 'records', refresh: 'Last successful refresh',
     heatLegend: 'Darker cells hold more publications (darkest: {max}).',
+    saveAs: 'Save or copy', pngImage: 'PNG image', copyImage: 'Copy image', imageCopied: 'Image copied', csvData: 'Data (CSV)',
+    savePng: 'Save as PNG', filters: 'Filters', wholeRegister: 'All {total} publications in the register', ofRegister: '{n} of {total} publications', dataset: 'Dataset',
 };
 const de = {
     percentageHint: '100 % sind alle ausgewählten Publikationen des jeweiligen Jahres.', scaleMaximum: 'Gemeinsamer Höchstwert der vertikalen Skala', datedOnly: 'Nur datierte Einträge werden dargestellt.',
@@ -34,7 +37,8 @@ const de = {
     external: 'Referenzierter Band', show: 'Anzeigen', noResults: 'Keine Ergebnisse für diese Auswahl.', reset: 'Filter zurücksetzen',
     scope: 'Ranglisten zeigen Alternativen und berücksichtigen ihren eigenen Filter nicht. Die Ergebnisliste berücksichtigt alle Filter.',
     publicationMethod: 'Dies sind im ZMO-Register verzeichnete Publikationen, kein vollständiges Maß für Forschungsleistung oder Beschäftigungszeiten. Namen und Publikationsorte werden vorsichtig vereinheitlicht. Das jüngste Jahr kann unvollständig sein; die historische Abdeckung variiert. Autorschaft umfasst auch verzeichnete Herausgebertätigkeiten.',
-    networkLegend: 'Knotengröße: Publikationen in dieser Auswahl. Linienbreite: gemeinsame Publikationen (zur besseren Lesbarkeit begrenzt). Eine Person auswählen, um ihr Umfeld zu sehen.',
+    networkLegend: 'Knotengröße: Publikationen in dieser Auswahl. Linienbreite: gemeinsame Publikationen (zur besseren Lesbarkeit begrenzt).',
+    networkHowTo: 'Eine Person auswählen, um ihr Umfeld zu sehen.',
     chartFailed: 'Dieses Diagramm ist nicht verfügbar. Die Publikationsliste und andere Ansichten bleiben zugänglich.',
     missing: 'Fehlende Metadaten', undated: 'ohne Jahr', untyped: 'ohne Dokumenttyp',
     cloud: 'Wortwolke', list: 'Häufigkeitsliste', compare: 'Einheiten vergleichen', context: 'Quelltexte',
@@ -47,5 +51,7 @@ const de = {
     chooseTerm: 'Einen Begriff auswählen, um die Quelltexte zu lesen.', selected: 'Ausgewählt', year: 'Jahr', publications: 'Publikationen',
     view: 'Ansicht', exportError: 'Export fehlgeschlagen. Bitte erneut versuchen.', records: 'Einträge', refresh: 'Letzte erfolgreiche Aktualisierung',
     heatLegend: 'Dunklere Zellen enthalten mehr Publikationen (am dunkelsten: {max}).',
+    saveAs: 'Speichern oder kopieren', pngImage: 'PNG-Bild', copyImage: 'Bild kopieren', imageCopied: 'Bild kopiert', csvData: 'Daten (CSV)',
+    savePng: 'Als PNG speichern', filters: 'Filter', wholeRegister: 'Alle {total} Publikationen im Register', ofRegister: '{n} von {total} Publikationen', dataset: 'Datensatz',
 };
 export function exploreStrings(locale) { return locale === 'de' ? de : en; }
