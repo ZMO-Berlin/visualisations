@@ -1,11 +1,11 @@
 [
   {
     "text": "history",
-    "size": 37
+    "size": 40
   },
   {
     "text": "social",
-    "size": 28
+    "size": 30
   },
   {
     "text": "state",
@@ -32,11 +32,15 @@
     "size": 22
   },
   {
+    "text": "asia",
+    "size": 22
+  },
+  {
     "text": "historical",
     "size": 21
   },
   {
-    "text": "asia",
+    "text": "political",
     "size": 21
   },
   {
@@ -52,12 +56,12 @@
     "size": 19
   },
   {
-    "text": "political",
-    "size": 18
+    "text": "woman",
+    "size": 19
   },
   {
     "text": "role",
-    "size": 17
+    "size": 18
   },
   {
     "text": "justice",
@@ -68,7 +72,7 @@
     "size": 17
   },
   {
-    "text": "indian",
+    "text": "national",
     "size": 17
   },
   {
@@ -76,7 +80,7 @@
     "size": 17
   },
   {
-    "text": "woman",
+    "text": "indian",
     "size": 17
   },
   {
@@ -86,10 +90,6 @@
   {
     "text": "past",
     "size": 16
-  },
-  {
-    "text": "national",
-    "size": 15
   },
   {
     "text": "russian",
@@ -112,6 +112,10 @@
     "size": 14
   },
   {
+    "text": "memory",
+    "size": 13
+  },
+  {
     "text": "india",
     "size": 13
   },
@@ -124,14 +128,6 @@
     "size": 13
   },
   {
-    "text": "space",
-    "size": 13
-  },
-  {
-    "text": "empire",
-    "size": 13
-  },
-  {
     "text": "cold",
     "size": 13
   },
@@ -140,7 +136,23 @@
     "size": 13
   },
   {
-    "text": "memory",
+    "text": "empire",
+    "size": 13
+  },
+  {
+    "text": "space",
+    "size": 13
+  },
+  {
+    "text": "shape",
+    "size": 12
+  },
+  {
+    "text": "central",
+    "size": 12
+  },
+  {
+    "text": "narrative",
     "size": 12
   },
   {
@@ -156,11 +168,11 @@
     "size": 12
   },
   {
-    "text": "archive",
+    "text": "radio",
     "size": 12
   },
   {
-    "text": "radio",
+    "text": "archive",
     "size": 12
   },
   {
@@ -172,19 +184,11 @@
     "size": 11
   },
   {
-    "text": "shape",
-    "size": 11
-  },
-  {
     "text": "process",
     "size": 11
   },
   {
     "text": "culture",
-    "size": 11
-  },
-  {
-    "text": "central",
     "size": 11
   },
   {
@@ -208,6 +212,10 @@
     "size": 11
   },
   {
+    "text": "cultural",
+    "size": 11
+  },
+  {
     "text": "legality",
     "size": 11
   },
@@ -217,10 +225,6 @@
   },
   {
     "text": "future",
-    "size": 10
-  },
-  {
-    "text": "narrative",
     "size": 10
   },
   {
@@ -240,15 +244,11 @@
     "size": 10
   },
   {
-    "text": "gdr",
-    "size": 10
-  },
-  {
-    "text": "cultural",
-    "size": 10
-  },
-  {
     "text": "solidarity",
+    "size": 10
+  },
+  {
+    "text": "gdr",
     "size": 10
   },
   {
@@ -348,11 +348,35 @@
     "size": 8
   },
   {
+    "text": "trajectory",
+    "size": 8
+  },
+  {
     "text": "field",
     "size": 8
   },
   {
+    "text": "see",
+    "size": 8
+  },
+  {
+    "text": "shift",
+    "size": 8
+  },
+  {
+    "text": "world",
+    "size": 8
+  },
+  {
+    "text": "power",
+    "size": 8
+  },
+  {
     "text": "relation",
+    "size": 8
+  },
+  {
+    "text": "unit",
     "size": 8
   },
   {
@@ -361,30 +385,6 @@
   },
   {
     "text": "british",
-    "size": 8
-  },
-  {
-    "text": "shift",
-    "size": 8
-  },
-  {
-    "text": "see",
-    "size": 8
-  },
-  {
-    "text": "power",
-    "size": 8
-  },
-  {
-    "text": "trajectory",
-    "size": 8
-  },
-  {
-    "text": "world",
-    "size": 8
-  },
-  {
-    "text": "unit",
     "size": 8
   },
   {

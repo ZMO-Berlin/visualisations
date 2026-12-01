@@ -33,21 +33,6 @@
           "kind": "project"
         },
         {
-          "title": "Modern India in German Archives, 1706–1989 (MIDA)",
-          "url": null,
-          "kind": "umbrella"
-        },
-        {
-          "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-          "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
-          "kind": "project"
-        },
-        {
-          "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-          "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-          "kind": "project"
-        },
-        {
           "title": "Crafting Entanglements: Afro-Asian Pasts of the Global Cold War (CRAFTE)",
           "url": null,
           "kind": "umbrella"
@@ -158,6 +143,11 @@
           "kind": "project"
         },
         {
+          "title": "The Kyrgyz Epic \"Kyz Saikal\" at the Intersection of Folklore, History, Gender, and Political Studies",
+          "url": "https://www.zmo.de/en/research/state-and-society/zhyldyz-orozbek-kyzy-state-and-society#c4280",
+          "kind": "project"
+        },
+        {
           "title": "Archival Imaginaries and the Politics of History in South Asia",
           "url": "https://www.zmo.de/en/research/state-and-society/mallika-leuzinger#c4015",
           "kind": "project"
@@ -165,6 +155,21 @@
         {
           "title": "Lived Geopolitics: Rescaling Market Infrastructures in Odesa and Bishkek from Soviet Collapse to Backlash Imperialism",
           "url": "https://www.zmo.de/en/research/state-and-society/claudia-eggart#c4011",
+          "kind": "project"
+        },
+        {
+          "title": "Modern India in German Archives, 1706–1989 (MIDA)",
+          "url": null,
+          "kind": "umbrella"
+        },
+        {
+          "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+          "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
+          "kind": "project"
+        },
+        {
+          "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+          "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
           "kind": "project"
         }
       ]

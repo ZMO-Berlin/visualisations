@@ -5,8 +5,8 @@
       "stem": "State_Society",
       "label": "State and Society",
       "url": "https://www.zmo.de/en/research/state-and-society",
-      "tokens": 4302,
-      "projects": 32
+      "tokens": 4360,
+      "projects": 33
     },
     {
       "stem": "Lives_Ecologies",
@@ -689,6 +689,14 @@
       ]
     },
     {
+      "term": "agency",
+      "counts": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
       "term": "agenda",
       "counts": [
         0,
@@ -1075,7 +1083,7 @@
     {
       "term": "analyse",
       "counts": [
-        2,
+        3,
         1,
         2
       ]
@@ -1699,7 +1707,7 @@
     {
       "term": "asia",
       "counts": [
-        21,
+        22,
         7,
         1
       ]
@@ -1731,7 +1739,7 @@
     {
       "term": "aspect",
       "counts": [
-        2,
+        3,
         1,
         3
       ]
@@ -3307,7 +3315,7 @@
     {
       "term": "central",
       "counts": [
-        11,
+        12,
         9,
         1
       ]
@@ -3963,7 +3971,7 @@
     {
       "term": "collective",
       "counts": [
-        3,
+        4,
         4,
         1
       ]
@@ -4907,7 +4915,7 @@
     {
       "term": "contribution",
       "counts": [
-        1,
+        2,
         2,
         2
       ]
@@ -5403,7 +5411,7 @@
     {
       "term": "cultural",
       "counts": [
-        10,
+        11,
         1,
         5
       ]
@@ -6851,7 +6859,7 @@
     {
       "term": "doctoral",
       "counts": [
-        3,
+        4,
         0,
         1
       ]
@@ -7993,6 +8001,14 @@
       ]
     },
     {
+      "term": "epic",
+      "counts": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
       "term": "episteme",
       "counts": [
         0,
@@ -8515,7 +8531,7 @@
     {
       "term": "example",
       "counts": [
-        1,
+        2,
         3,
         2
       ]
@@ -9161,6 +9177,14 @@
       ]
     },
     {
+      "term": "female",
+      "counts": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
       "term": "fergana",
       "counts": [
         0,
@@ -9413,6 +9437,14 @@
       "counts": [
         0,
         1,
+        0
+      ]
+    },
+    {
+      "term": "folklore",
+      "counts": [
+        2,
+        0,
         0
       ]
     },
@@ -10043,7 +10075,7 @@
     {
       "term": "gender",
       "counts": [
-        2,
+        5,
         2,
         1
       ]
@@ -10947,7 +10979,7 @@
     {
       "term": "heritage",
       "counts": [
-        1,
+        2,
         0,
         4
       ]
@@ -11051,7 +11083,7 @@
     {
       "term": "highlight",
       "counts": [
-        4,
+        5,
         0,
         3
       ]
@@ -11179,7 +11211,7 @@
     {
       "term": "history",
       "counts": [
-        37,
+        40,
         16,
         7
       ]
@@ -11507,7 +11539,7 @@
     {
       "term": "identity",
       "counts": [
-        3,
+        4,
         3,
         4
       ]
@@ -12299,7 +12331,7 @@
     {
       "term": "instrument",
       "counts": [
-        2,
+        3,
         0,
         1
       ]
@@ -12595,7 +12627,7 @@
     {
       "term": "intersection",
       "counts": [
-        3,
+        5,
         2,
         1
       ]
@@ -13403,7 +13435,7 @@
     {
       "term": "key",
       "counts": [
-        6,
+        7,
         2,
         0
       ]
@@ -13641,6 +13673,14 @@
       ]
     },
     {
+      "term": "kyrgyz",
+      "counts": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
       "term": "kyrgyzstan",
       "counts": [
         14,
@@ -13652,6 +13692,14 @@
       "term": "kyrgyzstani",
       "counts": [
         1,
+        0,
+        0
+      ]
+    },
+    {
+      "term": "kyz",
+      "counts": [
+        3,
         0,
         0
       ]
@@ -13918,6 +13966,14 @@
         0,
         1,
         1
+      ]
+    },
+    {
+      "term": "leadership",
+      "counts": [
+        1,
+        0,
+        0
       ]
     },
     {
@@ -14867,7 +14923,7 @@
     {
       "term": "marginalise",
       "counts": [
-        0,
+        1,
         1,
         1
       ]
@@ -15155,7 +15211,7 @@
     {
       "term": "memory",
       "counts": [
-        12,
+        13,
         3,
         0
       ]
@@ -16139,7 +16195,7 @@
     {
       "term": "narrative",
       "counts": [
-        10,
+        12,
         3,
         3
       ]
@@ -16179,7 +16235,7 @@
     {
       "term": "national",
       "counts": [
-        15,
+        17,
         1,
         7
       ]
@@ -18291,7 +18347,7 @@
     {
       "term": "political",
       "counts": [
-        18,
+        21,
         13,
         5
       ]
@@ -18739,7 +18795,7 @@
     {
       "term": "present",
       "counts": [
-        5,
+        6,
         5,
         0
       ]
@@ -19458,6 +19514,14 @@
     },
     {
       "term": "rapper",
+      "counts": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "term": "rare",
       "counts": [
         1,
         0,
@@ -20555,7 +20619,7 @@
     {
       "term": "rethink",
       "counts": [
-        1,
+        2,
         2,
         0
       ]
@@ -20795,7 +20859,7 @@
     {
       "term": "role",
       "counts": [
-        17,
+        18,
         2,
         9
       ]
@@ -20974,6 +21038,14 @@
         0,
         0,
         1
+      ]
+    },
+    {
+      "term": "saikal",
+      "counts": [
+        3,
+        0,
+        0
       ]
     },
     {
@@ -21619,7 +21691,7 @@
     {
       "term": "shape",
       "counts": [
-        11,
+        12,
         7,
         5
       ]
@@ -22027,7 +22099,7 @@
     {
       "term": "social",
       "counts": [
-        28,
+        30,
         17,
         18
       ]
@@ -22700,6 +22772,14 @@
       "term": "street",
       "counts": [
         2,
+        0,
+        0
+      ]
+    },
+    {
+      "term": "strength",
+      "counts": [
+        1,
         0,
         0
       ]
@@ -26027,7 +26107,7 @@
     {
       "term": "woman",
       "counts": [
-        17,
+        19,
         3,
         6
       ]
@@ -27096,454 +27176,6 @@
         "transformation",
         "understand",
         "villager"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern India in German Archives, 1706–1989 (MIDA)",
-      "url": "https://www.zmo.de/en/research/state-and-society",
-      "text": "Modern India in German Archives, 1706–1989 (MIDA)",
-      "terms": [
-        "archive",
-        "german",
-        "india",
-        "mida",
-        "modern"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern India in German Archives, 1706–1989 (MIDA)",
-      "url": "https://www.zmo.de/en/research/state-and-society",
-      "text": "Long-term project supported by the German Research Council (DFG) with the participation of Prof. Dr. Ravi Ahuja, Centre for Modern Indian Studies (CeMIS), Universität Göttingen, Dr. Heike Liebau, Leibniz-Zentrum Moderner Orient (ZMO) Berlin, and Prof. Dr. Michael Mann, Institut für Asien- und Afrikawissenschaften (IAAW), HU Berlin.",
-      "terms": [
-        "afrikawissenschaften",
-        "ahuja",
-        "berlin",
-        "cemis",
-        "centre",
-        "council",
-        "dfg",
-        "für",
-        "german",
-        "göttingen",
-        "heike",
-        "hu",
-        "iaaw",
-        "indian",
-        "institut",
-        "liebau",
-        "mann",
-        "michael",
-        "modern",
-        "moderner",
-        "orient",
-        "participation",
-        "ravi",
-        "support",
-        "und",
-        "universität",
-        "zmo"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
-      "text": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-      "terms": [
-        "censorship",
-        "cultural",
-        "diplomacy",
-        "gdr",
-        "ideology",
-        "indian",
-        "literature",
-        "modern",
-        "translation"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
-      "text": "This project considers translations from modern Indian languages, including Indian English, which were published in the GDR in a field of tension between ideology and cultural diplomacy. With reference to the official framework of publishing in the GDR, which was characterised by the institutionalised practice of censorship, the discourse on the political-ideological evaluation of the text and the author is analysed. In addition, the literary and aesthetic evaluation of the texts is of interest, especially with regard to a postulated ideal of an “international contemporary literature” acceptable for the “Leseland” / “reading country” GDR. Between 1963 and 1990, there were a total of ca. 45 such translations from Indian languages, which were initially often mediated via English or Russian.",
-      "terms": [
-        "acceptable",
-        "addition",
-        "aesthetic",
-        "analyse",
-        "author",
-        "ca",
-        "censorship",
-        "characterise",
-        "contemporary",
-        "country",
-        "cultural",
-        "diplomacy",
-        "discourse",
-        "english",
-        "especially",
-        "evaluation",
-        "field",
-        "framework",
-        "gdr",
-        "ideal",
-        "ideology",
-        "indian",
-        "initially",
-        "institutionalise",
-        "interest",
-        "international",
-        "language",
-        "leseland",
-        "literary",
-        "literature",
-        "mediate",
-        "modern",
-        "official",
-        "postulate",
-        "practice",
-        "publish",
-        "read",
-        "reference",
-        "regard",
-        "russian",
-        "tension",
-        "text",
-        "total",
-        "translation",
-        "via"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
-      "text": "Two case studies are planned: one deals with the discourse that accompanied the politically motivated publication of translations of Tagore’s literary works for the centenary celebrations, while another focuses on controversial translations from the entire period under consideration. The role of the actors – publishers’ editors, reviewers, translators and cultural functionaries - will also be considered. I assume that the analyses of the evaluations of literary works from modern South Asian languages will show that they reflect political developments in the GDR, internal cultural policy and bilateral relations between India and the GDR. This will shed light on the role of translations in the cultural diplomacy of the GDR towards India before the political recognition of the GDR and on the growing autonomy of literary experts and their evaluations from the early 1970s onwards. In this way, I hope to situate these published translations within the broader framework of the entangled relations of South Asia and the GDR in the fields of literature, culture and politics.",
-      "terms": [
-        "accompany",
-        "actor",
-        "another",
-        "asia",
-        "asian",
-        "assume",
-        "autonomy",
-        "bilateral",
-        "broader",
-        "case",
-        "celebration",
-        "centenary",
-        "consideration",
-        "controversial",
-        "cultural",
-        "culture",
-        "deal",
-        "development",
-        "diplomacy",
-        "discourse",
-        "early",
-        "editor",
-        "entangle",
-        "entire",
-        "evaluation",
-        "expert",
-        "field",
-        "framework",
-        "functionary",
-        "gdr",
-        "grow",
-        "hope",
-        "india",
-        "internal",
-        "language",
-        "light",
-        "literary",
-        "literature",
-        "modern",
-        "motivate",
-        "onwards",
-        "period",
-        "plan",
-        "policy",
-        "political",
-        "politically",
-        "politics",
-        "publication",
-        "publish",
-        "publisher",
-        "recognition",
-        "reflect",
-        "relation",
-        "reviewer",
-        "role",
-        "shed",
-        "show",
-        "situate",
-        "south",
-        "tagore",
-        "towards",
-        "translation",
-        "translator",
-        "work"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
-      "text": "This research project is part of Modern India in German Archives, 1706–1989 (MIDA), a long-term project supported by the German Research Council (DFG) with the participation of Prof. Dr. Ravi Ahuja, Centre for Modern Indian Studies (CeMIS), Universität Göttingen, Dr. Heike Liebau , Leibniz-Zentrum Moderner Orient (ZMO) Berlin, and Prof. Dr. Michael Mann, Institut für Asien- und Afrikawissenschaften (IAAW), HU Berlin.",
-      "terms": [
-        "afrikawissenschaften",
-        "ahuja",
-        "archive",
-        "berlin",
-        "cemis",
-        "centre",
-        "council",
-        "dfg",
-        "für",
-        "german",
-        "göttingen",
-        "heike",
-        "hu",
-        "iaaw",
-        "india",
-        "indian",
-        "institut",
-        "liebau",
-        "mann",
-        "michael",
-        "mida",
-        "modern",
-        "moderner",
-        "orient",
-        "participation",
-        "ravi",
-        "support",
-        "und",
-        "universität",
-        "zmo"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "terms": [
-        "affect",
-        "atmosphere",
-        "bengal",
-        "colonial",
-        "early",
-        "state",
-        "tranquillity",
-        "violence"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "My dissertation aims to enrich the current research on the nexus of affect and violence in colonial India. I seek to answer the questions of how different affects were entangled and intermixed, how these affects were lived and materialised in the socio-physical space, and how these materialised affects enabled and facilitated the use of violence. Through these questions, I aim to challenge romanticised historical accounts of the British Empire and contribute to the ongoing debate on colonial violence by highlighting the significance of atmospheric practices as preconditions for violent action.",
-      "terms": [
-        "account",
-        "action",
-        "affect",
-        "answer",
-        "atmospheric",
-        "british",
-        "challenge",
-        "colonial",
-        "contribute",
-        "current",
-        "debate",
-        "dissertation",
-        "empire",
-        "enable",
-        "enrich",
-        "entangle",
-        "facilitate",
-        "highlight",
-        "historical",
-        "india",
-        "intermix",
-        "live",
-        "materialise",
-        "nexus",
-        "ongoing",
-        "practice",
-        "precondition",
-        "romanticise",
-        "significance",
-        "space",
-        "violence",
-        "violent"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "I explore the relationship between affect and violence at the beginning of the colonial period in Bengal, from 1756 to 1793, when the East India Company rose from a trading company to become the local ruler of Bengal. This rise was accompanied by an affective reorganisation characterised by a slow shift from a fluid and interactive relationship between the Company officials and local intermediaries to a more distant, sceptical, suspicious and racialised one.",
-      "terms": [
-        "accompany",
-        "affect",
-        "affective",
-        "become",
-        "begin",
-        "bengal",
-        "characterise",
-        "colonial",
-        "company",
-        "distant",
-        "east",
-        "fluid",
-        "india",
-        "interactive",
-        "intermediary",
-        "local",
-        "official",
-        "period",
-        "racialised",
-        "relationship",
-        "reorganisation",
-        "rise",
-        "ruler",
-        "sceptical",
-        "shift",
-        "slow",
-        "suspicious",
-        "trade",
-        "violence"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "During this period, I will first seek to gain a deeper understanding of the overall affective landscape of the British community, and how it has changed over the years. Rather than focusing on one affect or one social group, I analyse the affective landscape as multi-layered, with different affects conflicting or converging, dampening or amplifying each other. Only this complex of different, intermixed affects, I argue, can adequately capture the violent nature of the British Empire in India.",
-      "terms": [
-        "adequately",
-        "affect",
-        "affective",
-        "amplify",
-        "analyse",
-        "argue",
-        "british",
-        "capture",
-        "change",
-        "community",
-        "complex",
-        "conflict",
-        "converge",
-        "dampen",
-        "deeper",
-        "empire",
-        "gain",
-        "group",
-        "india",
-        "intermix",
-        "landscape",
-        "nature",
-        "overall",
-        "period",
-        "rather",
-        "social",
-        "understand",
-        "violent",
-        "year"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "Secondly, I focus on affect as a relation between bodies and things that inhabit and shape socio-physical space. Through the notion of atmosphere, I trace the physical materialisations of affect and how the affective lives of individuals are both expressed through and shaped by the spaces they inhabit. Architecture or spatial rituals are then seen as affective practices that create and change an atmosphere. In this sense, the British created or appropriated specific spaces and rituals in order to feel at home and to create an atmosphere of security and homeliness.",
-      "terms": [
-        "affect",
-        "affective",
-        "appropriate",
-        "architecture",
-        "atmosphere",
-        "body",
-        "british",
-        "change",
-        "create",
-        "express",
-        "feel",
-        "home",
-        "homeliness",
-        "individual",
-        "inhabit",
-        "life",
-        "materialisation",
-        "notion",
-        "physical",
-        "practice",
-        "relation",
-        "ritual",
-        "secondly",
-        "security",
-        "see",
-        "sense",
-        "shape",
-        "space",
-        "spatial",
-        "thing",
-        "trace"
-      ]
-    },
-    {
-      "unit": "State_Society",
-      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
-      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
-      "text": "Finally, I will consider how British atmospheric practices created conditions that allowed colonial violence to emerge in both everyday interactions and extraordinary excesses. I argue that by shaping the socio-physical space, the British created an atmosphere of tension that facilitated violence. The practices they used to reduce or counteract their anxiety were always already accompanied by a confrontation with that anxiety thereby reinforcing it. In the attempt to create British spaces in a foreign place, the strangeness of that place was made all the more striking and intimidating, while at the same time their display of power reassured the British subjects, lowering the threshold for the exercise of violence.",
-      "terms": [
-        "accompany",
-        "allow",
-        "already",
-        "always",
-        "anxiety",
-        "argue",
-        "atmosphere",
-        "atmospheric",
-        "attempt",
-        "british",
-        "colonial",
-        "condition",
-        "confrontation",
-        "counteract",
-        "create",
-        "display",
-        "emerge",
-        "everyday",
-        "excess",
-        "exercise",
-        "extraordinary",
-        "facilitate",
-        "finally",
-        "foreign",
-        "interaction",
-        "intimidate",
-        "lower",
-        "place",
-        "power",
-        "practice",
-        "reassure",
-        "reduce",
-        "reinforce",
-        "shape",
-        "space",
-        "strangeness",
-        "strike",
-        "subject",
-        "tension",
-        "thereby",
-        "threshold",
-        "time",
-        "violence"
       ]
     },
     {
@@ -30688,6 +30320,69 @@
     },
     {
       "unit": "State_Society",
+      "title": "The Kyrgyz Epic \"Kyz Saikal\" at the Intersection of Folklore, History, Gender, and Political Studies",
+      "url": "https://www.zmo.de/en/research/state-and-society/zhyldyz-orozbek-kyzy-state-and-society#c4280",
+      "text": "The Kyrgyz Epic \"Kyz Saikal\" at the Intersection of Folklore, History, Gender, and Political Studies",
+      "terms": [
+        "epic",
+        "folklore",
+        "gender",
+        "history",
+        "intersection",
+        "kyrgyz",
+        "kyz",
+        "political",
+        "saikal"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "The Kyrgyz Epic \"Kyz Saikal\" at the Intersection of Folklore, History, Gender, and Political Studies",
+      "url": "https://www.zmo.de/en/research/state-and-society/zhyldyz-orozbek-kyzy-state-and-society#c4280",
+      "text": "My doctoral research focuses on the Kyrgyz epic \"Kyz Saikal,\" which I analyse at the intersection of folklore, history, gender, and political studies. Epic narratives are not only cultural heritage, but also social and political instruments that shape national identity and collective memory in Central Asia. A key aspect of my research is gender. While women are often marginalised in national narratives, \"Kyz Saikal\" presents a rare example of female leadership, strength, and agency. Through this epic, I aim to highlight women’s contributions to nation-building and rethink their role in social history.",
+      "terms": [
+        "agency",
+        "analyse",
+        "asia",
+        "aspect",
+        "central",
+        "collective",
+        "contribution",
+        "cultural",
+        "doctoral",
+        "epic",
+        "example",
+        "female",
+        "folklore",
+        "gender",
+        "heritage",
+        "highlight",
+        "history",
+        "identity",
+        "instrument",
+        "intersection",
+        "key",
+        "kyrgyz",
+        "kyz",
+        "leadership",
+        "marginalise",
+        "memory",
+        "narrative",
+        "national",
+        "political",
+        "present",
+        "rare",
+        "rethink",
+        "role",
+        "saikal",
+        "shape",
+        "social",
+        "strength",
+        "woman"
+      ]
+    },
+    {
+      "unit": "State_Society",
       "title": "Archival Imaginaries and the Politics of History in South Asia",
       "url": "https://www.zmo.de/en/research/state-and-society/mallika-leuzinger#c4015",
       "text": "Archival Imaginaries and the Politics of History in South Asia",
@@ -31150,6 +30845,454 @@
         "rise",
         "third",
         "world"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern India in German Archives, 1706–1989 (MIDA)",
+      "url": "https://www.zmo.de/en/research/state-and-society",
+      "text": "Modern India in German Archives, 1706–1989 (MIDA)",
+      "terms": [
+        "archive",
+        "german",
+        "india",
+        "mida",
+        "modern"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern India in German Archives, 1706–1989 (MIDA)",
+      "url": "https://www.zmo.de/en/research/state-and-society",
+      "text": "Long-term project supported by the German Research Council (DFG) with the participation of Prof. Dr. Ravi Ahuja, Centre for Modern Indian Studies (CeMIS), Universität Göttingen, Dr. Heike Liebau, Leibniz-Zentrum Moderner Orient (ZMO) Berlin, and Prof. Dr. Michael Mann, Institut für Asien- und Afrikawissenschaften (IAAW), HU Berlin.",
+      "terms": [
+        "afrikawissenschaften",
+        "ahuja",
+        "berlin",
+        "cemis",
+        "centre",
+        "council",
+        "dfg",
+        "für",
+        "german",
+        "göttingen",
+        "heike",
+        "hu",
+        "iaaw",
+        "indian",
+        "institut",
+        "liebau",
+        "mann",
+        "michael",
+        "modern",
+        "moderner",
+        "orient",
+        "participation",
+        "ravi",
+        "support",
+        "und",
+        "universität",
+        "zmo"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
+      "text": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+      "terms": [
+        "censorship",
+        "cultural",
+        "diplomacy",
+        "gdr",
+        "ideology",
+        "indian",
+        "literature",
+        "modern",
+        "translation"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
+      "text": "This project considers translations from modern Indian languages, including Indian English, which were published in the GDR in a field of tension between ideology and cultural diplomacy. With reference to the official framework of publishing in the GDR, which was characterised by the institutionalised practice of censorship, the discourse on the political-ideological evaluation of the text and the author is analysed. In addition, the literary and aesthetic evaluation of the texts is of interest, especially with regard to a postulated ideal of an “international contemporary literature” acceptable for the “Leseland” / “reading country” GDR. Between 1963 and 1990, there were a total of ca. 45 such translations from Indian languages, which were initially often mediated via English or Russian.",
+      "terms": [
+        "acceptable",
+        "addition",
+        "aesthetic",
+        "analyse",
+        "author",
+        "ca",
+        "censorship",
+        "characterise",
+        "contemporary",
+        "country",
+        "cultural",
+        "diplomacy",
+        "discourse",
+        "english",
+        "especially",
+        "evaluation",
+        "field",
+        "framework",
+        "gdr",
+        "ideal",
+        "ideology",
+        "indian",
+        "initially",
+        "institutionalise",
+        "interest",
+        "international",
+        "language",
+        "leseland",
+        "literary",
+        "literature",
+        "mediate",
+        "modern",
+        "official",
+        "postulate",
+        "practice",
+        "publish",
+        "read",
+        "reference",
+        "regard",
+        "russian",
+        "tension",
+        "text",
+        "total",
+        "translation",
+        "via"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
+      "text": "Two case studies are planned: one deals with the discourse that accompanied the politically motivated publication of translations of Tagore’s literary works for the centenary celebrations, while another focuses on controversial translations from the entire period under consideration. The role of the actors – publishers’ editors, reviewers, translators and cultural functionaries - will also be considered. I assume that the analyses of the evaluations of literary works from modern South Asian languages will show that they reflect political developments in the GDR, internal cultural policy and bilateral relations between India and the GDR. This will shed light on the role of translations in the cultural diplomacy of the GDR towards India before the political recognition of the GDR and on the growing autonomy of literary experts and their evaluations from the early 1970s onwards. In this way, I hope to situate these published translations within the broader framework of the entangled relations of South Asia and the GDR in the fields of literature, culture and politics.",
+      "terms": [
+        "accompany",
+        "actor",
+        "another",
+        "asia",
+        "asian",
+        "assume",
+        "autonomy",
+        "bilateral",
+        "broader",
+        "case",
+        "celebration",
+        "centenary",
+        "consideration",
+        "controversial",
+        "cultural",
+        "culture",
+        "deal",
+        "development",
+        "diplomacy",
+        "discourse",
+        "early",
+        "editor",
+        "entangle",
+        "entire",
+        "evaluation",
+        "expert",
+        "field",
+        "framework",
+        "functionary",
+        "gdr",
+        "grow",
+        "hope",
+        "india",
+        "internal",
+        "language",
+        "light",
+        "literary",
+        "literature",
+        "modern",
+        "motivate",
+        "onwards",
+        "period",
+        "plan",
+        "policy",
+        "political",
+        "politically",
+        "politics",
+        "publication",
+        "publish",
+        "publisher",
+        "recognition",
+        "reflect",
+        "relation",
+        "reviewer",
+        "role",
+        "shed",
+        "show",
+        "situate",
+        "south",
+        "tagore",
+        "towards",
+        "translation",
+        "translator",
+        "work"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "Modern Indian Literature in Translation in the GDR – Between Ideology, Censorship and Cultural Diplomacy",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/martin-christof-fuechsle",
+      "text": "This research project is part of Modern India in German Archives, 1706–1989 (MIDA), a long-term project supported by the German Research Council (DFG) with the participation of Prof. Dr. Ravi Ahuja, Centre for Modern Indian Studies (CeMIS), Universität Göttingen, Dr. Heike Liebau , Leibniz-Zentrum Moderner Orient (ZMO) Berlin, and Prof. Dr. Michael Mann, Institut für Asien- und Afrikawissenschaften (IAAW), HU Berlin.",
+      "terms": [
+        "afrikawissenschaften",
+        "ahuja",
+        "archive",
+        "berlin",
+        "cemis",
+        "centre",
+        "council",
+        "dfg",
+        "für",
+        "german",
+        "göttingen",
+        "heike",
+        "hu",
+        "iaaw",
+        "india",
+        "indian",
+        "institut",
+        "liebau",
+        "mann",
+        "michael",
+        "mida",
+        "modern",
+        "moderner",
+        "orient",
+        "participation",
+        "ravi",
+        "support",
+        "und",
+        "universität",
+        "zmo"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "terms": [
+        "affect",
+        "atmosphere",
+        "bengal",
+        "colonial",
+        "early",
+        "state",
+        "tranquillity",
+        "violence"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "My dissertation aims to enrich the current research on the nexus of affect and violence in colonial India. I seek to answer the questions of how different affects were entangled and intermixed, how these affects were lived and materialised in the socio-physical space, and how these materialised affects enabled and facilitated the use of violence. Through these questions, I aim to challenge romanticised historical accounts of the British Empire and contribute to the ongoing debate on colonial violence by highlighting the significance of atmospheric practices as preconditions for violent action.",
+      "terms": [
+        "account",
+        "action",
+        "affect",
+        "answer",
+        "atmospheric",
+        "british",
+        "challenge",
+        "colonial",
+        "contribute",
+        "current",
+        "debate",
+        "dissertation",
+        "empire",
+        "enable",
+        "enrich",
+        "entangle",
+        "facilitate",
+        "highlight",
+        "historical",
+        "india",
+        "intermix",
+        "live",
+        "materialise",
+        "nexus",
+        "ongoing",
+        "practice",
+        "precondition",
+        "romanticise",
+        "significance",
+        "space",
+        "violence",
+        "violent"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "I explore the relationship between affect and violence at the beginning of the colonial period in Bengal, from 1756 to 1793, when the East India Company rose from a trading company to become the local ruler of Bengal. This rise was accompanied by an affective reorganisation characterised by a slow shift from a fluid and interactive relationship between the Company officials and local intermediaries to a more distant, sceptical, suspicious and racialised one.",
+      "terms": [
+        "accompany",
+        "affect",
+        "affective",
+        "become",
+        "begin",
+        "bengal",
+        "characterise",
+        "colonial",
+        "company",
+        "distant",
+        "east",
+        "fluid",
+        "india",
+        "interactive",
+        "intermediary",
+        "local",
+        "official",
+        "period",
+        "racialised",
+        "relationship",
+        "reorganisation",
+        "rise",
+        "ruler",
+        "sceptical",
+        "shift",
+        "slow",
+        "suspicious",
+        "trade",
+        "violence"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "During this period, I will first seek to gain a deeper understanding of the overall affective landscape of the British community, and how it has changed over the years. Rather than focusing on one affect or one social group, I analyse the affective landscape as multi-layered, with different affects conflicting or converging, dampening or amplifying each other. Only this complex of different, intermixed affects, I argue, can adequately capture the violent nature of the British Empire in India.",
+      "terms": [
+        "adequately",
+        "affect",
+        "affective",
+        "amplify",
+        "analyse",
+        "argue",
+        "british",
+        "capture",
+        "change",
+        "community",
+        "complex",
+        "conflict",
+        "converge",
+        "dampen",
+        "deeper",
+        "empire",
+        "gain",
+        "group",
+        "india",
+        "intermix",
+        "landscape",
+        "nature",
+        "overall",
+        "period",
+        "rather",
+        "social",
+        "understand",
+        "violent",
+        "year"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "Secondly, I focus on affect as a relation between bodies and things that inhabit and shape socio-physical space. Through the notion of atmosphere, I trace the physical materialisations of affect and how the affective lives of individuals are both expressed through and shaped by the spaces they inhabit. Architecture or spatial rituals are then seen as affective practices that create and change an atmosphere. In this sense, the British created or appropriated specific spaces and rituals in order to feel at home and to create an atmosphere of security and homeliness.",
+      "terms": [
+        "affect",
+        "affective",
+        "appropriate",
+        "architecture",
+        "atmosphere",
+        "body",
+        "british",
+        "change",
+        "create",
+        "express",
+        "feel",
+        "home",
+        "homeliness",
+        "individual",
+        "inhabit",
+        "life",
+        "materialisation",
+        "notion",
+        "physical",
+        "practice",
+        "relation",
+        "ritual",
+        "secondly",
+        "security",
+        "see",
+        "sense",
+        "shape",
+        "space",
+        "spatial",
+        "thing",
+        "trace"
+      ]
+    },
+    {
+      "unit": "State_Society",
+      "title": "State of Tranquillity? Affect, Atmosphere and Violence in Early Colonial Bengal",
+      "url": "https://www.zmo.de/en/research/state-and-society/mida/jannes-thode",
+      "text": "Finally, I will consider how British atmospheric practices created conditions that allowed colonial violence to emerge in both everyday interactions and extraordinary excesses. I argue that by shaping the socio-physical space, the British created an atmosphere of tension that facilitated violence. The practices they used to reduce or counteract their anxiety were always already accompanied by a confrontation with that anxiety thereby reinforcing it. In the attempt to create British spaces in a foreign place, the strangeness of that place was made all the more striking and intimidating, while at the same time their display of power reassured the British subjects, lowering the threshold for the exercise of violence.",
+      "terms": [
+        "accompany",
+        "allow",
+        "already",
+        "always",
+        "anxiety",
+        "argue",
+        "atmosphere",
+        "atmospheric",
+        "attempt",
+        "british",
+        "colonial",
+        "condition",
+        "confrontation",
+        "counteract",
+        "create",
+        "display",
+        "emerge",
+        "everyday",
+        "excess",
+        "exercise",
+        "extraordinary",
+        "facilitate",
+        "finally",
+        "foreign",
+        "interaction",
+        "intimidate",
+        "lower",
+        "place",
+        "power",
+        "practice",
+        "reassure",
+        "reduce",
+        "reinforce",
+        "shape",
+        "space",
+        "strangeness",
+        "strike",
+        "subject",
+        "tension",
+        "thereby",
+        "threshold",
+        "time",
+        "violence"
       ]
     },
     {
@@ -36759,5 +36902,5 @@
       ]
     }
   ],
-  "datasetId": "51ca771587eb8022"
+  "datasetId": "09abeb93787bf2b0"
 }

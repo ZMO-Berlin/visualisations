@@ -1,11 +1,11 @@
 [
   {
     "text": "social",
-    "size": 63
+    "size": 65
   },
   {
     "text": "history",
-    "size": 60
+    "size": 63
   },
   {
     "text": "und",
@@ -33,7 +33,7 @@
   },
   {
     "text": "political",
-    "size": 36
+    "size": 39
   },
   {
     "text": "context",
@@ -76,6 +76,10 @@
     "size": 31
   },
   {
+    "text": "asia",
+    "size": 30
+  },
+  {
     "text": "process",
     "size": 29
   },
@@ -84,11 +88,11 @@
     "size": 29
   },
   {
-    "text": "asia",
+    "text": "role",
     "size": 29
   },
   {
-    "text": "role",
+    "text": "woman",
     "size": 28
   },
   {
@@ -108,16 +112,20 @@
     "size": 26
   },
   {
-    "text": "woman",
-    "size": 26
+    "text": "actor",
+    "size": 25
   },
   {
-    "text": "actor",
+    "text": "national",
     "size": 25
   },
   {
     "text": "night",
     "size": 25
+  },
+  {
+    "text": "shape",
+    "size": 24
   },
   {
     "text": "justice",
@@ -132,12 +140,8 @@
     "size": 24
   },
   {
-    "text": "shape",
-    "size": 23
-  },
-  {
-    "text": "national",
-    "size": 23
+    "text": "central",
+    "size": 22
   },
   {
     "text": "network",
@@ -146,10 +150,6 @@
   {
     "text": "islamic",
     "size": 22
-  },
-  {
-    "text": "central",
-    "size": 21
   },
   {
     "text": "international",
@@ -240,6 +240,10 @@
     "size": 18
   },
   {
+    "text": "narrative",
+    "size": 18
+  },
+  {
     "text": "archive",
     "size": 18
   },
@@ -261,6 +265,10 @@
   },
   {
     "text": "dynamic",
+    "size": 17
+  },
+  {
+    "text": "cultural",
     "size": 17
   },
   {
@@ -288,6 +296,10 @@
     "size": 16
   },
   {
+    "text": "memory",
+    "size": 16
+  },
+  {
     "text": "market",
     "size": 16
   },
@@ -296,15 +308,7 @@
     "size": 16
   },
   {
-    "text": "narrative",
-    "size": 16
-  },
-  {
     "text": "music",
-    "size": 16
-  },
-  {
-    "text": "cultural",
     "size": 16
   },
   {
@@ -345,10 +349,6 @@
   },
   {
     "text": "kyrgyzstan",
-    "size": 15
-  },
-  {
-    "text": "memory",
     "size": 15
   },
   {
