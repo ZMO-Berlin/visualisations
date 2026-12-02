@@ -1142,7 +1142,7 @@
    "name": "Leila Almazova",
    "display_name": "Dr. Leila Almazova",
    "categories": [
-    "associated-researchers"
+    "research-fellows"
    ],
    "position": "Research Fellow",
    "units": [
@@ -1257,9 +1257,8 @@
    "name": "Martin Christof-Füchsle",
    "display_name": "Dr. Martin Christof-Füchsle",
    "categories": [
-    "research-fellows"
+    "former-fellows-and-staff"
    ],
-   "position": "Wissenschaftlicher Mitarbeiter",
    "units": [
     "state-and-society"
    ],
@@ -1647,6 +1646,14 @@
    ]
   },
   {
+   "slug": "eline-marie-holm",
+   "url": "https://www.zmo.de/en/people/eline-marie-holm",
+   "name": "Eline Marie Holm",
+   "categories": [
+    "former-fellows-and-staff"
+   ]
+  },
+  {
    "slug": "elisa-nobel",
    "url": "https://www.zmo.de/en/people/elisa-nobel",
    "name": "Elisa Nobel-Dilaty",
@@ -1813,6 +1820,14 @@
    "slug": "jan-brauburger",
    "url": "https://www.zmo.de/en/people/jan-brauburger",
    "name": "Jan Brauburger",
+   "categories": [
+    "former-fellows-and-staff"
+   ]
+  },
+  {
+   "slug": "jan-purtzel",
+   "url": "https://www.zmo.de/en/people/jan-purtzel",
+   "name": "Jan Purtzel",
    "categories": [
     "former-fellows-and-staff"
    ]
@@ -2074,6 +2089,14 @@
     "research-support"
    ],
    "position": "Office"
+  },
+  {
+   "slug": "luise-marie-gardow",
+   "url": "https://www.zmo.de/en/people/luise-marie-gardow",
+   "name": "Luise Marie Gardow",
+   "categories": [
+    "former-fellows-and-staff"
+   ]
   },
   {
    "slug": "magdalena-moorthy-kloss",
@@ -3174,6 +3197,25 @@
    "categories": [
     "former-fellows-and-staff"
    ]
+  },
+  {
+   "slug": "zhyldyz-orozbek-kyzy",
+   "url": "https://www.zmo.de/en/people/zhyldyz-orozbek-kyzy",
+   "name": "Zhyldyz Orozbek Kyzy",
+   "categories": [
+    "associated-researchers"
+   ],
+   "position": "Associated Researcher",
+   "units": [
+    "state-and-society"
+   ],
+   "projects": [
+    {
+     "title": "The Kyrgyz Epic \"Kyz Saikal\" at the Intersection of Folklore, History, Gender, and Political Studies",
+     "url": "https://www.zmo.de/en/research/state-and-society/zhyldyz-orozbek-kyzy-state-and-society"
+    }
+   ],
+   "regional_focus": "Central Asia, especially Kyrgyzstan"
   }
  ]
 }

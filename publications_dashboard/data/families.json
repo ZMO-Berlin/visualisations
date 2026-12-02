@@ -2883,6 +2883,22 @@
  },
  {
   "parent": {
+   "slug": "handbuch-biographieforschung",
+   "title": "Handbuch Biographieforschung",
+   "url": "https://www.zmo.de/en/publications/publication-search/handbuch-biographieforschung",
+   "registered": false
+  },
+  "children": [
+   {
+    "slug": "stadt-und-raumsoziologische-perspektiven-in-der-biographieforschung",
+    "title": "Stadt- und raumsoziologische Perspektiven in der Biographieforschung",
+    "url": "https://www.zmo.de/en/publications/publication-search/stadt-und-raumsoziologische-perspektiven-in-der-biographieforschung",
+    "registered": true
+   }
+  ]
+ },
+ {
+  "parent": {
    "slug": "handbuch-der-medienethnographie",
    "title": "Handbuch der Medienethnographie",
    "url": "https://www.zmo.de/en/publications/publication-search/handbuch-der-medienethnographie",
@@ -2949,6 +2965,22 @@
     "slug": "kodierende-verfahren-in-der-diskursforschung",
     "title": "Kodierende Verfahren in der Diskursforschung",
     "url": "https://www.zmo.de/en/publications/publication-search/kodierende-verfahren-in-der-diskursforschung",
+    "registered": true
+   }
+  ]
+ },
+ {
+  "parent": {
+   "slug": "handbuch-methoden-der-empirischen-sozialforschung",
+   "title": "Handbuch Methoden der empirischen Sozialforschung",
+   "url": "https://www.zmo.de/en/publications/publication-search/handbuch-methoden-der-empirischen-sozialforschung",
+   "registered": false
+  },
+  "children": [
+   {
+    "slug": "qualitative-interviews-in-kulturvergleichenden-kontexten",
+    "title": "Qualitative Interviews in kulturvergleichenden Kontexten",
+    "url": "https://www.zmo.de/en/publications/publication-search/qualitative-interviews-in-kulturvergleichenden-kontexten",
     "registered": true
    }
   ]
@@ -4300,7 +4332,7 @@
  {
   "parent": {
    "slug": "law-and-diversity-1",
-   "title": "Law and Diversity",
+   "title": "Law and Diversity: European and Latin American Experiences from a Legal Historical Perspective",
    "url": "https://www.zmo.de/en/publications/publication-search/law-and-diversity-1",
    "registered": false
   },

@@ -1,7 +1,7 @@
 {
  "source": "https://www.zmo.de/en/publications/publication-search",
  "schemaVersion": 2,
- "datasetId": "a6b01ba8130745ed",
+ "datasetId": "804ad2c237e5d9ba",
  "documentTypes": [
   "Monographs",
   "Book reviews",
@@ -14,8 +14,8 @@
   "Working Papers"
  ],
  "counts": {
-  "publications": 1985,
-  "authors": 671,
+  "publications": 1995,
+  "authors": 675,
   "untyped": 36,
   "withoutYear": 9
  },
@@ -154,15 +154,15 @@
   },
   {
    "year": 2026,
-   "count": 54
+   "count": 64
   }
  ],
  "coverage": {
   "languages": {
-   "en": 1403,
-   "de": 392,
+   "en": 1407,
+   "de": 395,
    "fr": 91,
-   "und": 28,
+   "und": 31,
    "ar": 22,
    "tr": 15,
    "it": 9,
@@ -178,16 +178,16 @@
    "ta": 1,
    "uz": 1
   },
-  "zmoAuthors": 175,
-  "withZmoAuthor": 1725,
-  "openalex": 840,
+  "zmoAuthors": 176,
+  "withZmoAuthor": 1734,
+  "openalex": 849,
   "access": {
-   "closed": 496,
+   "closed": 505,
    "open": 344,
-   "unknown": 1145
+   "unknown": 1146
   },
-  "themed": 1979,
-  "withPlace": 1484,
+  "themed": 1978,
+  "withPlace": 1489,
   "languageDecided": 311,
   "withHeadings": 133
  }

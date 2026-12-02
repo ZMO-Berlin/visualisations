@@ -1654,7 +1654,7 @@
   ],
   "openalex": "W1568266154",
   "oa": "green",
-  "oaUrl": "http://www.ssoar.info/ssoar/handle/document/35304"
+  "oaUrl": "https://www.ssoar.info/ssoar/bitstream/document/35304/1/ssoar-afrspectrum-2008-3-nadi-Algerien_als_Endziel_von_Migrationen.pdf"
  },
  {
   "slug": "allah-liberates-people-from-fire-at-each-fast-breaking-each-night-ramadan-at-the-universite-abdou-moumouni-de-niame",
@@ -2477,7 +2477,7 @@
   ],
   "openalex": "W1550503962",
   "oa": "green",
-  "oaUrl": "http://content.ub.hu-berlin.de/monographs/toc/ethnologie/BV040148414.pdf"
+  "oaUrl": "https://content.ub.hu-berlin.de/monographs/toc/ethnologie/BV040148414.pdf"
  },
  {
   "slug": "as-long-as-the-capital-is-far-away-multi-scalar-regionalisation-in-central-asia",
@@ -2665,7 +2665,7 @@
    "Q822",
    "Q43"
   ],
-  "openalex": "W7163137242",
+  "openalex": "W7160276878",
   "oa": "closed"
  },
  {
@@ -2836,7 +2836,9 @@
   "theme": "t18",
   "places": [
    "Q924"
-  ]
+  ],
+  "openalex": "W2888175389",
+  "oa": "closed"
  },
  {
   "slug": "bedouin-and-shawaya-the-performative-constitution-of-tribal-identities-in-syria-during-the-french-mandate-and-today",
@@ -3104,7 +3106,10 @@
   "places": [
    "Q64",
    "Q668"
-  ]
+  ],
+  "openalex": "W6943036593",
+  "oa": "green",
+  "oaUrl": "https://doi.org/10.15463/ie1418.10588"
  },
  {
   "slug": "between-africa-and-india",
@@ -3393,8 +3398,7 @@
   "lang": "en",
   "theme": "t06",
   "openalex": "W1970534666",
-  "oa": "green",
-  "oaUrl": "https://nottingham-repository.worktribe.com/output/2656806"
+  "oa": "closed"
  },
  {
   "slug": "beyond-vicious-circles-in-the-kenyan-post-colony",
@@ -3661,6 +3665,20 @@
   "oa": "closed"
  },
  {
+  "slug": "book-review-restless-quietists-muslim-forms-of-life-in-russias-volga-region",
+  "url": "https://www.zmo.de/en/publications/publication-search/book-review-restless-quietists-muslim-forms-of-life-in-russias-volga-region",
+  "title": "Rev.: Restless quietists: Muslim forms of life in Russia’s Volga region, by Matteo Benussi, New York, Cornel University Press, 2025",
+  "authors": [
+   "Almazova, Leila"
+  ],
+  "type": "Book reviews",
+  "year": 2026,
+  "journal": "Politics, Religion & Ideology",
+  "doi": "10.1080/21567689.2026.2761564",
+  "openalex": "W7225891620",
+  "oa": "closed"
+ },
+ {
   "slug": "book-review-romain-grancher-la-mer-en-commun-le-monde-de-la-peche-a-dieppe-xviiie-xixe-siecle-editions-de-la-sorbonne-histoire-environnementale",
   "url": "https://www.zmo.de/en/publications/publication-search/book-review-romain-grancher-la-mer-en-commun-le-monde-de-la-peche-a-dieppe-xviiie-xixe-siecle-editions-de-la-sorbonne-histoire-environnementale",
   "title": "Rev.: Romain Grancher La mer en commun Le monde de la pêche à Dieppe (XVIIIe-XIXe siècle). Éditions de la Sorbonne, « Histoire environnementale », 2025, 264p",
@@ -3677,6 +3695,20 @@
    "Q183557"
   ],
   "openalex": "W7160104424",
+  "oa": "closed"
+ },
+ {
+  "slug": "book-review-the-cactus-hunters-desire-and-extinction-in-the-illicit-succulent-trade-by-jared-d-margulies",
+  "url": "https://www.zmo.de/en/publications/publication-search/book-review-the-cactus-hunters-desire-and-extinction-in-the-illicit-succulent-trade-by-jared-d-margulies",
+  "title": "Rev.: The Cactus Hunters: Desire and Extinction in the Illicit Succulent Trade by Jared D. Margulies, 392p, Minneapolis: University of Minnesota Press, 2023",
+  "authors": [
+   "Alkan, Hilal"
+  ],
+  "type": "Book reviews",
+  "year": 2026,
+  "journal": "Journal of the Royal Anthropological Institute",
+  "doi": "10.1111/1467-9655.70103",
+  "openalex": "W7153311103",
   "oa": "closed"
  },
  {
@@ -3842,7 +3874,7 @@
   ],
   "openalex": "W2759670880",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-01560321"
+  "oaUrl": "https://shs.hal.science/halshs-01560321/file/Lafi_Aleppo-Heritage-Authenticity_2017.pdf"
  },
  {
   "slug": "building-dams-in-central-asia-sacred-products-of-the-soviet-and-post-soviet-state",
@@ -4311,7 +4343,8 @@
    "Q1017658"
   ],
   "openalex": "W3122367678",
-  "oa": "closed"
+  "oa": "hybrid",
+  "oaUrl": "https://doi.org/10.1515/9789048501380-004"
  },
  {
   "slug": "changing-identities",
@@ -4748,9 +4781,8 @@
    "4077570-7",
    "4049396-9"
   ],
-  "openalex": "W3184107427",
-  "oa": "green",
-  "oaUrl": "https://directory.doabooks.org/handle/20.500.12854/71460"
+  "openalex": "W4207018413",
+  "oa": "hybrid"
  },
  {
   "slug": "claiming-and-making-muslim-worlds-1",
@@ -4815,8 +4847,7 @@
    "Q43"
   ],
   "openalex": "W4415804571",
-  "oa": "green",
-  "oaUrl": "https://resolver.sub.uni-goettingen.de/purl?gro-2/152980"
+  "oa": "closed"
  },
  {
   "slug": "climate-change-and-zmo-research",
@@ -5420,8 +5451,7 @@
    "Q673073"
   ],
   "openalex": "W2964088501",
-  "oa": "green",
-  "oaUrl": "https://doaj.org/article/4213708159014d11ac12ad728dc86e3d"
+  "oa": "hybrid"
  },
  {
   "slug": "construction-of-the-other-identification-of-the-self",
@@ -6059,8 +6089,7 @@
   "lang": "en",
   "theme": "t19",
   "openalex": "W2566433592",
-  "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/330504"
+  "oa": "closed"
  },
  {
   "slug": "cultivating-hustlers",
@@ -6722,6 +6751,26 @@
   "theme": "t16"
  },
  {
+  "slug": "default-6a69ec29c0e3cdb634a37b60388ae65b",
+  "url": "https://www.zmo.de/en/publications/publication-search/default-6a69ec29c0e3cdb634a37b60388ae65b",
+  "title": "Handbook of biographical research in the social sciences",
+  "authors": [
+   "Rosenthal, Gabriele",
+   "Becker, Johannes",
+   "Worm, Arne",
+   "Pohn-Lauggas, Maria"
+  ],
+  "type": "Edited volumes",
+  "year": 2026,
+  "publisher": "Edward Elgar Publishing",
+  "lang": "en",
+  "places": [
+   "Q1149903"
+  ],
+  "openalex": "W7239371754",
+  "oa": "closed"
+ },
+ {
   "slug": "default-6c9bc646a9",
   "url": "https://www.zmo.de/en/publications/publication-search/default-6c9bc646a9",
   "title": "حتى ينتهي النفط: الهجرة والأحلام في ضواحي الخليج",
@@ -6845,8 +6894,7 @@
    "Q813"
   ],
   "openalex": "W1509503146",
-  "oa": "diamond",
-  "oaUrl": "http://pubman.mpdl.mpg.de/pubman/item/escidoc:921720"
+  "oa": "closed"
  },
  {
   "slug": "dennerlein-bettina-religion-als-reform-islah-und-gesellschaft-in-marokko-1830-1912-berlin-klaus-schwarz-2018-271-s-8-leibniz-zentrum-moderner-orient-studien-35-brosch-eur-3000-isbn-978-3-87997-725-3",
@@ -7184,7 +7232,10 @@
   "places": [
    "Q1294439",
    "Q842"
-  ]
+  ],
+  "openalex": "W1483027121",
+  "oa": "diamond",
+  "oaUrl": "https://doi.org/10.4000/cy.2599"
  },
  {
   "slug": "devotional-extremism-ghuluww",
@@ -7245,7 +7296,7 @@
   ],
   "openalex": "W1874917830",
   "oa": "bronze",
-  "oaUrl": "http://journals.openedition.org/remi/pdf/6253"
+  "oaUrl": "https://journals.openedition.org/remi/pdf/6253"
  },
  {
   "slug": "diasporen-im-wandel",
@@ -7677,7 +7728,7 @@
    "4171438-6",
    "4115585-3"
   ],
-  "openalex": "W4286721161",
+  "openalex": "W4286506509",
   "oa": "closed"
  },
  {
@@ -8850,7 +8901,7 @@
   ],
   "openalex": "W7214368345",
   "oa": "diamond",
-  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/index/article/view/153"
+  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/msg/article/download/153/144"
  },
  {
   "slug": "einleitung-kulturgeographien",
@@ -9156,7 +9207,7 @@
   ],
   "openalex": "W2786931199",
   "oa": "green",
-  "oaUrl": "http://edoc.hu-berlin.de/18452/19492"
+  "oaUrl": "https://edoc.hu-berlin.de/bitstreams/94dfdb60-5c7d-42ea-a2f3-f498b7376182/download"
  },
  {
   "slug": "engines-vs-elephants-train-tales-of-indias-modernity",
@@ -9213,7 +9264,7 @@
   ],
   "openalex": "W792889649",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-00438328"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-00438328/file/LafiVillesMaghrebOttomanColonisationPublication.pdf"
  },
  {
   "slug": "entrepreneurial-urbanism-in-the-time-of-hindutva",
@@ -9581,7 +9632,7 @@
    "Q46",
    "Q15"
   ],
-  "openalex": "W3083608269",
+  "openalex": "W4298274822",
   "oa": "closed"
  },
  {
@@ -9834,7 +9885,7 @@
   ],
   "openalex": "W4399158332",
   "oa": "hybrid",
-  "oaUrl": "https://doi.org/10.1515/9781474482998-014"
+  "oaUrl": "https://www.degruyter.com/document/doi/10.1515/9781474482998-014/pdf"
  },
  {
   "slug": "family-figurations-becoming-fragile-in-forced-migration-processes",
@@ -10009,7 +10060,7 @@
   ],
   "openalex": "W7214077068",
   "oa": "diamond",
-  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/index/article/view/155"
+  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/msg/article/download/155/146"
  },
  {
   "slug": "femmes-associations-et-politique-a-casablanca",
@@ -10700,8 +10751,7 @@
    "Q794"
   ],
   "openalex": "W2509644521",
-  "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/330491"
+  "oa": "closed"
  },
  {
   "slug": "from-clan-narratives-to-clan-politics",
@@ -10852,6 +10902,24 @@
   "lang": "en",
   "theme": "t10",
   "openalex": "W2479667690",
+  "oa": "closed"
+ },
+ {
+  "slug": "from-mega-to-crazy-political-performance-in-building-big",
+  "url": "https://www.zmo.de/en/publications/publication-search/from-mega-to-crazy-political-performance-in-building-big",
+  "title": "From mega to crazy: political performance in building big",
+  "subtitle": "Rev: The Political Economy of Megaprojects in Asia: State Power, Land Control, Financial Flows, and Dispossession, Routledge, 2025. by H.B. Shin and D.-W.Gimm (eds.)",
+  "authors": [
+   "Erensü, Sinan"
+  ],
+  "type": "Book reviews",
+  "year": 2026,
+  "journal": "City: Analysis of Urban Change, Theory, Action",
+  "doi": "10.1080/13604813.2026.2748215",
+  "places": [
+   "Q48"
+  ],
+  "openalex": "W7236106634",
   "oa": "closed"
  },
  {
@@ -11748,7 +11816,7 @@
   ],
   "openalex": "W2266480964",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-00617358"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-00617358"
  },
  {
   "slug": "good-muslim-bad-muslim-in-togo",
@@ -11769,7 +11837,7 @@
   ],
   "openalex": "W3169681719",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-03252643"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-03252643/file/Madore%20%282021%29%20-%20Good%20Muslim%2C%20bad%20Muslim%20in%20Togo.pdf"
  },
  {
   "slug": "governance-and-islam-in-east-africa",
@@ -12283,7 +12351,8 @@
    "Q183"
   ],
   "openalex": "W4387814334",
-  "oa": "hybrid"
+  "oa": "hybrid",
+  "oaUrl": "https://www.degruyter.com/document/doi/10.1515/9783839462638-006/pdf"
  },
  {
   "slug": "hermeneutic-harassment-the-undermining-of-jewish-arab-and-arab-jewish-solidarity",
@@ -12402,7 +12471,8 @@
    "4076645-7"
   ],
   "openalex": "W3199565231",
-  "oa": "closed"
+  "oa": "green",
+  "oaUrl": "https://doi.org/10.25673/119459"
  },
  {
   "slug": "highly-qualified-immigrants-and-refugees",
@@ -12461,7 +12531,10 @@
   "theme": "t22",
   "places": [
    "Q668"
-  ]
+  ],
+  "openalex": "W6924691851",
+  "oa": "green",
+  "oaUrl": "https://doi.org/10.15463/ie1418.10468"
  },
  {
   "slug": "hisdemab-project-blog",
@@ -12736,7 +12809,7 @@
   "journal": "Archiv Orientální",
   "lang": "en",
   "theme": "t01",
-  "openalex": "W3004863799",
+  "openalex": "W4312701202",
   "oa": "closed"
  },
  {
@@ -12954,7 +13027,8 @@
    "4158967-1"
   ],
   "openalex": "W603752597",
-  "oa": "closed"
+  "oa": "green",
+  "oaUrl": "https://swbplus.bsz-bw.de/cgi-bin/result_katan.pl?item=bsz435273175inh.htm"
  },
  {
   "slug": "ibn-taymiyya-wa-jamaatu-hu",
@@ -13624,7 +13698,7 @@
   ],
   "openalex": "W2504443412",
   "oa": "green",
-  "oaUrl": "http://edoc.hu-berlin.de/18452/9145"
+  "oaUrl": "https://edoc.hu-berlin.de/bitstreams/c0d83591-e9fa-409a-9323-ede81cc30d39/download"
  },
  {
   "slug": "indien-das-zweitgroesste-islamische-land-der-erde",
@@ -13930,7 +14004,7 @@
   ],
   "openalex": "W3148578785",
   "oa": "green",
-  "oaUrl": "http://edoc.hu-berlin.de/18452/21738"
+  "oaUrl": "https://edoc.hu-berlin.de/bitstreams/f1648b00-9643-4228-a206-3656e8d5d7c4/download"
  },
  {
   "slug": "interrogating-cosmopolitanism-in-an-indian-ocean-setting",
@@ -14240,7 +14314,7 @@
   "theme": "t10",
   "openalex": "W4312800675",
   "oa": "bronze",
-  "oaUrl": "http://www.aspeers.com/sites/default/files/pdf/introduction11.pdf"
+  "oaUrl": "https://www.aspeers.com/sites/default/files/pdf/introduction11.pdf"
  },
  {
   "slug": "introduction-21",
@@ -14596,7 +14670,7 @@
   ],
   "openalex": "W4391556054",
   "oa": "green",
-  "oaUrl": "https://hal.science/hal-03514712v1/document"
+  "oaUrl": "https://hal.science/hal-03514712"
  },
  {
   "slug": "introduction-contextualising-insidious-trauma-in-eastern-africa",
@@ -14808,7 +14882,7 @@
   "theme": "t01",
   "openalex": "W4388863935",
   "oa": "hybrid",
-  "oaUrl": "https://doi.org/10.1515/9783110780567-001"
+  "oaUrl": "https://www.degruyter.com/document/doi/10.1515/9783110780567-001/pdf"
  },
  {
   "slug": "introduction-relational-perspectives-on-islam-christianity-and-african-religious-traditions",
@@ -14983,8 +15057,8 @@
    "Q15"
   ],
   "openalex": "W2508305551",
-  "oa": "bronze",
-  "oaUrl": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/872F3D90F75107086980C2A197CBD9A4/S0001972016000553a.pdf/div-class-title-introduction-towards-a-framework-for-the-study-of-christian-muslim-encounters-in-africa-div.pdf"
+  "oa": "green",
+  "oaUrl": "https://soas-repository.worktribe.com/file/425238/1/Janson_22692_Updated.pdf"
  },
  {
   "slug": "iran",
@@ -15324,8 +15398,7 @@
    "Q4412"
   ],
   "openalex": "W4251688637",
-  "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/378812"
+  "oa": "closed"
  },
  {
   "slug": "islamische-weltauffassung-und-aussenpolitische-konzeptionen-der-iranischen-staatsfuehrung-seit-dem-tod-ajatollah-khomeinis",
@@ -15379,8 +15452,7 @@
   "lang": "de",
   "theme": "t10",
   "openalex": "W4288062534",
-  "oa": "hybrid",
-  "oaUrl": "https://doi.org/10.5771/9783748931607-409"
+  "oa": "closed"
  },
  {
   "slug": "islamwissenschaft-aus-der-sicht-eines-ausser-universitaeren-forschungsinstituts",
@@ -15533,7 +15605,7 @@
   ],
   "openalex": "W4364375752",
   "oa": "green",
-  "oaUrl": "https://www.ssoar.info/ssoar/handle/document/86368"
+  "oaUrl": "https://laender-analysen.de/api-v2/zentralasien-analysen/157/ZentralasienAnalysen157-jenseits_religioeser_retraditionalisierung._islamischer_aktivismus_von_frauen_als_element_postsozialistischer_zivilgesellschaft_in_kirgistan-ismailbekova-2023.pdf"
  },
  {
   "slug": "jewish-spaces",
@@ -15837,9 +15909,7 @@
    "4003974-2",
    "4186820-1",
    "4121814-0"
-  ],
-  "openalex": "W4231072318",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "kautschuk-quarantaene-krieg",
@@ -16354,9 +16424,9 @@
    "Q4412",
    "Q15"
   ],
-  "openalex": "W6925141462",
-  "oa": "green",
-  "oaUrl": "https://oap.unige.ch/journals/rhca/article/view/stcmadore"
+  "openalex": "W4200316676",
+  "oa": "hybrid",
+  "oaUrl": "https://oap.unige.ch/journals/rhca/article/download/stcmadore/459"
  },
  {
   "slug": "la-cuestion-de-cachemira-y-las-periferias-disputadas-en-asia-del-sur",
@@ -16573,8 +16643,8 @@
    "Q843"
   ],
   "openalex": "W1522756752",
-  "oa": "green",
-  "oaUrl": "http://raco.cat/index.php/DCidob/article/view/139043"
+  "oa": "hybrid",
+  "oaUrl": "https://raco.cat/index.php/DCidob/article/view/139043"
  },
  {
   "slug": "la-premiere-guerre-mondiale-dans-la-peninsule-arabique-en-quete-de-ses-sources",
@@ -16647,9 +16717,7 @@
   "places": [
    "Q962",
    "Q4412"
-  ],
-  "openalex": "W800341242",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "laendereintrag-marokko",
@@ -16848,7 +16916,7 @@
   "publisher": "Cambridge University Press",
   "lang": "en",
   "theme": "t01",
-  "openalex": "W3167476767",
+  "openalex": "W1604893777",
   "oa": "closed"
  },
  {
@@ -17679,7 +17747,7 @@
   ],
   "openalex": "W6899145375",
   "oa": "green",
-  "oaUrl": "https://hal.science/halshs-03829924v1"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-03829924/file/Madore%20%282022%29%20Lutte%20contre%20le%20terrorisme%20et%20s%C3%A9curitisation%20du%20salafisme.pdf"
  },
  {
   "slug": "lutte-nationale-ou-fondation-etatique",
@@ -17778,7 +17846,7 @@
   ],
   "openalex": "W2944783379",
   "oa": "green",
-  "oaUrl": "https://edoc.hu-berlin.de/18452/20496"
+  "oaUrl": "https://edoc.hu-berlin.de/bitstream/18452/20496/1/06%20-%20Forum%20-%20Barbosa%2c%20Thiago%20Pinto%20-%20Making%20Human%20Differences%20in%20Berlin%20and%20Maharashtra.%20Considerations%20on%20the%20Production%20of%20Physical%20Anthropological%20Knowledge%20by%20Irawati%20Karv%c3%a9.pdf"
  },
  {
   "slug": "making-kyrgyz-spaces-local-history-as-spatial-practice-in-murghab-tajikistan",
@@ -18060,7 +18128,10 @@
   "type": "Contributions to an edited volume",
   "year": 2014,
   "lang": "en",
-  "theme": "t23"
+  "theme": "t23",
+  "openalex": "W6886860711",
+  "oa": "green",
+  "oaUrl": "https://doi.org/10.15463/ie1418.10702"
  },
  {
   "slug": "masculinity-sexuality-and-illegal-migration",
@@ -18281,7 +18352,7 @@
   ],
   "openalex": "W2782437772",
   "oa": "green",
-  "oaUrl": "https://www.zora.uzh.ch/id/eprint/58897/1/ASI_4_2011_04_vonMendeL.pdf"
+  "oaUrl": "https://www.zora.uzh.ch/handle/20.500.14742/69578"
  },
  {
   "slug": "media-development-censorship-and-working-conditions-of-journalists-in-the-republic-of-benin-west-africa",
@@ -18301,7 +18372,7 @@
   ],
   "openalex": "W2625699242",
   "oa": "green",
-  "oaUrl": "http://hdl.handle.net/10071/9402"
+  "oaUrl": "https://books.openedition.org/cei/155"
  },
  {
   "slug": "media-fatwas-yusuf-al-qaradawi-and-media-mediated-authority-in-islam",
@@ -18434,7 +18505,7 @@
   "lang": "en",
   "theme": "t16",
   "openalex": "W2913579487",
-  "oa": "gold",
+  "oa": "hybrid",
   "oaUrl": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/9781118605936.ch17"
  },
  {
@@ -18516,7 +18587,7 @@
   ],
   "openalex": "W2611110383",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-00326359"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-00326359/file/LAFInoraMediterraneanConnections.pdf"
  },
  {
   "slug": "mediterranean-cosmopolitanism-and-its-contemporary-revivals",
@@ -18641,7 +18712,7 @@
   ],
   "openalex": "W2591815095",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-00438399"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-00438399/document"
  },
  {
   "slug": "microcosms-and-the-practices-of-the-local",
@@ -19562,8 +19633,7 @@
    "Q115"
   ],
   "openalex": "W4300868756",
-  "oa": "green",
-  "oaUrl": "https://doaj.org/article/7942332265404f9bbf95fb21876effa4"
+  "oa": "closed"
  },
  {
   "slug": "muscularity-heavy-athletics-and-urban-leisure-in-ethiopia-1950s-1970s",
@@ -19624,7 +19694,7 @@
   ],
   "openalex": "W3134091237",
   "oa": "green",
-  "oaUrl": "https://hal.science/halshs-03161143v1"
+  "oaUrl": "https://halshs.archives-ouvertes.fr/halshs-03161143/document"
  },
  {
   "slug": "muslim-grassroots-leaders-in-india",
@@ -19768,7 +19838,7 @@
   ],
   "openalex": "W3123589069",
   "oa": "green",
-  "oaUrl": "http://edoc.hu-berlin.de/18452/22990"
+  "oaUrl": "https://edoc.hu-berlin.de/bitstreams/ae0c72e4-ed4e-4b21-8b55-273fdfdbf901/download"
  },
  {
   "slug": "muslim-worlds-world-of-islam",
@@ -19928,7 +19998,7 @@
   ],
   "openalex": "W4377994441",
   "oa": "hybrid",
-  "oaUrl": "http://www.nomos-elibrary.de/10.5771/0946-7165-2022-2-66.pdf"
+  "oaUrl": "https://www.nomos-elibrary.de/10.5771/0946-7165-2022-2-66.pdf"
  },
  {
   "slug": "nafssiya-mediating-emotional-distances",
@@ -20392,7 +20462,8 @@
    "Q848574"
   ],
   "openalex": "W1500163910",
-  "oa": "closed"
+  "oa": "green",
+  "oaUrl": "https://archive-ouverte.unige.ch/unige:147879"
  },
  {
   "slug": "nordafrika",
@@ -20702,7 +20773,7 @@
   "doi": "10.14361/9783839470565-010",
   "lang": "en",
   "theme": "t16",
-  "openalex": "W4411029409",
+  "openalex": "W4410836138",
   "oa": "hybrid"
  },
  {
@@ -20983,6 +21054,19 @@
   "publisher": "Tel Aviv",
   "lang": "en",
   "theme": "t05"
+ },
+ {
+  "slug": "organisation-opposition-oeffentlichkeit",
+  "url": "https://www.zmo.de/en/publications/publication-search/organisation-opposition-oeffentlichkeit",
+  "title": "Organisation, Opposition, Öffentlichkeit",
+  "subtitle": "Verschiedene Perspektiven der Debatte um die Suspendierung der ISS",
+  "authors": [
+   "Becker, Johannes"
+  ],
+  "type": "Journal articles",
+  "year": 2026,
+  "journal": "Soziologie. Forum der deutschen Gesellschaft für Soziologie",
+  "lang": "de"
  },
  {
   "slug": "organisationswandel-in-afrika",
@@ -21708,7 +21792,7 @@
   ],
   "openalex": "W2292663816",
   "oa": "green",
-  "oaUrl": "https://shs.hal.science/halshs-00618770"
+  "oaUrl": "https://shs.hal.science/halshs-00618770/file/Lafi_PetioningEdited7Feb11.pdf"
  },
  {
   "slug": "petra-heidrichs-research-work-in-the-context-of-the-development-of-south-asian-studies-at-the-zmo1992-2000",
@@ -22670,7 +22754,10 @@
   "theme": "t23",
   "places": [
    "Q668"
-  ]
+  ],
+  "openalex": "W6886827727",
+  "oa": "green",
+  "oaUrl": "https://doi.org/10.15463/ie1418.10452"
  },
  {
   "slug": "private-military-contractors",
@@ -22826,9 +22913,7 @@
   "theme": "t06",
   "places": [
    "Q143487"
-  ],
-  "openalex": "W2226745583",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "proud-fighters-blind-men",
@@ -22899,6 +22984,21 @@
    "Q66711956",
    "Q796"
   ]
+ },
+ {
+  "slug": "qualitative-interviews-in-kulturvergleichenden-kontexten",
+  "url": "https://www.zmo.de/en/publications/publication-search/qualitative-interviews-in-kulturvergleichenden-kontexten",
+  "title": "Qualitative Interviews in kulturvergleichenden Kontexten",
+  "authors": [
+   "Becker, Johannes"
+  ],
+  "type": "Contributions to an edited volume",
+  "year": 2026,
+  "publisher": "Springer VS",
+  "doi": "10.1007/978-3-658-52312-1_72",
+  "lang": "de",
+  "openalex": "W7221173334",
+  "oa": "closed"
  },
  {
   "slug": "queer-characters-and-gender-performances-in-sait-faiks-works",
@@ -23872,8 +23972,7 @@
    "Q6583"
   ],
   "openalex": "W3012506383",
-  "oa": "hybrid",
-  "oaUrl": "https://doi.org/10.1111/1469-8676.12646"
+  "oa": "closed"
  },
  {
   "slug": "renegotiating-gender-1",
@@ -23998,7 +24097,7 @@
   ],
   "openalex": "W1599440608",
   "oa": "bronze",
-  "oaUrl": "http://journals.openedition.org/etudesrurales/pdf/9269"
+  "oaUrl": "https://journals.openedition.org/etudesrurales/pdf/9269"
  },
  {
   "slug": "representing-change-and-stagnation-in-the-arab-world",
@@ -24097,8 +24196,7 @@
   "lang": "en",
   "theme": "t01",
   "openalex": "W2900671176",
-  "oa": "green",
-  "oaUrl": "https://doaj.org/article/87d22c26b98d4d0e943efba99f01b08d"
+  "oa": "hybrid"
  },
  {
   "slug": "residual-nationalism-and-the-indian-radical-intellectual",
@@ -24399,6 +24497,20 @@
   ]
  },
  {
+  "slug": "rev-paul-anderson-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-new-york-cornell-university-press-2023-204-pp",
+  "url": "https://www.zmo.de/en/publications/publication-search/rev-paul-anderson-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-new-york-cornell-university-press-2023-204-pp",
+  "title": "Rev.: Paul Anderson, Exchange Ideologies: Commerce, Language, and Patriarchy in Preconflict Aleppo (New York: Cornell University Press, 2023), 204 pp.",
+  "authors": [
+   "Holst, Birgitte Stampe"
+  ],
+  "type": "Book reviews",
+  "year": 2025,
+  "journal": "Anthropology of the Middle East",
+  "doi": "10.3167/ame.2025.200207",
+  "openalex": "W4415749623",
+  "oa": "diamond"
+ },
+ {
   "slug": "rev-saint-joseph-in-south-india-poetry-mission-and-theology-in-costanzo-gioseffo-beschis-tempavani-written-by-francis-x-clooney-s-j",
   "url": "https://www.zmo.de/en/publications/publication-search/rev-saint-joseph-in-south-india-poetry-mission-and-theology-in-costanzo-gioseffo-beschis-tempavani-written-by-francis-x-clooney-s-j",
   "title": "Rev.: Saint Joseph in South India: Poetry, Mission and Theology in Costanzo Gioseffo Beschi’s Tēmpāvaṇi, written by Francis X. Clooney, S. J.",
@@ -24651,21 +24763,6 @@
   ],
   "openalex": "W4391840205",
   "oa": "closed"
- },
- {
-  "slug": "review-of-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-by-paul-anderson",
-  "url": "https://www.zmo.de/en/publications/publication-search/review-of-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-by-paul-anderson",
-  "title": "Rev.: Paul Anderson, Exchange Ideologies: Commerce, Language, and Patriarchy in Preconflict Aleppo (New York: Cornell University Press, 2023), 204 pp.",
-  "authors": [
-   "Holst, Birgitte Stampe"
-  ],
-  "type": "Book reviews",
-  "year": 2025,
-  "journal": "Anthropology of the Middle East",
-  "doi": "10.3167/ame.2025.200207",
-  "theme": "t01",
-  "openalex": "W4415749623",
-  "oa": "diamond"
  },
  {
   "slug": "review-of-home-belonging-and-memory-in-migration-leaving-and-living-ed-by-sadan-jha-and-pushpendra-routledge-2022",
@@ -26774,7 +26871,8 @@
    "Q15"
   ],
   "openalex": "W3098098701",
-  "oa": "hybrid"
+  "oa": "hybrid",
+  "oaUrl": "https://www.bloomsburycollections.com/book/refugees-and-religion-ethnographic-studies-of-global-trajectories.pdf?dl"
  },
  {
   "slug": "ritualmordvorwurf-in-amasya",
@@ -27401,6 +27499,27 @@
   "theme": "t01"
  },
  {
+  "slug": "sedimenting-migration-choices",
+  "url": "https://www.zmo.de/en/publications/publication-search/sedimenting-migration-choices",
+  "title": "Sedimenting migration choices",
+  "subtitle": "Political interpretation, future imaginaries and the decision to stay or go among Syrians displaced to Turkey",
+  "authors": [
+   "Holst, Birgitte Stampe"
+  ],
+  "type": "Journal articles",
+  "year": 2026,
+  "journal": "Population, Space and Place",
+  "publisher": "Wiley",
+  "doi": "10.1002/psp.70397",
+  "lang": "en",
+  "places": [
+   "Q858",
+   "Q43"
+  ],
+  "openalex": "W7225728658",
+  "oa": "bronze"
+ },
+ {
   "slug": "seeing-india-through-gdr-newsreels",
   "url": "https://www.zmo.de/en/publications/publication-search/seeing-india-through-gdr-newsreels",
   "title": "‘Seeing’ India through GDR Newsreels",
@@ -27702,9 +27821,8 @@
    "4241223-7",
    "4076232-4"
   ],
-  "openalex": "W3174335945",
-  "oa": "green",
-  "oaUrl": "https://bvbr.bib-bvb.de:443/F?func=service&doc_library=BVB01&local_base=BVB01&doc_number=032633229&sequence=000001&line_number=0001&func_code=DB_RECORDS&service_type=MEDIA"
+  "openalex": "W4207069981",
+  "oa": "hybrid"
  },
  {
   "slug": "sharerd-world-people-faiths-ideas-practices",
@@ -28183,8 +28301,7 @@
   "lang": "it",
   "theme": "t19",
   "openalex": "W2559847339",
-  "oa": "green",
-  "oaUrl": "https://doaj.org/article/39690052a66f4dafad55994a4a658522"
+  "oa": "closed"
  },
  {
   "slug": "soziokultureller-wandel-und-sich-wandelnde-einstellungen-zur-macht-bei-jungen-erwachsenen-in-marokko-dt/engl",
@@ -28535,6 +28652,19 @@
   ]
  },
  {
+  "slug": "stadt-und-raumsoziologische-perspektiven-in-der-biographieforschung",
+  "url": "https://www.zmo.de/en/publications/publication-search/stadt-und-raumsoziologische-perspektiven-in-der-biographieforschung",
+  "title": "Stadt- und raumsoziologische Perspektiven in der Biographieforschung",
+  "authors": [
+   "Becker, Johannes",
+   "Witte, Nicole"
+  ],
+  "type": "Contributions to an edited volume",
+  "year": 2026,
+  "publisher": "VS Springer",
+  "lang": "de"
+ },
+ {
   "slug": "stamping-the-outsider-subjects-inside-the-passport-regulations-in-the-hamidian-period",
   "url": "https://www.zmo.de/en/publications/publication-search/stamping-the-outsider-subjects-inside-the-passport-regulations-in-the-hamidian-period",
   "title": "Stamping the Outsider Subjects Inside: The Passport Regulations in the Hamidian Period",
@@ -28722,8 +28852,7 @@
    "4041300-7"
   ],
   "openalex": "W1509224781",
-  "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/357574"
+  "oa": "closed"
  },
  {
   "slug": "state-parenthood-and-industrial-orphanages-islahhanes",
@@ -29040,7 +29169,7 @@
   "publisher": "VS Verlag für Sozialwissenschaften / Springer Fachmedien Wiesbaden GmbH",
   "lang": "en",
   "theme": "t20",
-  "openalex": "W350738805",
+  "openalex": "W4239073767",
   "oa": "closed"
  },
  {
@@ -29227,7 +29356,7 @@
    "Q12560",
    "Q374365"
   ],
-  "openalex": "W4389039894",
+  "openalex": "W4307597041",
   "oa": "closed"
  },
  {
@@ -30316,9 +30445,7 @@
   "year": 2011,
   "publisher": "Gorgias Press",
   "lang": "en",
-  "theme": "t12",
-  "openalex": "W574365532",
-  "oa": "closed"
+  "theme": "t12"
  },
  {
   "slug": "the-concept-of-genocide-as-part-of-knowledge-production-in-iraqi-kurdistan",
@@ -31037,7 +31164,7 @@
   ],
   "openalex": "W2462398171",
   "oa": "diamond",
-  "oaUrl": "https://doi.org/10.17103/reei.31.13"
+  "oaUrl": "https://reei.tirant.com/reei/article/download/3674/3321"
  },
  {
   "slug": "the-lawful-empire-1",
@@ -31078,9 +31205,7 @@
   "places": [
    "Q159",
    "Q34266"
-  ],
-  "openalex": "W2990072899",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "the-leybl-as-tusovka",
@@ -31293,7 +31418,7 @@
   ],
   "openalex": "W1989822976",
   "oa": "green",
-  "oaUrl": "https://hal.science/hal-03125763"
+  "oaUrl": "https://hal.archives-ouvertes.fr/hal-03125763"
  },
  {
   "slug": "the-migration-slavery-nexus-questioning-spatial-and-social-mobility-in-the-upper-river-gambia-valley",
@@ -32134,7 +32259,9 @@
    "Q1028",
    "Q27381",
    "Q7204"
-  ]
+  ],
+  "openalex": "W2768885910",
+  "oa": "closed"
  },
  {
   "slug": "the-sound-of-friendship-warm-wavelengths-in-a-cold-cold-war",
@@ -32166,8 +32293,7 @@
   "lang": "en",
   "theme": "t19",
   "openalex": "W2059404103",
-  "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/330388"
+  "oa": "closed"
  },
  {
   "slug": "the-spiritual-highway-religious-world-making-in-megacity-lagos",
@@ -32186,9 +32312,9 @@
   "places": [
    "Q8673"
   ],
-  "openalex": "W2130299379",
+  "openalex": "W2177889307",
   "oa": "green",
-  "oaUrl": "https://soas-repository.worktribe.com/output/378446"
+  "oaUrl": "https://soas-repository.worktribe.com/output/378430"
  },
  {
   "slug": "the-split-of-pas-the-islamist-party-in-malaysia",
@@ -32260,7 +32386,7 @@
   ],
   "openalex": "W2738806873",
   "oa": "diamond",
-  "oaUrl": "http://journals.openedition.org/cea/pdf/2098"
+  "oaUrl": "https://journals.openedition.org/cea/pdf/2098"
  },
  {
   "slug": "the-stolen-revolution-and-hope-progressive-and-conservative-forces-of-the-contemporary-political-context-of-kyrgyzstan",
@@ -32540,7 +32666,7 @@
    "Q657",
    "Q6583"
   ],
-  "openalex": "W2946371924",
+  "openalex": "W4211204764",
   "oa": "closed"
  },
  {
@@ -33323,6 +33449,26 @@
   "theme": "t11"
  },
  {
+  "slug": "trafficking-harm-1",
+  "url": "https://www.zmo.de/en/publications/publication-search/trafficking-harm-1",
+  "title": "Trafficking Harm",
+  "subtitle": "Extractivism and Tree Affordances in the Southwestern Borderlands of Iran",
+  "authors": [
+   "Chavoshian, Sana",
+   "Alkan, Hilal"
+  ],
+  "type": "Journal articles",
+  "year": 2026,
+  "journal": "Anthropology and Medicine, online first",
+  "doi": "10.1080/13648470.2026.2687247",
+  "lang": "en",
+  "places": [
+   "Q794"
+  ],
+  "openalex": "W7213876979",
+  "oa": "hybrid"
+ },
+ {
   "slug": "tranquebar-mission-press-in-eighteenth-century-south-asia",
   "url": "https://www.zmo.de/en/publications/publication-search/tranquebar-mission-press-in-eighteenth-century-south-asia",
   "title": "Tranquebar Mission Press in Eighteenth-century South Asia",
@@ -33393,7 +33539,8 @@
    "Q641"
   ],
   "openalex": "W6884802842",
-  "oa": "hybrid"
+  "oa": "green",
+  "oaUrl": "https://www.ssoar.info/ssoar/bitstream/handle/document/81682/ssoar-hsr-2022-2-Arnaud_et_al-Transforming_Cities_Negotiating_Centrality_Markets.pdf?sequence=4&isAllowed=y&lnkname=ssoar-hsr-2022-2-Arnaud_et_al-Transforming_Cities_Negotiating_Centrality_Markets.pdf"
  },
  {
   "slug": "transforming-memories-cultural-production-and-personal/public-memory-in-lebanon-and-morocco",
@@ -33922,7 +34069,7 @@
   ],
   "openalex": "W7214070989",
   "oa": "diamond",
-  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/index/article/view/154"
+  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/msg/article/download/154/145"
  },
  {
   "slug": "tunisia-unemployment-has-killed-me",
@@ -34108,7 +34255,7 @@
   ],
   "openalex": "W6901746781",
   "oa": "diamond",
-  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/index/article/view/50"
+  "oaUrl": "https://moderne-stadtgeschichte.de/index.php/msg/article/download/50/85"
  },
  {
   "slug": "umwelt-und-gerechtigkeit-in-afrika-und-asien",
@@ -34410,7 +34557,7 @@
   "theme": "t19",
   "openalex": "W2739135660",
   "oa": "green",
-  "oaUrl": "https://archive-ouverte.unige.ch/unige:150648"
+  "oaUrl": "https://access.archive-ouverte.unige.ch/access/metadata/e1e47891-c31d-4e70-b1bb-32bfefe47fca/download"
  },
  {
   "slug": "unter-imperialer-herrschaft",
@@ -34576,7 +34723,7 @@
    "4077575-6",
    "4056730-8"
   ],
-  "openalex": "W7034501182",
+  "openalex": "W2573171118",
   "oa": "closed"
  },
  {
@@ -34669,7 +34816,9 @@
   "year": 2021,
   "journal": "Trafo - Blog for Transregional Research",
   "lang": "en",
-  "theme": "t19"
+  "theme": "t19",
+  "openalex": "W2997345018",
+  "oa": "closed"
  },
  {
   "slug": "urban-neighbourhood-formations-1",
@@ -34695,9 +34844,7 @@
    "Q7204",
    "Q15",
    "Q34647"
-  ],
-  "openalex": "W2997345018",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "urban-open-spaces-and-the-revolutionary-events-of-2010-2011-in-tunis-a-tentative-typology",
@@ -34791,7 +34938,7 @@
    "Q794",
    "Q605142"
   ],
-  "openalex": "W4389039886",
+  "openalex": "W4307597017",
   "oa": "closed"
  },
  {
@@ -35022,7 +35169,7 @@
   ],
   "openalex": "W2905983343",
   "oa": "diamond",
-  "oaUrl": "https://ora.ox.ac.uk/objects/uuid:8045fc82-d793-4d09-9901-397ad8a8552e"
+  "oaUrl": "https://ora.ox.ac.uk/objects/uuid:8045fc82-d793-4d09-9901-397ad8a8552e/files/mb6efb1ed6bcac8a97d5443ff34223248"
  },
  {
   "slug": "violence-factueuse-enjeux-internationaux-et-regulation-ottomane-de-la-confictualite-urbaine-a-tripoli-doccident-entre-xviiie-et-xixe-siecles",
@@ -35061,9 +35208,7 @@
    "4157237-3",
    "1199322490",
    "4351590-3"
-  ],
-  "openalex": "W1753704445",
-  "oa": "closed"
+  ]
  },
  {
   "slug": "visa-problem-certification-kinship-and-the-production-of-ineligibility-in-the-gambia",
@@ -35811,6 +35956,25 @@
   "openalex": "W3013052125",
   "oa": "hybrid",
   "oaUrl": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/F64BC3C81423A351F0742005B4293612/S0026749X19000271a.pdf/div-class-title-who-is-not-a-servant-anyway-domestic-servants-and-service-in-early-colonial-india-div.pdf"
+ },
+ {
+  "slug": "who-owns-the-land-after-regime-collapse-shifting-land-claims-and-tenure-governance-in-post-2021-afghanistan",
+  "url": "https://www.zmo.de/en/publications/publication-search/who-owns-the-land-after-regime-collapse-shifting-land-claims-and-tenure-governance-in-post-2021-afghanistan",
+  "title": "Who owns the land after regime collapse? Shifting land claims and tenure governance in post-2021 Afghanistan",
+  "authors": [
+   "Beidollahkhani, Arash"
+  ],
+  "type": "Journal articles",
+  "year": 2026,
+  "journal": "Land Use Policy",
+  "doi": "10.1016/j.landusepol.2026.108405",
+  "lang": "en",
+  "places": [
+   "Q889"
+  ],
+  "openalex": "W7225298448",
+  "oa": "hybrid",
+  "oaUrl": "https://www.sciencedirect.com/science/article/pii/S0264837726004898/pdf"
  },
  {
   "slug": "who-speaks-for-islam",

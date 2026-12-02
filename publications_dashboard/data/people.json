@@ -167,11 +167,7 @@
  },
  "Christof-Füchsle, Martin": {
   "url": "https://www.zmo.de/en/people/dr-martin-christof-fuechsle",
-  "current": true,
-  "position": "Wissenschaftlicher Mitarbeiter",
-  "units": [
-   "state-and-society"
-  ]
+  "current": false
  },
  "Coppenrath, Florian": {
   "url": "https://www.zmo.de/en/people/florian-coppenrath",
@@ -213,6 +209,15 @@
  "Eggart, Claudia": {
   "url": "https://www.zmo.de/en/people/claudia-eggart",
   "current": false
+ },
+ "Erensü, Sinan": {
+  "url": "https://www.zmo.de/en/people/sinan-erensue",
+  "current": true,
+  "position": "Research Fellow",
+  "units": [
+   "lives-and-ecologies"
+  ],
+  "orcid": "0000-0001-6305-4071"
  },
  "Evren, Erdem": {
   "url": "https://www.zmo.de/en/people/dr-erdem-evren",

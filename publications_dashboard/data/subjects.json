@@ -1,11 +1,11 @@
 {
- "datasetId": "a6b01ba8130745ed",
+ "datasetId": "804ad2c237e5d9ba",
  "sources": {
   "lobid": "https://lobid.org/resources",
   "dnb": "https://services.dnb.de/sru/dnb"
  },
  "coverage": {
-  "books": 316,
+  "books": 317,
   "withHeadings": 133
  },
  "headings": {

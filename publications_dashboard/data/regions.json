@@ -1,5 +1,5 @@
 {
- "datasetId": "a6b01ba8130745ed",
+ "datasetId": "804ad2c237e5d9ba",
  "attribution": {
   "gazetteer": 206,
   "coordinates": "https://www.wikidata.org",
@@ -5672,6 +5672,15 @@
    "places": [
     "Q771405",
     "Q668"
+   ]
+  },
+  {
+   "name": "Zhyldyz Orozbek Kyzy",
+   "url": "https://www.zmo.de/en/people/zhyldyz-orozbek-kyzy",
+   "text": "Central Asia, especially Kyrgyzstan",
+   "places": [
+    "Q27275",
+    "Q813"
    ]
   }
  ]
