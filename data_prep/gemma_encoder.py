@@ -17,6 +17,7 @@ never need the model, onnxruntime or tokenizers.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Iterator, List, Sequence
 
 import numpy as np
@@ -25,6 +26,10 @@ MODEL_ID = "google/embeddinggemma-2"
 MODEL_REVISION = "914f7f89142e33e77833254d9c9b90c3cef7303b"
 ONNX_ID = "onnx-community/embeddinggemma-2-ONNX"
 ONNX_REVISION = "daa72c51243991dfcaf9f9137d2c573d8f7790c0"
+# Plain files, not the hub cache: the cache's per-file symlinks point at
+# separate blobs, and onnxruntime refuses external data (model.onnx_data) that
+# resolves outside the model's own directory.
+MODEL_DIR = Path.home() / ".cache" / "huggingface" / "embeddinggemma-2-onnx" / ONNX_REVISION
 DIMENSION = 768
 MAX_TOKENS = 8192
 
@@ -95,7 +100,8 @@ class GemmaEncoder:
         from tokenizers import Tokenizer
 
         def fetch(name: str) -> str:
-            return hf_hub_download(ONNX_ID, name, revision=ONNX_REVISION, token=token)
+            return hf_hub_download(ONNX_ID, name, revision=ONNX_REVISION, token=token,
+                                   local_dir=MODEL_DIR)
 
         self.tokenizer = Tokenizer.from_file(fetch("tokenizer.json"))
         # Same as transformers' truncation=True: specials (BOS/EOS) are kept.
