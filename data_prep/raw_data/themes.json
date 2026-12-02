@@ -1749,10 +1749,22 @@
    "y": 0.7205,
    "placed": "fit"
   },
+  "book-review-restless-quietists-muslim-forms-of-life-in-russias-volga-region": {
+   "theme": "t10",
+   "x": 0.7567,
+   "y": -0.1631,
+   "placed": "nearest"
+  },
   "book-review-romain-grancher-la-mer-en-commun-le-monde-de-la-peche-a-dieppe-xviiie-xixe-siecle-editions-de-la-sorbonne-histoire-environnementale": {
    "theme": "t03",
    "x": -0.4198,
    "y": 0.0269,
+   "placed": "nearest"
+  },
+  "book-review-the-cactus-hunters-desire-and-extinction-in-the-illicit-succulent-trade-by-jared-d-margulies": {
+   "theme": "t20",
+   "x": -0.2346,
+   "y": 0.1011,
    "placed": "nearest"
   },
   "booka-or-how-one-religion-sees-another-islamic-discourses-on-african-traditional-religion-in-west-africa": {
@@ -2108,6 +2120,12 @@
    "x": 0.4856,
    "y": 0.5785,
    "placed": "fit"
+  },
+  "colonial-difference-under-un-supervision-racialized-status-hierarchies-and-the-reconfiguration-of-empire-in-the-un-trusteeship-system": {
+   "theme": "t02",
+   "x": 0.0627,
+   "y": 0.1772,
+   "placed": "nearest"
   },
   "colonial-dis/continuities-in-cameroon-and-the-postcolonial-dilemma-in-the-archive": {
    "theme": "t02",
@@ -2678,6 +2696,12 @@
    "x": -0.3404,
    "y": -0.4581,
    "placed": "fit"
+  },
+  "default-6a69ec29c0e3cdb634a37b60388ae65b": {
+   "theme": "t03",
+   "x": -0.0818,
+   "y": 0.0469,
+   "placed": "nearest"
   },
   "default-6c9bc646a9": {
    "theme": "t17",
@@ -3969,6 +3993,12 @@
    "y": -0.2729,
    "placed": "fit"
   },
+  "from-expelungratefulafghans-to-expellingafghansisanationaldemand-a-comparative-analysis-of-digital-xenophobia-and-anti-migrant-hate-campaigns-in-iran-and-pakistan": {
+   "theme": "t06",
+   "x": -0.0314,
+   "y": -0.0594,
+   "placed": "nearest"
+  },
   "from-expulsion-to-extortion-deportability-predatory-policing-and-west-african-migrants-in-angola": {
    "theme": "t20",
    "x": 0.4374,
@@ -4004,6 +4034,12 @@
    "x": 0.7518,
    "y": -0.0631,
    "placed": "fit"
+  },
+  "from-mega-to-crazy-political-performance-in-building-big": {
+   "theme": "t21",
+   "x": -0.07,
+   "y": 0.3396,
+   "placed": "nearest"
   },
   "from-military-hero-to-martyr": {
    "theme": "t06",
@@ -6039,6 +6075,12 @@
    "y": -0.1889,
    "placed": "fit"
   },
+  "legypte-de-nasser": {
+   "theme": "t14",
+   "x": -0.1727,
+   "y": 0.5424,
+   "placed": "nearest"
+  },
   "leibniz-zentrum-moderner-orient-die-erforschung-muslimisch-gepraegter-lebens-und-erfahrungswelten": {
    "theme": "t10",
    "x": 0.6715,
@@ -7263,6 +7305,12 @@
    "y": 0.0112,
    "placed": "fit"
   },
+  "on-sacrifice-privilege-and-dialectics": {
+   "theme": "t03",
+   "x": -0.3948,
+   "y": -0.0515,
+   "placed": "nearest"
+  },
   "on-the-cause-of-migration": {
    "theme": "t09",
    "x": 0.3634,
@@ -7328,6 +7376,12 @@
    "x": -0.1341,
    "y": 0.0008,
    "placed": "fit"
+  },
+  "organisation-opposition-oeffentlichkeit": {
+   "theme": "t01",
+   "x": -0.1754,
+   "y": -0.0958,
+   "placed": "nearest"
   },
   "organisationswandel-in-afrika": {
    "theme": "t02",
@@ -7971,6 +8025,12 @@
    "y": 0.6135,
    "placed": "fit"
   },
+  "qualitative-interviews-in-kulturvergleichenden-kontexten": {
+   "theme": "t01",
+   "x": -0.1534,
+   "y": -0.0686,
+   "placed": "nearest"
+  },
   "queer-characters-and-gender-performances-in-sait-faiks-works": {
    "theme": "t16",
    "x": -0.1489,
@@ -8445,6 +8505,12 @@
    "y": 0.5426,
    "placed": "fit"
   },
+  "rev-paul-anderson-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-new-york-cornell-university-press-2023-204-pp": {
+   "theme": "t01",
+   "x": -0.2248,
+   "y": 0.0108,
+   "placed": "nearest"
+  },
   "rev-saint-joseph-in-south-india-poetry-mission-and-theology-in-costanzo-gioseffo-beschis-tempavani-written-by-francis-x-clooney-s-j": {
    "theme": "t03",
    "x": 0.4454,
@@ -8521,12 +8587,6 @@
    "theme": "t18",
    "x": 0.2481,
    "y": 0.4565,
-   "placed": "fit"
-  },
-  "review-of-exchange-ideologies-commerce-language-and-patriarchy-in-preconflict-aleppo-by-paul-anderson": {
-   "theme": "t01",
-   "x": -0.2401,
-   "y": 0.0008,
    "placed": "fit"
   },
   "review-of-home-belonging-and-memory-in-migration-leaving-and-living-ed-by-sadan-jha-and-pushpendra-routledge-2022": {
@@ -9489,6 +9549,12 @@
    "y": -0.0644,
    "placed": "fit"
   },
+  "sedimenting-migration-choices": {
+   "theme": "t09",
+   "x": -0.2017,
+   "y": 0.4926,
+   "placed": "nearest"
+  },
   "seeing-india-through-gdr-newsreels": {
    "theme": "t24",
    "x": 0.0573,
@@ -9837,6 +9903,12 @@
    "y": -0.1707,
    "placed": "fit"
   },
+  "stadt-und-raumsoziologische-perspektiven-in-der-biographieforschung": {
+   "theme": "t19",
+   "x": -0.3305,
+   "y": -0.0426,
+   "placed": "nearest"
+  },
   "stamping-the-outsider-subjects-inside-the-passport-regulations-in-the-hamidian-period": {
    "theme": "t15",
    "x": 0.4588,
@@ -9908,6 +9980,12 @@
    "x": -0.4635,
    "y": -0.0082,
    "placed": "fit"
+  },
+  "state-violence-protest-suppression-and-trauma-outcomes-a-scoping-review-of-cumulative-exposure-across-different-political-contexts": {
+   "theme": "t06",
+   "x": 0.0454,
+   "y": 0.2036,
+   "placed": "nearest"
   },
   "statisquo": {
    "theme": "t23",
@@ -10244,6 +10322,12 @@
    "x": -0.9119,
    "y": -0.1176,
    "placed": "fit"
+  },
+  "territorial-organisation-and-autonomy-in-russian-history-a-comparative-overview": {
+   "theme": "t03",
+   "x": -0.9171,
+   "y": -0.1162,
+   "placed": "nearest"
   },
   "territorialisation-ambivalence-and-representational-spaces-in-gilgit-baltistan": {
    "theme": "t19",
@@ -11331,6 +11415,12 @@
    "y": -0.0423,
    "placed": "fit"
   },
+  "trafficking-harm-1": {
+   "theme": "t20",
+   "x": 0.263,
+   "y": 0.5161,
+   "placed": "nearest"
+  },
   "tranquebar-mission-press-in-eighteenth-century-south-asia": {
    "theme": "t22",
    "x": 0.4169,
@@ -12110,6 +12200,12 @@
    "x": 0.3754,
    "y": -0.7187,
    "placed": "fit"
+  },
+  "who-owns-the-land-after-regime-collapse-shifting-land-claims-and-tenure-governance-in-post-2021-afghanistan": {
+   "theme": "t06",
+   "x": 0.0727,
+   "y": -0.0719,
+   "placed": "nearest"
   },
   "who-speaks-for-islam": {
    "theme": "t10",

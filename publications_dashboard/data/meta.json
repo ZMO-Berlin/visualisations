@@ -1,7 +1,7 @@
 {
  "source": "https://www.zmo.de/en/publications/publication-search",
  "schemaVersion": 2,
- "datasetId": "804ad2c237e5d9ba",
+ "datasetId": "0b21d9d4848317ab",
  "documentTypes": [
   "Monographs",
   "Book reviews",
@@ -186,7 +186,7 @@
    "open": 344,
    "unknown": 1146
   },
-  "themed": 1978,
+  "themed": 1995,
   "withPlace": 1489,
   "languageDecided": 311,
   "withHeadings": 133

@@ -3675,6 +3675,7 @@
   "year": 2026,
   "journal": "Politics, Religion & Ideology",
   "doi": "10.1080/21567689.2026.2761564",
+  "theme": "t10",
   "openalex": "W7225891620",
   "oa": "closed"
  },
@@ -3708,6 +3709,7 @@
   "year": 2026,
   "journal": "Journal of the Royal Anthropological Institute",
   "doi": "10.1111/1467-9655.70103",
+  "theme": "t20",
   "openalex": "W7153311103",
   "oa": "closed"
  },
@@ -4929,6 +4931,7 @@
   "journal": "Review of International Studies, online first",
   "doi": "10.1017/S0260210526102010",
   "lang": "en",
+  "theme": "t02",
   "places": [
    "Q1149903"
   ],
@@ -6764,6 +6767,7 @@
   "year": 2026,
   "publisher": "Edward Elgar Publishing",
   "lang": "en",
+  "theme": "t03",
   "places": [
    "Q1149903"
   ],
@@ -10781,6 +10785,7 @@
   "journal": "International Migration",
   "doi": "10.1111/imig.70237",
   "lang": "en",
+  "theme": "t06",
   "places": [
    "Q794",
    "Q843",
@@ -10916,6 +10921,7 @@
   "year": 2026,
   "journal": "City: Analysis of Urban Change, Theory, Action",
   "doi": "10.1080/13604813.2026.2748215",
+  "theme": "t21",
   "places": [
    "Q48"
   ],
@@ -17079,6 +17085,7 @@
   "year": 2026,
   "publisher": "Presses universitaires de France",
   "lang": "fr",
+  "theme": "t14",
   "places": [
    "Q7204",
    "Q143487"
@@ -20865,7 +20872,8 @@
   "type": "Contributions to an edited volume",
   "year": 2026,
   "publisher": "AUC Press",
-  "lang": "en"
+  "lang": "en",
+  "theme": "t03"
  },
  {
   "slug": "on-the-cause-of-migration",
@@ -21066,7 +21074,8 @@
   "type": "Journal articles",
   "year": 2026,
   "journal": "Soziologie. Forum der deutschen Gesellschaft für Soziologie",
-  "lang": "de"
+  "lang": "de",
+  "theme": "t01"
  },
  {
   "slug": "organisationswandel-in-afrika",
@@ -22997,6 +23006,7 @@
   "publisher": "Springer VS",
   "doi": "10.1007/978-3-658-52312-1_72",
   "lang": "de",
+  "theme": "t01",
   "openalex": "W7221173334",
   "oa": "closed"
  },
@@ -24507,6 +24517,7 @@
   "year": 2025,
   "journal": "Anthropology of the Middle East",
   "doi": "10.3167/ame.2025.200207",
+  "theme": "t01",
   "openalex": "W4415749623",
   "oa": "diamond"
  },
@@ -27512,6 +27523,7 @@
   "publisher": "Wiley",
   "doi": "10.1002/psp.70397",
   "lang": "en",
+  "theme": "t09",
   "places": [
    "Q858",
    "Q43"
@@ -28662,7 +28674,8 @@
   "type": "Contributions to an edited volume",
   "year": 2026,
   "publisher": "VS Springer",
-  "lang": "de"
+  "lang": "de",
+  "theme": "t19"
  },
  {
   "slug": "stamping-the-outsider-subjects-inside-the-passport-regulations-in-the-hamidian-period",
@@ -28917,6 +28930,7 @@
   "journal": "European Journal of Psychotraumatology",
   "doi": "10.1080/20008066.2026.2742810",
   "lang": "en",
+  "theme": "t06",
   "openalex": "W7223157805",
   "oa": "gold"
  },
@@ -29968,6 +29982,7 @@
   "series": "Global Perspectives on Legal History 29",
   "doi": "10.12946/gplh29",
   "lang": "en",
+  "theme": "t03",
   "places": [
    "Q159"
   ],
@@ -33462,6 +33477,7 @@
   "journal": "Anthropology and Medicine, online first",
   "doi": "10.1080/13648470.2026.2687247",
   "lang": "en",
+  "theme": "t20",
   "places": [
    "Q794"
   ],
@@ -35969,6 +35985,7 @@
   "journal": "Land Use Policy",
   "doi": "10.1016/j.landusepol.2026.108405",
   "lang": "en",
+  "theme": "t06",
   "places": [
    "Q889"
   ],
