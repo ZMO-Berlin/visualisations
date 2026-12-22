@@ -45,17 +45,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${{ github.repository }}/actions/workflows/update-publication-data.yml/runs?status=success&per_page=1" > /tmp/publication-runs.json
-          gh api "repos/${{ github.repository }}/actions/workflows/update-word-data.yml/runs?status=success&per_page=1" > /tmp/word-runs.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          result = {}
-          for kind in ('publication', 'word'):
-              runs = json.loads(Path(f'/tmp/{kind}-runs.json').read_text())['workflow_runs']
-              result[kind] = runs[0]['updated_at'] if runs else None
-          Path('_site/shared/refresh.json').write_text(json.dumps(result))
-          PY
+          # The last run on main that could commit: dry runs are marked in their title.
+          refreshed() {
+            gh api "repos/${{ github.repository }}/actions/workflows/$1/runs?status=success&branch=main&per_page=50" \
+              --jq '[.workflow_runs[] | select(.display_title | endswith("(dry run)") | not)][0].updated_at'
+          }
+          publication=$(refreshed update-publication-data.yml)
+          word=$(refreshed update-word-data.yml)
+          jq -n --arg publication "$publication" --arg word "$word" \
+            '{publication: $publication, word: $word} | map_values(if . == "" then null else . end)' \
+            > _site/shared/refresh.json
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site

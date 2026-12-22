@@ -72,3 +72,12 @@ test('English and German say the same things, with the same placeholders', async
         assert.deepEqual(shape(get('de')), shape(get('en')), name);
     }
 });
+
+test('a dry run of a data refresh is marked, and the deployment does not date the data by it', async () => {
+    for (const name of ['update-word-data', 'update-publication-data']) {
+        assert.match(await read(`.github/workflows/${name}.yml`), /^run-name: .*inputs\.dry_run && ' \(dry run\)'/m, name);
+    }
+    const deploy = await read('.github/workflows/deploy.yml');
+    assert.match(deploy, /branch=main/);
+    assert.match(deploy, /endswith\("\(dry run\)"\) \| not/);
+});
