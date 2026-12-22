@@ -55,7 +55,7 @@ jobs:
           jq -n --arg publication "$publication" --arg word "$word" \
             '{publication: $publication, word: $word} | map_values(if . == "" then null else . end)' \
             > _site/shared/refresh.json
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site
       - uses: actions/deploy-pages@v5.0.1
