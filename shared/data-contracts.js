@@ -6,7 +6,8 @@ export function validateVocabulary(data) {
     const stems = new Set();
     for (const unit of data.units) {
         if (typeof unit.stem !== 'string' || stems.has(unit.stem) || typeof unit.label !== 'string' || !url(unit.url)
-            || !Number.isInteger(unit.tokens) || unit.tokens <= 0 || !Number.isInteger(unit.projects) || unit.projects < 0) throw new Error('Invalid vocabulary unit');
+            || !Number.isInteger(unit.tokens) || unit.tokens <= 0 || !Number.isInteger(unit.projects) || unit.projects < 0
+            || !Number.isInteger(unit.omitted ?? 0)) throw new Error('Invalid vocabulary unit');
         stems.add(unit.stem);
     }
     for (const row of data.terms) {

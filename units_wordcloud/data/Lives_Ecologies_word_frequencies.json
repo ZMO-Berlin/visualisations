@@ -1,17 +1,5 @@
 [
   {
-    "text": "und",
-    "size": 41
-  },
-  {
-    "text": "die",
-    "size": 38
-  },
-  {
-    "text": "der",
-    "size": 23
-  },
-  {
     "text": "life",
     "size": 21
   },
@@ -22,14 +10,6 @@
   {
     "text": "oil",
     "size": 20
-  },
-  {
-    "text": "region",
-    "size": 19
-  },
-  {
-    "text": "von",
-    "size": 19
   },
   {
     "text": "social",
@@ -46,6 +26,10 @@
   {
     "text": "care",
     "size": 14
+  },
+  {
+    "text": "region",
+    "size": 13
   },
   {
     "text": "local",
@@ -76,14 +60,6 @@
     "size": 11
   },
   {
-    "text": "mobility",
-    "size": 10
-  },
-  {
-    "text": "war",
-    "size": 10
-  },
-  {
     "text": "practice",
     "size": 10
   },
@@ -98,6 +74,14 @@
   {
     "text": "soviet",
     "size": 10
+  },
+  {
+    "text": "mobility",
+    "size": 9
+  },
+  {
+    "text": "war",
+    "size": 9
   },
   {
     "text": "relation",
@@ -121,14 +105,6 @@
   },
   {
     "text": "development",
-    "size": 9
-  },
-  {
-    "text": "sich",
-    "size": 9
-  },
-  {
-    "text": "da",
     "size": 9
   },
   {
@@ -160,14 +136,6 @@
     "size": 8
   },
   {
-    "text": "au",
-    "size": 8
-  },
-  {
-    "text": "durch",
-    "size": 8
-  },
-  {
     "text": "human",
     "size": 7
   },
@@ -189,14 +157,6 @@
   },
   {
     "text": "displace",
-    "size": 7
-  },
-  {
-    "text": "land",
-    "size": 7
-  },
-  {
-    "text": "justice",
     "size": 7
   },
   {
@@ -272,10 +232,6 @@
     "size": 6
   },
   {
-    "text": "afrin",
-    "size": 6
-  },
-  {
     "text": "impact",
     "size": 6
   },
@@ -292,6 +248,10 @@
     "size": 6
   },
   {
+    "text": "land",
+    "size": 6
+  },
+  {
     "text": "experience",
     "size": 6
   },
@@ -304,7 +264,7 @@
     "size": 6
   },
   {
-    "text": "migration",
+    "text": "justice",
     "size": 6
   },
   {
@@ -332,23 +292,11 @@
     "size": 6
   },
   {
-    "text": "million",
-    "size": 6
-  },
-  {
     "text": "fish",
     "size": 6
   },
   {
     "text": "trace",
-    "size": 6
-  },
-  {
-    "text": "den",
-    "size": 6
-  },
-  {
-    "text": "seit",
     "size": 6
   },
   {
@@ -397,6 +345,58 @@
   },
   {
     "text": "become",
+    "size": 5
+  },
+  {
+    "text": "moral",
+    "size": 5
+  },
+  {
+    "text": "especially",
+    "size": 5
+  },
+  {
+    "text": "work",
+    "size": 5
+  },
+  {
+    "text": "historical",
+    "size": 5
+  },
+  {
+    "text": "form",
+    "size": 5
+  },
+  {
+    "text": "around",
+    "size": 5
+  },
+  {
+    "text": "figuration",
+    "size": 5
+  },
+  {
+    "text": "group",
+    "size": 5
+  },
+  {
+    "text": "grouping",
+    "size": 5
+  },
+  {
+    "text": "present",
+    "size": 5
+  },
+  {
+    "text": "concept",
+    "size": 5
+  },
+  {
+    "text": "million",
+    "size": 5
+  },
+  {
+    "text": "network",
     "size": 5
   }
 ]

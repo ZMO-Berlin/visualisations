@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate word-frequency data for the ZMO word cloud.
 
-Reads one ``.txt`` file per research unit from ``raw_data/``, applies a light
-NLP pipeline (tokenise, drop stopwords, lemmatise), and writes one JSON file per
-unit plus a ``combined`` file aggregating them all.
+Reads one ``.txt`` file per research unit from ``raw_data/``, leaves out the
+paragraphs that are not in English (``corpus.py``), applies a light NLP pipeline
+(tokenise, drop stopwords, lemmatise), and writes one JSON file per unit plus a
+``combined`` file aggregating them all.
 
 Output goes straight to the directory the web app loads from, using the
 filenames it expects (``<Unit>_word_frequencies.json``). Run with ``--help`` for
@@ -12,7 +13,6 @@ the available options.
 
 from __future__ import annotations
 
-from output import atomic_json
 import argparse
 import json
 import sys
@@ -23,6 +23,10 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
+
+from corpus import check_language, english_text
+from output import atomic_json
+from vocabulary import build_vocabulary
 
 # Paths are resolved relative to this file so the script works from any cwd.
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -218,7 +222,9 @@ def main(argv: list[str] | None = None) -> int:
     unit_counts = {}
 
     for source in sources:
-        tokens = processor.process(source.read_text(encoding="utf-8"))
+        text, omitted = english_text(source.read_text(encoding="utf-8"))
+        tokens = processor.process(text)
+        check_language(source.stem, Counter(tokens))
 
         in_combined = unit_stems is None or source.stem in unit_stems
         if in_combined:
@@ -230,13 +236,15 @@ def main(argv: list[str] | None = None) -> int:
         written = write_frequencies(Counter(tokens), output_path, args.top_n)
         flag = "" if in_combined else "  (not a research unit; excluded from combined)"
         print(f"{source.name:<40} {len(tokens):>6} tokens -> {written:>3} words  {output_path.name}{flag}")
+        if omitted:
+            print(f"  left out {len(omitted)} block(s) not in English, "
+                  f"{sum(len(block.split()) for block in omitted)} words")
 
     combined_path = args.output_dir / f"{COMBINED_NAME}_word_frequencies.json"
     written = write_frequencies(combined, combined_path, args.top_n)
     label = f"(combined: {combined_sources} unit(s))"
     print(f"{label:<40} {sum(combined.values()):>6} tokens -> {written:>3} words  {combined_path.name}")
 
-    from vocabulary import build_vocabulary
     vocabulary = build_vocabulary(args.input_dir, unit_counts, processor)
     atomic_json(args.output_dir / "vocabulary.json", vocabulary)
     print(f"\nWrote frequency files and vocabulary.json to {args.output_dir}")

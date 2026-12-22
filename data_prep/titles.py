@@ -14,7 +14,8 @@ studies.
 from __future__ import annotations
 
 import re
-import unicodedata
+
+from names import fold
 
 # Formulaic openings that say what kind of text this is, not what it is about.
 PREFIX = re.compile(
@@ -56,11 +57,6 @@ GENERIC = {
     "commentary", "response", "reply", "beiträge", "editor's preface",
     "editors' preface", "editorial preface", "introduction to the special issue",
 }
-
-def fold(text: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", text.lower())
-    return "".join(c for c in decomposed if not unicodedata.combining(c))
-
 
 def clean_title(text: str) -> str:
     previous = None

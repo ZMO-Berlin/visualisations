@@ -1,6 +1,7 @@
 """Complete vocabulary and attributable passages, derived from committed text."""
 import json
-import re
+
+from corpus import blocks, foreign_language
 from output import identity
 
 
@@ -20,16 +21,19 @@ def build_vocabulary(input_dir, counts, processor):
         headings = {normalize(entry['title']): entry for entry in unit['projects']}
         seen = set()
         current = {'title': unit['label'], 'url': unit['url']}
-        for block in re.split(r'\n\s*\n', (input_dir / f'{stem}.txt').read_text(encoding='utf-8')):
-            text = block.strip()
-            if not text:
-                continue
+        omitted = 0
+        for text in blocks((input_dir / f'{stem}.txt').read_text(encoding='utf-8')):
+            # A heading in another language still starts its project.
             if normalize(text) in headings:
                 seen.add(normalize(text))
                 current = headings[normalize(text)]
+            if foreign_language(text):
+                omitted += 1
+                continue
             terms = sorted(set(processor.process(text)))
             passages.append({'unit': stem, 'title': current['title'],
                              'url': current.get('url') or unit['url'], 'text': text, 'terms': terms})
+        units[-1]['omitted'] = omitted
         if seen != set(headings):
             raise ValueError(f'Missing project headings in {stem}: {set(headings) - seen}')
     terms = sorted(set().union(*(counter.keys() for counter in counts.values())))

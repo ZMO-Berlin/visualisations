@@ -104,7 +104,7 @@ from urllib.parse import quote, unquote, urlencode
 
 import requests
 
-from generate_publication_data import PARTICLES, canonical_name, fold, split_authors
+from names import PARTICLES, canonical_name, fold, split_authors
 from output import atomic_json, atomic_text, identity
 from zmo_site import USER_AGENT_SUFFIX, configure_console
 
