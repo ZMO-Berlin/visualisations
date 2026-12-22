@@ -271,8 +271,6 @@ def regions_file(dataset: list[dict], extras: dict, dataset_id: str, people: dic
                       "text": person["regional_focus"], "places": found})
     used = {place for record in dataset for place in record.get("places", [])} | \
            {place for person in focus for place in person["places"]}
-    slots = {macro["id"]: index + 1 for index, macro in enumerate(m for m in gazetteer.macros.values()
-                                                                  if m["id"] != "transregional")}
 
     mentions = extras.get("mentions") or {}
     details, own_regions = mentions.get("places", {}), mentions.get("regions", {})
@@ -312,8 +310,7 @@ def regions_file(dataset: list[dict], extras: dict, dataset_id: str, people: dic
     return {
         "datasetId": dataset_id,
         "attribution": attribution,
-        "macros": [{"id": macro["id"], "label": {"en": macro["en"], "de": macro["de"]},
-                    **({"slot": slots[macro["id"]]} if macro["id"] in slots else {})}
+        "macros": [{"id": macro["id"], "label": {"en": macro["en"], "de": macro["de"]}}
                    for macro in gazetteer.macros.values()],
         "places": [place_entry(pid) for pid in sorted(used)],
         "focus": focus,

@@ -21,13 +21,9 @@
 @import './modules/charts.css';
 @import './modules/list.css';
 @import './modules/tooltip.css';
-@import './modules/enrichment.css';
-@import './modules/time.css';
-@import './modules/graphs.css';
-@import './modules/extras.css';
+@import './modules/maps.css';
+@import './modules/analysis.css';
 @import './modules/export.css';
 
 /* Breakpoint overrides — must stay last */
 @import './modules/responsive.css';
-
-@import './modules/improvements.css';

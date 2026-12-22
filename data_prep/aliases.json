@@ -17,7 +17,14 @@
     "  'The Journal of Modern African Studies' vs 'The Journal of North African Studies'",
     "  'Springer' vs 'Springer VS' — distinct imprints of one group",
     "  'Oxford University Press' vs 'Oxford University Press Pakistan' — likewise",
-    "  'Africa' vs 'Africa Today' vs 'Africa Spectrum' — three different journals"
+    "  'Africa' vs 'Africa Today' vs 'Africa Spectrum' — three different journals",
+    "",
+    "'organisations' are bodies listed as authors: their names are kept as they are",
+    "(as written on the right) rather than turned into 'Surname, Given'. 'authorLists' replaces the author cells",
+    "of single records no rule can read; 'was' is what the register said when the",
+    "entry was written, and the entry applies only while it still does. A name the",
+    "register has in both orders ('Heike, Liebau') is turned round automatically;",
+    "only a tie needs an entry under 'authors'."
   ],
 
   "authors": {
@@ -27,8 +34,46 @@
     "Hamzah, Dyalah": "Hamzah, Dyala",
     "Debevec, Lisa": "Debevec, Liza",
     "Cicek, Talha": "Çiçek, M. Talha",
-    "Schulz, Dorothea Schulz": "Schulz, Dorothea"
+    "Schulz, Dorothea Schulz": "Schulz, Dorothea",
+    "Kim, Knott": "Knott, Kim",
+    "al-Ghafal, Suaad": "Alghafal, Suaad"
   },
+
+  "organisations": {
+    "Bundeszentrale für Politische Bildung": "Bundeszentrale für politische Bildung",
+    "Centre d’Etudes et de Recherches Economiques et Sociales": "Centre d’Études et de Recherches Économiques et Sociales",
+    "Leibniz-Zentrum Moderner Orient": "Leibniz-Zentrum Moderner Orient",
+    "Saudi Commission for Tourism and Antiquities": "Saudi Commission for Tourism and Antiquities",
+    "ZMO": "Leibniz-Zentrum Moderner Orient"
+  },
+
+  "authorLists": [
+    {
+      "slug": "afterlives",
+      "was": ["Artefakte/anti-humboldt (Kuster, Brigitta", "Schmidt", "Dierk", "Sarreiter, Regina, eds.)"],
+      "authors": ["Kuster, Brigitta", "Schmidt, Dierk", "Sarreiter, Regina"]
+    },
+    {
+      "slug": "gemeinschaften-in-einer-entgrenzten-welt",
+      "was": ["Kößler, Reinhart", "Neubert, Dieter", "Oppen", "Achim von (ED.)"],
+      "authors": ["Kößler, Reinhart", "Neubert, Dieter", "Oppen, Achim von"]
+    },
+    {
+      "slug": "introduction-31",
+      "was": ["Topan, Farouk", "with Kai Kresse, Erin E. Stiles and Hassan Mwakimako"],
+      "authors": ["Topan, Farouk", "Kresse, Kai", "Stiles, Erin E.", "Mwakimako, Hassan"]
+    },
+    {
+      "slug": "political-engagements-artefacts-and-repertoires",
+      "was": ["Ferreri, Veronica", "Avis, Maya", "Musallam, Parry-Davies, Fuad", "Ella", "Zagaria, Valentina"],
+      "authors": ["Ferreri, Veronica", "Avis, Maya", "Musallam, Fuad", "Parry-Davies, Ella", "Zagaria, Valentina"]
+    },
+    {
+      "slug": "%D9%87%D9%88%D8%A7%D9%85%D8%B4-%D9%85%D8%B4%D8%AA%D8%B1%D9%83%D8%A9",
+      "was": ["Samuli Schielke, Mukhtar Saad Shehata (authors), Abdelrehim Youssef (translator), Asmaa Essakouti (editor)"],
+      "authors": ["Schielke, Samuli", "Shehata, Mukhtar Saad", "Youssef, Abdelrehim", "Essakouti, Asmaa"]
+    }
+  ],
 
   "journals": {
     "Journal for Religion in Africa": "Journal of Religion in Africa",

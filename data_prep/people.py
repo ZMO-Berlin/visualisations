@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from generate_publication_data import canonical_name, extends, merge_key
+from names import canonical_name, extends, merge_key
 
 FORMER = "former-fellows-and-staff"
 

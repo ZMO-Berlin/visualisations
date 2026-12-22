@@ -81,6 +81,23 @@ export function countActive(filters) {
         + (filters.search.trim() ? 1 : 0);
 }
 
+/**
+ * Filters whose year range fits the years the register covers.
+ *
+ * A link can ask for 1000 to 9999, which would draw nine thousand columns. A
+ * range is cut to `extent`; one that covers all of it, or none, is no filter.
+ *
+ * @param {object} filters
+ * @param {[number, number]|null} extent Null until the register is loaded.
+ */
+export function withinYears(filters, extent) {
+    if (!filters.years || !extent) return filters;
+    const from = Math.max(filters.years[0], extent[0]);
+    const to = Math.min(filters.years[1], extent[1]);
+    const years = from > to || (from === extent[0] && to === extent[1]) ? null : [from, to];
+    return { ...filters, years };
+}
+
 /** A shallow clone; Sets are copied so state updates stay immutable. */
 export function cloneFilters(filters) {
     // Same key order as createFilters, so a clone serialises like the original.

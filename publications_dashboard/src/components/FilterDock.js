@@ -21,6 +21,7 @@ import { el, replaceContent } from '../utils/dom.js';
 import { countActive } from '../store/filters.js';
 import { fill } from '../utils/translations.js';
 import { formatNumber } from '../utils/format.js';
+import { scrollCue } from '../../../shared/scroll-cue.js';
 
 export class FilterDock {
     #root;
@@ -30,6 +31,7 @@ export class FilterDock {
     #barAway = false;
     #filtered = false;
     #observer = null;
+    #stopCue;
 
     /**
      * @param {object} deps
@@ -58,6 +60,7 @@ export class FilterDock {
             ])
         ]);
         document.body.append(this.#root);
+        this.#stopCue = scrollCue(this.#chips);
         this.#show(false);
 
         // Away means above the window: before the page has been scrolled to it,
@@ -82,6 +85,8 @@ export class FilterDock {
             this.#count.textContent = `${number(shown)} ${this.strings.ofTotal} ${number(total)} ${this.strings.publications}`;
             this.#active.textContent = active === 1 ? this.strings.oneFilter : fill(this.strings.manyFilters, { n: number(active) });
             replaceContent(this.#chips, ...this.filterBar.chips(filters));
+            // The strip itself does not change size when its chips do.
+            this.#chips.dispatchEvent(new Event('scroll'));
         }
         this.#update();
     }
@@ -100,10 +105,13 @@ export class FilterDock {
         }
         this.#root.classList.toggle('filter-dock--shown', on);
         this.#root.inert = !on;
+        // The line of sections sticks below the dock (layout.css).
+        document.documentElement.style.setProperty('--h-dock', on ? `${this.#root.offsetHeight}px` : '0px');
     }
 
     destroy() {
         this.#observer?.disconnect();
+        this.#stopCue();
         this.#root.remove();
     }
 }

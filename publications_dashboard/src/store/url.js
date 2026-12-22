@@ -18,8 +18,10 @@ export function decodeFilters(search) {
     for (const [key, valid] of Object.entries(VALID)) {
         filters[key] = new Set(params.getAll(key).filter(v => v.length <= 500 && valid(v)));
     }
-    const years = [params.get('from'), params.get('to')];
-    if (years.every(v => /^\d{4}$/.test(v ?? '') && +v >= 1000 && +v <= 9999)) {
+    // One end alone is a range open at the other, which the store clamps to the
+    // register; an end that is no year discards the range.
+    const years = [params.get('from') ?? '1000', params.get('to') ?? '9999'];
+    if ((params.has('from') || params.has('to')) && years.every(year => /^[1-9]\d{3}$/.test(year))) {
         filters.years = years.map(Number).sort((a, b) => a - b);
     }
     filters.search = (params.get('q') ?? '').slice(0, 500);

@@ -79,9 +79,8 @@ export function svg(tag, props = {}, children = []) {
 /**
  * A titled panel: the frame every chart is drawn inside.
  *
- * The hint rides on the title's line rather than below it. It says how to drive
- * the chart — "click a column to filter by year" — which is worth one glance
- * and, on a page of six panels, should not cost six lines of height.
+ * The hint says what the chart shows and how to drive it, in small type under
+ * the title. The buttons — save, full screen — sit at the head's far end.
  */
 export function panel({ title, hint, actions, fullscreen }, body) {
     const section = el('section', { class: 'panel' });
@@ -89,8 +88,9 @@ export function panel({ title, hint, actions, fullscreen }, body) {
         el('div', { class: 'panel__head' }, [
             el('h2', { class: 'panel__title', text: title }),
             hint && el('p', { class: 'panel__hint', text: hint }),
-            actions,
-            fullscreen && fullscreenButton(section, fullscreen)
+            (actions || fullscreen) && el('div', { class: 'panel__actions' }, [
+                actions, fullscreen && fullscreenButton(section, fullscreen)
+            ])
         ]),
         el('div', { class: 'panel__body' }, [body])
     );

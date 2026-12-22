@@ -1,5 +1,3 @@
-import { graphSignature } from '../../utils/graph-signature.js';
-import { wheelDelta } from '../../utils/zoom.js';
 /**
  * Who has published with whom, as a force-directed graph.
  *
@@ -31,7 +29,10 @@ import { wheelDelta } from '../../utils/zoom.js';
  */
 
 import { svg, el, mount } from '../../utils/dom.js';
-import { shortName } from '../../utils/format.js';
+import { roving } from '../../../../shared/roving.js';
+import { formatNumber, shortName, publicationCount } from '../../utils/format.js';
+import { graphSignature } from '../../utils/graph-signature.js';
+import { ZOOM_STEP, ZoomGestures, wheelDelta } from '../../utils/zoom.js';
 
 /** Iterations run before the first paint, so the graph never appears collapsed. */
 const PRESETTLE_TICKS = 80;
@@ -42,9 +43,6 @@ const LABEL_PADDING = 26;
 /** How far out and in the view may be taken. */
 const SCALE_EXTENT = [0.3, 6];
 
-/** One press of the zoom buttons. */
-const ZOOM_STEP = 1.4;
-
 /**
  * How close focusing may zoom, and the space left around what it frames.
  *
@@ -54,6 +52,13 @@ const ZOOM_STEP = 1.4;
  */
 const FOCUS_MAX_SCALE = 2.2;
 const FOCUS_PADDING = 56;
+
+/**
+ * The view of the whole graph: never magnified, and never so far out that the
+ * names cannot be read. On a phone the edges are then a drag away.
+ */
+const HOME_SCALE = [0.65, 1];
+const HOME_PADDING = 34;
 
 /** Length of the glide onto a focused author, and of the nudge after settling. */
 const FOCUS_DURATION = 600;
@@ -119,6 +124,7 @@ export class CoauthorNetwork {
     #note = null;
     #canvas = null;
     #zoom = null;
+    #gestures = null;
     #size = { width: 0, height: 0 };
     // The selection the view was last moved for, and whether the reader has
     // taken hold of it since.
@@ -244,7 +250,8 @@ export class CoauthorNetwork {
             class: 'network',
             viewBox: `0 0 ${width} ${height}`,
             preserveAspectRatio: 'xMidYMid meet',
-            role: 'img',
+            // A group of buttons, not one image: an image's contents are not announced.
+            role: 'group',
             'aria-label': this.strings.coauthorship
         }, [viewport]);
 
@@ -269,9 +276,10 @@ export class CoauthorNetwork {
             const circle = svg('circle', {
                 class: `network__node${person ? ' network__node--zmo' : ''}`,
                 r: scale(node.count),
-                tabindex: '0',
+                tabindex: '-1',
                 role: 'button',
-                'aria-label': `${node.id}: ${node.count}`,
+                'data-key': node.id,
+                'aria-label': `${node.id}: ${publicationCount(node.count, this.strings)}`,
                 on: {
                     click: () => this.onSelect(node.id),
                     keydown: event => {
@@ -281,7 +289,7 @@ export class CoauthorNetwork {
                         }
                     },
                     pointerenter: event => this.tooltip.show(
-                        [node.id, `${node.count} ${this.strings.publications}`,
+                        [node.id, publicationCount(node.count, this.strings),
                             person && (person.current ? this.strings.zmoCurrent : this.strings.zmoFormer)], event
                     ),
                     pointermove: event => this.tooltip.move(event),
@@ -306,13 +314,17 @@ export class CoauthorNetwork {
 
         nodeLayer.append(...circles);
         labelLayer.append(...labels);
+        // Nodes are in order of publications, so the arrows go from the
+        // busiest author down.
+        roving(canvas, '.network__node', { orientation: 'both' });
+        this.#gestures = new ZoomGestures(canvas, this.strings);
 
         // Written by `#applySelection`, which is where it is known whether any
         // of the filtered authors are absent from the picture below it.
         this.#note = el('p', { class: 'network__note', hidden: true });
 
         mount(this.container, el('div', {}, [
-            this.#note, canvas, this.#footer(graph.nodes.length, totalAuthors)
+            this.#note, el('div', { class: 'map-frame' }, [canvas, this.#gestures.note]), this.#footer(graph.nodes.length, totalAuthors)
         ]));
 
         const draw = () => {
@@ -336,7 +348,12 @@ export class CoauthorNetwork {
                 // Frequent collaborators sit closer together.
                 .distance(link => linkDistance / Math.sqrt(link.weight)))
             .force('charge', d3.forceManyBody().strength(charge))
-            .force('center', d3.forceCenter(width / 2, height / 2))
+            // A pull on every node rather than a shift of the whole: groups
+            // that share no author with the rest repel it, and would otherwise
+            // drift out until the view had to shrink to hold them. Stronger
+            // downwards, since the panel is wider than it is tall.
+            .force('x', d3.forceX(width / 2).strength(0.05 * Math.min(1, height / width)))
+            .force('y', d3.forceY(height / 2).strength(0.09))
             // The collision radius covers the label, not just the circle, which
             // is what keeps neighbouring names from landing on top of one
             // another.
@@ -348,9 +365,9 @@ export class CoauthorNetwork {
             // taken hold of the view in the meantime, in which case the fit is
             // no longer the framing anyone asked for.
             .on('end', () => {
-                if (this.#focused.length && !this.#userMoved) {
-                    this.#frame(this.#focused, SETTLE_DURATION);
-                }
+                if (this.#userMoved) return;
+                if (this.#focused.length) this.#frame(this.#focused, SETTLE_DURATION);
+                else this.#resetView(SETTLE_DURATION);
             });
 
         // Settle the layout synchronously, then hand over to the animated
@@ -404,19 +421,7 @@ export class CoauthorNetwork {
         this.#canvas = canvas;
         this.#zoom = d3.zoom()
             .scaleExtent(SCALE_EXTENT)
-            .filter(event => {
-                // d3's default filter rejects anything with ctrlKey, which is
-                // exactly the combination wanted here, so it has to be replaced
-                // rather than extended.
-                if (event.type === 'wheel') {
-                    // A bare wheel keeps scrolling the page — a chart that ate
-                    // the wheel would trap a reader on the way past it. Browsers
-                    // report a trackpad pinch as a ctrl-wheel, so pinch-to-zoom
-                    // comes along with the modifier.
-                    return event.ctrlKey || event.metaKey;
-                }
-                return !event.button;
-            })
+            .filter(this.#gestures.accepts)
             .wheelDelta(wheelDelta)
             .on('zoom', event => {
                 // `sourceEvent` is null for the transitions this component runs
@@ -437,9 +442,10 @@ export class CoauthorNetwork {
             // pointer.
             .on('dblclick.zoom', null);
 
-        // A fresh canvas starts at identity, and nothing has been framed in it.
+        // A fresh canvas shows the whole graph; no author has been framed in it.
         this.#focused = [];
         this.#userMoved = false;
+        this.#resetView();
     }
 
     /** Steps the zoom about the centre of the view. */
@@ -450,8 +456,9 @@ export class CoauthorNetwork {
         }
     }
 
+    /** Back to the whole graph. */
     #resetView(duration = 0) {
-        this.#move(this.d3.zoomIdentity, duration);
+        this.#fit([...this.#data.values()], HOME_PADDING, HOME_SCALE, duration);
     }
 
     /**
@@ -488,27 +495,26 @@ export class CoauthorNetwork {
         }
 
         const points = [...ego].map(id => this.#data.get(id)).filter(Boolean);
-        if (!points.length) {
-            return;
-        }
+        this.#fit(points, FOCUS_PADDING, [SCALE_EXTENT[0], FOCUS_MAX_SCALE], duration);
+    }
+
+    /** Moves the view so that `points` fill it, as far as the scale's limits allow. */
+    #fit(points, padding, [smallest, largest], duration) {
+        if (!points.length) return;
 
         const xs = points.map(point => point.x);
         const ys = points.map(point => point.y);
         const box = {
-            left: Math.min(...xs) - FOCUS_PADDING,
-            right: Math.max(...xs) + FOCUS_PADDING,
-            top: Math.min(...ys) - FOCUS_PADDING,
-            bottom: Math.max(...ys) + FOCUS_PADDING
+            left: Math.min(...xs) - padding,
+            right: Math.max(...xs) + padding,
+            top: Math.min(...ys) - padding,
+            bottom: Math.max(...ys) + padding
         };
 
         const { width, height } = this.#size;
-        const scale = Math.min(
-            FOCUS_MAX_SCALE,
-            Math.max(
-                SCALE_EXTENT[0],
-                Math.min(width / (box.right - box.left), height / (box.bottom - box.top))
-            )
-        );
+        const scale = Math.min(largest, Math.max(
+            smallest, Math.min(width / (box.right - box.left), height / (box.bottom - box.top))
+        ));
 
         this.#move(
             this.d3.zoomIdentity
@@ -533,17 +539,13 @@ export class CoauthorNetwork {
     /**
      * "60 of 214 authors" and the button for the next batch on the left; the
      * view controls on the right.
-     *
-     * The zoom buttons are not a convenience duplicating the wheel — they are
-     * the only pointer-free way in, since the wheel needs a modifier and a
-     * trackpad pinch is not something every reader has.
      */
     #footer(shown, total) {
         const progress = total > shown
             ? el('div', { class: 'network__progress' }, [
                 el('span', {
                     class: 'pager__range',
-                    text: `${shown} ${this.strings.ofTotal} ${total} ${this.strings.authors}`
+                    text: `${formatNumber(shown, this.locale)} ${this.strings.ofTotal} ${formatNumber(total, this.locale)} ${this.strings.authors}`
                 }),
                 el('button', {
                     class: 'link-button',
@@ -560,7 +562,7 @@ export class CoauthorNetwork {
             : el('span', {});
 
         const step = (label, aria, onClick) => el('button', {
-            class: 'network__zoom',
+            class: 'zoom-button',
             type: 'button',
             'aria-label': aria,
             text: label,
@@ -650,6 +652,8 @@ export class CoauthorNetwork {
     #stop() {
         this.#simulation?.stop();
         this.#simulation = null;
+        this.#gestures?.destroy();
+        this.#gestures = null;
         this.#nodes.clear();
         this.#labels.clear();
         this.#data.clear();

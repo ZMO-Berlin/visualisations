@@ -31,24 +31,17 @@
     <link rel="stylesheet" href="../../shared/site-bar.css">
     <link rel="stylesheet" href="../src/styles/main.css">
     <link rel="stylesheet" href="../../shared/explore.css">
-    <!--
-        d3 is used for one thing: the force layout behind the co-authorship
-        graph. Same version and integrity hash as the word cloud app, so a
-        visitor to both downloads it once.
-    -->
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
-            integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <!-- Country outlines for the regions map are TopoJSON; this turns them into shapes d3 can draw. -->
-    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"
-            integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- d3 lays out the networks and draws the maps; topojson turns the country outlines into shapes for it. -->
+    <script defer src="../../shared/vendor/d3-7.9.0.min.js"></script>
+    <script defer src="../../shared/vendor/topojson-client-3.1.0.min.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <!-- Removed outright when framed: zmo.de has its own header above this. -->
     <div data-site-bar="publications" hidden></div>
 
-    <main class="dashboard">
+    <main class="dashboard" id="main" tabindex="-1">
         <header id="header" class="header"></header>
         <!--
             One command bar. The summary strip that used to sit between the

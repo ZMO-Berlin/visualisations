@@ -4,9 +4,7 @@ export const translations = {
         allUnitsLong: 'All research units',
         numberOfWords: 'Number of words',
         saveAsPNG: 'Save as PNG',
-        word: 'Word',
         frequency: 'Frequency',
-        units: 'Research Units',
         selectUnit: 'Research unit',
         wordList: 'Ranked terms',
 
@@ -22,19 +20,19 @@ export const translations = {
         occurrences: 'Occurrences',
 
         // The ranked list.
-        listRange: (from, to, total) => `${from}–${to} of ${total}`,
         listHint: 'Select a term to read its source passages',
         previousPage: 'Previous page',
-        nextPage: 'Next page'
+        nextPage: 'Next page',
+        ofTotal: 'of',
+        wordsShown: '{n} words shown',
+        source: 'Source: research unit and project pages, zmo.de'
     },
     de: {
         allUnits: 'Alle',
         allUnitsLong: 'Alle Forschungseinheiten',
         numberOfWords: 'Anzahl der Wörter',
         saveAsPNG: 'Als PNG speichern',
-        word: 'Wort',
         frequency: 'Häufigkeit',
-        units: 'Forschungseinheiten',
         selectUnit: 'Forschungseinheit',
         wordList: 'Begriffe nach Häufigkeit',
 
@@ -45,10 +43,12 @@ export const translations = {
         termsShown: 'Angezeigte Begriffe',
         occurrences: 'Nennungen',
 
-        listRange: (from, to, total) => `${from}–${to} von ${total}`,
         listHint: 'Einen Begriff auswählen, um seine Quelltexte zu lesen',
         previousPage: 'Vorherige Seite',
-        nextPage: 'Nächste Seite'
+        nextPage: 'Nächste Seite',
+        ofTotal: 'von',
+        wordsShown: '{n} Wörter gezeigt',
+        source: 'Quelle: Seiten der Forschungseinheiten und Projekte, zmo.de'
     }
 };
 

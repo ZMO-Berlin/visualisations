@@ -22,7 +22,10 @@
  */
 
 import { svg, el, mount } from '../../utils/dom.js';
-import { wheelDelta } from '../../utils/zoom.js';
+import { roving } from '../../../../shared/roving.js';
+import { formatNumber } from '../../utils/format.js';
+import { recordTitle } from '../../utils/records.js';
+import { ZOOM_STEP, ZoomGestures, wheelDelta } from '../../utils/zoom.js';
 import { fill } from '../../utils/translations.js';
 
 const WIDTH = 800;
@@ -33,9 +36,10 @@ const MARGIN = 14;
 // A handful of nodes fitted to the frame would be drawn huge; past this
 // scale the view stops growing and centres them instead.
 const MAX_FIT = 1.6;
-const ZOOM_STEP = 1.5;
 
 export class CitationNetwork {
+    #gestures = null;
+
     /**
      * @param {HTMLElement} container
      * @param {object} deps
@@ -54,6 +58,7 @@ export class CitationNetwork {
      */
     render(records, edges) {
         const d3 = this.d3;
+        this.#gestures?.destroy();
         if (!d3 || !edges.length) {
             mount(this.container, el('p', { class: 'empty', text: this.strings.noCitations }));
             return;
@@ -99,12 +104,12 @@ export class CitationNetwork {
 
         const circles = nodes.map(node => {
             const { record } = node;
-            const title = [record.title, record.subtitle].filter(Boolean).join(': ') || record.slug;
+            const title = recordTitle(record);
             const open = () => window.open(record.url, '_blank', 'noopener');
             return svg('circle', {
                 class: `citations__node fill-${slot(record)}`,
                 cx: node.x.toFixed(1), cy: node.y.toFixed(1), r: radius(node).toFixed(1),
-                tabindex: '0', role: 'link',
+                tabindex: '-1', role: 'link',
                 'aria-label': `${title} (${record.year ?? '—'})`,
                 on: {
                     click: open,
@@ -113,7 +118,7 @@ export class CitationNetwork {
                         title.length > 140 ? `${title.slice(0, 139)}…` : title,
                         [record.year, (record.authors ?? []).slice(0, 3).join('; ')].filter(Boolean).join(' · '),
                         record.theme ? this.themeLabel(record.theme) : null,
-                        cited.get(node.id) ? `${this.strings.citedBy} ${cited.get(node.id)}` : null
+                        cited.get(node.id) ? `${this.strings.citedBy} ${formatNumber(cited.get(node.id), this.strings.locale)}` : null
                     ], event),
                     pointermove: event => this.tooltip.move(event),
                     pointerleave: () => this.tooltip.hide()
@@ -122,14 +127,18 @@ export class CitationNetwork {
         });
 
         const viewport = svg('g', {}, [svg('g', {}, lines), svg('g', {}, circles)]);
-        const canvas = svg('svg', { class: 'citations', viewBox: `0 0 ${WIDTH} ${HEIGHT}` },
-            [svg('defs', {}, [marker]), viewport]);
+        // A group of links, not one image: an image's contents are not announced.
+        const canvas = svg('svg', {
+            class: 'citations', viewBox: `0 0 ${WIDTH} ${HEIGHT}`, role: 'group', 'aria-label': this.strings.internal
+        }, [svg('defs', {}, [marker]), viewport]);
+        roving(canvas, '.citations__node', { orientation: 'both' });
+        this.#gestures = new ZoomGestures(canvas, this.strings);
 
         // The view that shows every node. d3.zoom reads the view box as its
         // extent, so the transform is in view-box units, as the layout is.
         const fitted = this.#fit(nodes, radius);
         const zoom = d3.zoom().scaleExtent([Math.min(0.4, fitted.k / 2), Math.max(6, fitted.k * 6)])
-            .filter(event => event.type !== 'wheel' || event.ctrlKey || event.metaKey)
+            .filter(this.#gestures.accepts)
             .wheelDelta(wheelDelta)
             .on('zoom', event => viewport.setAttribute('transform', event.transform));
         const view = d3.select(canvas).call(zoom);
@@ -138,10 +147,10 @@ export class CitationNetwork {
         view.call(zoom.transform, fitted);
 
         const step = (text, label, action) => el('button', {
-            type: 'button', class: 'network__zoom', 'aria-label': label, title: label, text, on: { click: action }
+            type: 'button', class: 'zoom-button', 'aria-label': label, title: label, text, on: { click: action }
         });
         mount(this.container, el('div', {}, [
-            canvas,
+            el('div', { class: 'map-frame' }, [canvas, this.#gestures.note]),
             el('div', { class: 'network__footer citations__footer' }, [
                 this.#key(nodes, cited, slot),
                 el('div', { class: 'network__controls' }, [
@@ -229,6 +238,7 @@ export class CitationNetwork {
     }
 
     destroy() {
+        this.#gestures?.destroy();
         this.tooltip.hide();
         this.container.replaceChildren();
     }

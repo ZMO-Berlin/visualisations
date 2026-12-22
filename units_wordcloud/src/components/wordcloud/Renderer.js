@@ -1,15 +1,14 @@
 import { getLocale } from '../../utils/translations.js';
 import { exploreStrings } from '../../../../shared/explore-strings.js';
 import { Tooltip } from '../Tooltip.js';
-import { StyleManager } from '../../utils/StyleManager.js';
 
 /**
  * Draws laid-out words into an SVG and owns their pointer interactions.
  *
  * The renderer is the *only* place that binds `mouseover`/`mouseout` to word
  * nodes. d3 replaces a listener when the same event name is bound twice, so
- * splitting hover behaviour across several modules — as the previous
- * WordStyleManager/Renderer pair did — silently dropped whichever bound first.
+ * splitting hover behaviour across modules would silently drop whichever bound
+ * first.
  */
 export class WordCloudRenderer {
     /**
@@ -25,7 +24,7 @@ export class WordCloudRenderer {
 
         this.svg = null;
         this.wordGroup = null;
-        this.tooltip = new Tooltip({ config });
+        this.tooltip = new Tooltip();
         this.wordList = null;
     }
 
@@ -37,21 +36,15 @@ export class WordCloudRenderer {
     createSVG() {
         this.clear();
 
-        const wrapper = document.createElement('div');
-        StyleManager.setupWrapper(wrapper);
-        this.container.appendChild(wrapper);
-
         const { width, height } = this.config.get('wordcloud.dimensions');
 
-        this.svg = d3.select(wrapper)
+        this.svg = d3.select(this.container)
             .append('svg')
-            .attr('width', '100%')
-            .attr('height', '100%')
             .attr('viewBox', `0 0 ${width} ${height}`)
+            .attr('preserveAspectRatio', 'xMidYMid meet')
             .attr('role', 'img')
             .attr('aria-label', exploreStrings(getLocale()).cloud);
 
-        StyleManager.setupSVG(this.svg);
         return this.svg;
     }
 

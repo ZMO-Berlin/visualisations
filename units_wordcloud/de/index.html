@@ -32,14 +32,12 @@
     <link rel="stylesheet" href="../../shared/site-bar.css">
     <link rel="stylesheet" href="../src/styles/main.css">
     <link rel="stylesheet" href="../../shared/explore.css">
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
-            integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.9/build/d3.layout.cloud.js"
-            integrity="sha384-xQ341kXZh9V/CNGZ1khb5YRiKeBlXA7SHpxBWH0L87OPp97kGQ51NLAlVLaDiR0v"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script defer src="../../shared/vendor/d3-7.9.0.min.js"></script>
+    <script defer src="../../shared/vendor/d3-cloud-1.2.9.js"></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
     <!--
         Wird im iframe ganz entfernt: auf zmo.de steht der eigene Kopfbereich
         des Instituts bereits darüber. Der Kontextstreifen darunter bleibt, denn
@@ -47,33 +45,34 @@
     -->
     <div data-site-bar="wordcloud" hidden></div>
 
-    <!-- Titel, aktuelle Einheit und die beiden Zahlen. Von ContextStrip aufgebaut. -->
-    <div id="context"></div>
+    <main id="main" tabindex="-1">
+        <!-- Titel, aktuelle Einheit und die beiden Zahlen. Von ContextStrip aufgebaut. -->
+        <header id="context"></header>
 
-    <div class="controls-container">
-        <div id="controls"></div>
-    </div>
-
-    <div class="content-container">
-        <div class="wordcloud-container">
-            <div id="wordcloud"></div>
+        <div class="controls-container">
+            <div id="controls"></div>
         </div>
-        <div id="wordlist"></div>
-    </div>
 
-    <div id="tooltip" role="tooltip"></div>
+        <!-- Umschalter, Tabellen und Hinweise ergänzt Explorer darum herum. -->
+        <div class="content-container">
+            <div class="wordcloud-container">
+                <div id="wordcloud"></div>
+            </div>
+            <div id="wordlist"></div>
+        </div>
+    </main>
 
     <!--
-        Die Seite füllt das Fenster und hat keine Fußzeile, in der der Hinweis
-        stehen könnte; er sitzt deshalb in einer Ecke, welche die Wolke nicht
-        erreicht. `target="_blank"`, weil diese Seite auf zmo.de auch in einem
-        iframe eingebunden ist: ein Link im selben Tab würde dort die
-        Visualisierung durch eine persönliche Website ersetzen.
+        `target="_blank"`, weil diese Seite auf zmo.de auch in einem iframe
+        eingebunden ist: ein Link im selben Tab würde dort die Visualisierung
+        durch eine persönliche Website ersetzen.
     -->
-    <p class="credit">
+    <footer class="credit">
         Erstellt von
         <a href="https://www.frederickmadore.com/" target="_blank" rel="noopener noreferrer">Frédérick Madore</a>
-    </p>
+    </footer>
+
+    <div id="tooltip" role="tooltip"></div>
 
     <script type="module" src="../../shared/site-bar.js"></script>
     <script type="module" src="../src/main.js"></script>

@@ -1,0 +1,663 @@
+/*
+ * Everything drawn as a map or a graph: the theme map, the regions map, the
+ * citation graph and the map of collaborating countries, with the zoom
+ * controls, legends and notes beside them.
+ */
+
+/* ------------------------------------------------ Theme areas, as SVG fills */
+
+.fill-1 { fill: var(--series-1); }
+.fill-2 { fill: var(--series-2); }
+.fill-3 { fill: var(--series-3); }
+.fill-4 { fill: var(--series-4); }
+.fill-5 { fill: var(--series-5); }
+.fill-6 { fill: var(--series-6); }
+.fill-7 { fill: var(--series-7); }
+.fill-8 { fill: var(--series-8); }
+
+/* ------------------------------------------- A map beside its ranking */
+
+.theme-panel__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+    margin-top: var(--s-3);
+}
+
+.theme-panel__subtitle {
+    margin: var(--s-4) 0 var(--s-2);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: var(--weight-regular);
+    color: var(--c-brand-strong);
+}
+
+.theme-panel__grid .theme-panel__subtitle {
+    margin-top: 0;
+}
+
+/* The ranking is the taller of the two; the map stays in view beside it
+   instead of leaving its column empty. */
+.theme-panel__stay {
+    position: sticky;
+    top: calc(var(--stuck) + var(--s-3));
+}
+
+.panel--fullscreen .theme-panel__stay {
+    top: 0;
+}
+
+@media (max-width: 56rem) {
+    .theme-panel__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .theme-panel__stay {
+        position: static;
+    }
+}
+
+/* ------------------------------------------------------- Zooming and panning */
+
+.map-frame {
+    position: relative;
+}
+
+/* One finger scrolls the page; two reach the picture (utils/zoom.js). On the
+   full screen there is no page to scroll, and it takes every gesture. */
+.map,
+.world,
+.network,
+.citations {
+    cursor: grab;
+    touch-action: pan-x pan-y;
+}
+
+.map:active,
+.world:active,
+.citations:active {
+    cursor: grabbing;
+}
+
+.panel--fullscreen :is(.map, .world, .network, .citations) {
+    touch-action: none;
+}
+
+.zoom-controls {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+}
+
+/* Square, so − and + read as a matched pair rather than as two words. */
+.zoom-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: var(--text-base);
+    line-height: 1;
+    color: var(--c-brand);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-sm);
+}
+
+.zoom-button:hover {
+    border-color: var(--c-brand);
+}
+
+/* On a phone the map is shorter than four such buttons: they go in a row
+   beneath it instead. */
+@media (max-width: 36rem) {
+    .zoom-controls {
+        position: static;
+        flex-direction: row;
+        justify-content: flex-end;
+        margin-top: var(--s-2);
+    }
+}
+
+/* "Ctrl + scroll to zoom", shown briefly over the picture after a plain scroll. */
+.zoom-note {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    max-width: 80%;
+    margin: 0;
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--c-surface);
+    background: var(--c-ink);
+    border-radius: var(--r-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.zoom-note--shown {
+    opacity: 0.88;
+}
+
+.fullscreen-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    margin: var(--s-2) 0;
+}
+
+.citations-frame.panel--fullscreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* ---------------------------------------------------------------- Legends */
+
+.map-legend__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+}
+
+.map-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    padding: var(--s-1) var(--s-3);
+    border: var(--border);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--c-ink);
+    cursor: pointer;
+}
+
+.map-legend__item:hover {
+    border-color: var(--c-line-strong);
+}
+
+.map-legend__item--on {
+    background: var(--c-brand-tint-strong);
+    border-color: var(--c-brand);
+}
+
+.map-legend__swatch,
+.legend-swatch {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-xs);
+}
+
+.legend-swatch {
+    margin-right: var(--s-2);
+    vertical-align: baseline;
+}
+
+/* -------------------------------------------------------------- Theme map */
+
+.map {
+    --k: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--c-surface-sunk);
+    border-radius: var(--r-md);
+}
+
+.map__point {
+    opacity: 0.82;
+    cursor: pointer;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Set by the zoom: the point radius in map units. Where CSS cannot size a
+   circle the attribute's radius stays, and points simply grow with the map. */
+.map--zoomed .map__point {
+    r: calc(var(--r) * 1px);
+}
+
+.map__point:hover {
+    opacity: 1;
+    stroke: var(--c-ink);
+    stroke-width: calc(1.5px / var(--k));
+}
+
+/* A filter greys out what it leaves out instead of removing it, so the
+   selection is seen against the whole register. */
+.map--filtered .map__point--out {
+    fill: var(--c-line-strong);
+    opacity: 0.32;
+}
+
+/* Pointing at a theme or area beside the map: its points and its name stay,
+   the rest recede. Declared after the filter rule so a highlight can show a
+   theme the current filter has greyed out. */
+.map--highlighting .map__point {
+    opacity: 0.1;
+}
+
+.map--highlighting .map__point--hl {
+    opacity: 1;
+}
+
+.map__labels {
+    pointer-events: none;
+}
+
+/* Names keep their size on screen at any zoom, and a legible one on a narrow
+   map: --label is set by ThemeMap.js, in map units. */
+.map__label {
+    display: none;
+    font-family: var(--font-ui);
+    font-size: calc(15px * var(--label, 1));
+    font-weight: var(--weight-medium);
+    fill: var(--c-ink);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--c-surface);
+    stroke-width: calc(4px * var(--label, 1));
+    stroke-linejoin: round;
+    transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.map__label--shown {
+    display: inline;
+}
+
+.map--unlabelled .map__labels {
+    display: none;
+}
+
+.map--highlighting .map__label {
+    opacity: 0.2;
+}
+
+.map--highlighting .map__label--hl {
+    opacity: 1;
+}
+
+/* What the filters leave, and the switch for the names. */
+.map__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+}
+
+.map__status {
+    font-size: var(--text-xs);
+    color: var(--c-ink-soft);
+}
+
+.map__labels-toggle {
+    min-height: 28px;
+    margin-left: auto;
+    padding: var(--s-1) var(--s-2);
+    font: inherit;
+    font-size: var(--text-xs);
+    color: var(--c-brand);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+}
+
+.map__labels-toggle:hover {
+    border-color: var(--c-brand);
+}
+
+.map__labels-toggle[aria-pressed="false"] {
+    color: var(--c-ink-soft);
+    background: var(--c-surface-sunk);
+}
+
+/* ------------------------------------------------------------ Regions map */
+
+.world {
+    --k: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--c-surface-sunk);
+    border-radius: var(--r-md);
+}
+
+/* The edge of the world, seen once the map is zoomed out. */
+.world__sphere {
+    fill: none;
+    stroke: var(--c-line-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Outlines and bubble rims keep their width on screen at any zoom. */
+.world__countries path {
+    fill: var(--c-surface);
+    stroke: var(--c-line-strong);
+    stroke-width: 0.6;
+    vector-effect: non-scaling-stroke;
+}
+
+/* See-through fills with a rim of the surface colour: where bubbles overlap
+   around the Levant, each one's edge still shows through the others. */
+.world__bubble {
+    fill: var(--c-brand-soft);
+    fill-opacity: 0.55;
+    stroke: var(--c-surface);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    transition: r var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.world__bubble:hover {
+    fill-opacity: 0.9;
+    stroke: var(--c-ink);
+}
+
+/* Selected is clay everywhere on the page, as on the ranked bars. */
+.world__bubble--selected {
+    fill: var(--c-bar-selected);
+    fill-opacity: 0.9;
+    stroke: var(--c-ink);
+    stroke-width: 2;
+}
+
+/* Pointing at a region above the map: its places stay, the rest recede. */
+.world--highlighting .world__bubble {
+    opacity: 0.15;
+}
+
+.world--highlighting .world__bubble--hl {
+    opacity: 1;
+    fill-opacity: 0.8;
+}
+
+/* In map units: the map is 1,000 wide and scaled to its panel, so 19 reads
+   as about 9px in a half-width column and grows on the full screen. Divided
+   by the zoom (--k) so names keep their size when the map is zoomed. */
+.world__label {
+    display: none;
+    font-family: var(--font-ui);
+    font-size: calc(19px * var(--label, 1) / var(--k));
+    font-weight: var(--weight-medium);
+    fill: var(--c-ink);
+    paint-order: stroke;
+    /* A halo of the land's colour, so a name crossing an outline or a
+       bubble's rim stays legible. */
+    stroke: var(--c-surface);
+    stroke-width: calc(4px / var(--k));
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.world__label--shown {
+    display: inline;
+}
+
+/* Ranked places that have no point to draw, said under the map rather than
+   left to look like none. */
+.world__unmapped {
+    margin: var(--s-2) 0 0;
+    font-size: var(--text-xs);
+    line-height: var(--lh-snug);
+    color: var(--c-ink-soft);
+}
+
+.focus-list {
+    display: grid;
+    grid-template-columns: minmax(10rem, max-content) 1fr;
+    gap: var(--s-2) var(--s-4);
+    margin: var(--s-3) 0;
+    font-size: var(--text-sm);
+}
+
+.focus-list dt {
+    font-weight: var(--weight-medium);
+}
+
+.focus-list a {
+    color: var(--c-brand);
+}
+
+/* --------------------------------------------------------- Citation graph */
+
+.citations {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--c-surface-sunk);
+    border-radius: var(--r-md);
+}
+
+.citations__link {
+    stroke: var(--c-line-strong);
+    stroke-width: 1;
+}
+
+.citations__arrowhead {
+    fill: var(--c-ink-faint);
+}
+
+.citations__node {
+    stroke: var(--c-surface);
+    stroke-width: 1;
+    cursor: pointer;
+}
+
+.citations__node:hover,
+.citations__node:focus-visible {
+    stroke: var(--c-ink);
+    stroke-width: 2;
+    outline: none;
+}
+
+/* The key sits left of the zoom controls and wraps under them when narrow;
+   only the controls are left out of a saved picture. */
+.citations__footer {
+    align-items: flex-start;
+}
+
+.citations__key {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 0;
+    font-size: var(--text-xs);
+    color: var(--c-ink-soft);
+}
+
+.citations__key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+}
+
+.citations__key-term {
+    color: var(--c-ink-muted);
+}
+
+.citations__key-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.citations__key-item {
+    display: inline-flex;
+    align-items: center;
+}
+
+.citations__key-glyph {
+    flex: none;
+    overflow: visible;
+}
+
+/* Size, not colour, is what these two circles explain: neutral. */
+.citations__key-node {
+    fill: var(--c-line-strong);
+    stroke: var(--c-ink-soft);
+    stroke-width: 1;
+}
+
+/* ------------------------------------------------- Collaborating countries */
+
+.choropleth {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--c-surface-sunk);
+    border-radius: var(--r-md);
+}
+
+.choropleth__country {
+    fill: var(--c-surface);
+    stroke: var(--c-line-strong);
+    stroke-width: 0.5;
+    stroke-linejoin: round;
+}
+
+/* One hue, the brand navy, mixed into the surface by --heat (0.15–1): a
+   sequential scale needs order, not a second colour. */
+.choropleth__country--data {
+    fill: color-mix(in srgb, var(--c-brand) calc(var(--heat) * 100%), var(--c-surface));
+    stroke: var(--c-surface);
+}
+
+.choropleth__country--data:hover {
+    stroke: var(--c-ink);
+    stroke-width: 1;
+}
+
+/* Kept off the scale, so it must not look like a step on it: the frame
+   colour, outlined, a different kind of mark from the navy shades. */
+.choropleth__country--home {
+    fill: var(--c-frame-tint);
+    stroke: var(--c-accent);
+    stroke-width: 1;
+}
+
+.choropleth-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: var(--s-3) 0;
+    font-size: var(--text-xs);
+    color: var(--c-ink-muted);
+    font-variant-numeric: var(--figures-tabular);
+}
+
+.choropleth-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.choropleth-legend__ramp {
+    display: inline-block;
+    width: 7rem;
+    height: 10px;
+    border-radius: var(--r-xs);
+    background: linear-gradient(to right,
+        color-mix(in srgb, var(--c-brand) 15%, var(--c-surface)),
+        var(--c-brand));
+}
+
+.choropleth-legend__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 10px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-xs);
+    background: var(--c-surface);
+}
+
+.choropleth-legend__swatch--one {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--c-brand) 15%, var(--c-surface));
+}
+
+.choropleth-legend__swatch--home {
+    border-color: var(--c-accent);
+    background: var(--c-frame-tint);
+}
+
+/* ----------------------------------------------------- Provenance, caveats */
+
+/* Marked by its "AI" badge rather than a coloured rule: the badge says what
+   the note is, which a stripe down the side cannot. */
+.provenance {
+    margin-top: var(--s-4);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--c-ink-muted);
+}
+
+/* A section that opens below a note is a new subject. */
+.theme-panel__notes + .analysis-section {
+    margin-top: var(--s-5);
+}
+
+.provenance a {
+    color: var(--c-brand);
+}
+
+.provenance__badge {
+    display: inline-block;
+    margin-right: var(--s-2);
+    padding: 0 var(--s-2);
+    border-radius: var(--r-xs);
+    background: var(--c-accent-tint);
+    color: var(--c-accent-strong);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-caps);
+}
+
+.caveat {
+    margin: var(--s-3) 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid color-mix(in srgb, var(--c-accent) 30%, var(--c-surface));
+    border-radius: var(--r-md);
+    background: var(--c-accent-tint);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--c-ink);
+}
+
+/* Inside a panel, notes run its full width like the chart above them. */
+.panel .explore-hint {
+    max-width: none;
+    font-size: var(--text-sm);
+}
+
+/* A note above a chart keeps its distance from it. */
+.panel .explore-hint + * {
+    margin-top: var(--s-3);
+}
+
+.panel .explore-hint + .explore-hint {
+    margin-top: 0;
+}
+
+.inline-ranking {
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--c-ink-muted);
+}

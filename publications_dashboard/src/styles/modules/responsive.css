@@ -7,23 +7,18 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Once a panel is the full width, the hint has no room beside the title
-       and belongs under it. */
-    .panel__head {
-        flex-wrap: wrap;
-    }
-
-    .panel__hint {
-        flex-basis: 100%;
-        text-align: left;
-    }
-
     .header__source {
         text-align: left;
     }
 }
 
 @media (max-width: 37.5rem) {
+    /* Whose tags they are, on a line of its own: beside them it leaves room for
+       some rows and not for others. */
+    .list__tags-heading {
+        flex: 0 0 100%;
+    }
+
     .dashboard {
         padding: var(--s-5) var(--s-4) var(--s-8);
     }
@@ -39,8 +34,13 @@
         grid-template-columns: minmax(4rem, 8rem) 1fr 2rem;
     }
 
+    .header__bar {
+        gap: var(--s-4);
+    }
+
     .timeline__columns {
-        height: 160px;
+        gap: 1px;
+        height: 180px;
     }
 
     /* The counts sit under the chips rather than beside them. */
@@ -58,9 +58,33 @@
 @media print {
     .site-bar,
     .filters,
+    .section-nav,
+    .year-range-slot,
+    .panel__foot-link,
+    .network__controls,
+    .map__labels-toggle,
     .link-button,
     .tabs {
         display: none;
+    }
+
+    .theme-panel__stay {
+        position: static;
+    }
+
+    /* Browsers leave backgrounds out of print, and here they are the data. */
+    .bar__track,
+    .bar__fill,
+    .column__fill,
+    .legend__swatch,
+    .legend-swatch,
+    .map-legend__swatch,
+    .share__segment,
+    .share__swatch,
+    .heat-cell,
+    .mini-chart span,
+    .access-legend__swatch {
+        print-color-adjust: exact;
     }
 
     .panels {

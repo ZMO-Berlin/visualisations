@@ -56,22 +56,27 @@ landing/                     Its stylesheet, logo, and the script reading the co
 
 shared/                      The one layer all three pages load first
   tokens.css                 Colour, type, space, shape, motion — every design
-                             value on the site, declared once. Ends with a block
-                             of legacy aliases mapping the old variable names
-                             onto the new ones, so a stylesheet can be migrated
-                             a module at a time rather than in one commit.
+                             value on the site, declared once
   fonts.css                  @font-face for the two families, split by script
   fonts/                     Self-hosted Newsreader and Instrument Sans (OFL)
   site-bar.js/.css           The bar carrying the mark, the three views and the
                              language. Removes itself inside an iframe.
+  vendor/                    d3, d3-cloud and topojson-client, as published
+  dom.js, pager.js, …        What both apps use: element building, paging, one
+                             tab stop per chart (roving.js), saving a chart as
+                             a picture (snapshot.js), view links (state-url.js)
 
-.github/workflows/           Monthly data refreshes plus push/PR validation
+.github/workflows/           Monthly data refreshes, push/PR validation, deployment
+.github/actions/setup/       Python, Node.js and the corpora, as all of them need them
 
-tests/                       unittest regression tests for the pipelines
+tests/                       unittest tests for the pipelines, Node tests for the
+                             front end's logic and pages (*.test.mjs)
+  e2e/                       The site in a real browser (Playwright)
 
 data_prep/                   Offline data pipelines (Python)
   zmo_site.py                Shared: HTTP client, TYPO3 page slicing, text cleanup
   scrape_zmo.py              zmo.de research units -> text
+  corpus.py                  Which paragraphs are in English and are counted
   generate_word_data.py      Text -> word-frequency JSON
   scrape_publications.py     zmo.de publication register -> publications.json
   scrape_people.py           zmo.de people pages -> people.json
@@ -85,10 +90,12 @@ data_prep/                   Offline data pipelines (Python)
   titles.py                  A title without its formulas and a review's imprint
   languages.py               Language of a title (Lingua plus register-specific rules)
   language_decisions.py      Languages decided by Claude Haiku 5.5 where Lingua cannot
+  names.py                   Author names reduced to one form per person
   people.py                  Register author <-> people page, by name
   dashboard_extras.py        The enrichment layers of the dashboard dataset
   generate_publication_data.py   publications.json + layers -> dashboard dataset
-  aliases.json               Hand-curated spelling merges (typos, renamed venues)
+  aliases.json               Hand-curated spelling merges (typos, renamed venues),
+                             organisations, and author cells no rule can read
   theme_labels.json          Theme names, written by Claude Opus 5.5 from the brief
   gazetteer.json             Hand-curated places: names in three languages, regions
   regions_review.json        Review decisions on ambiguous place names
@@ -110,6 +117,7 @@ units_wordcloud/             Word cloud app (static)
 publications_dashboard/      Publications dashboard app (static)
 
 requirements.txt             Python dependencies for the pipelines only
+requirements-test.txt        Plus numpy, for the tests of the thematic map
 requirements-themes.txt      Plus the embedding model's runtime, for build_themes.py
 ```
 
@@ -167,7 +175,8 @@ Run the pipeline regression tests with:
 python -m unittest discover -s tests -v
 ```
 
-The `Validate` workflow also parses every Python, JavaScript and JSON file and
+The tests of the theme placement need numpy (`requirements-test.txt`) and are
+skipped without it. The `Validate` workflow also parses every Python, JavaScript and JSON file and
 regenerates both apps' data into a temporary directory, failing if the committed
 outputs are stale.
 
@@ -253,6 +262,14 @@ combined aggregate. So if you drop a `.txt` file into `raw_data/` by hand — a
 workshop description, a call for papers — it gets its own frequency file but
 stays out of "All Research Units". Delete the manifest and every file counts
 again.
+
+**Only English is counted.** Some project descriptions on the English pages are
+in German, and once put *und*, *die* and *der* among the commonest terms at
+ZMO. [`corpus.py`](data_prep/corpus.py) leaves out a paragraph whose function
+words are clearly another language's, from the counts and the source passages
+alike; the comparison view states how many were left out, and `raw_data/` still
+holds what the page says. The generator stops if foreign function words
+nevertheless exceed 0.5% of a unit's terms, so a refresh cannot publish them.
 
 Processing per file: lowercase, tokenise, drop stopwords (NLTK's English list
 plus a project-specific list), drop non-alphabetic and very short tokens,
@@ -360,7 +377,7 @@ is lazy-loaded; a failed cloud dependency still leaves the frequency list usable
 # The publications dashboard
 
 Everything in ZMO's [publication register](https://www.zmo.de/en/publications/publication-search)
-— 1,976 publications, 1994–2026, 668 authors — as linked views: output per
+— 1,995 publications, 1994–2026, 661 authors — as linked views: output per
 year, research themes, document types, most-published authors, the language of
 each title, open access, where ZMO publishes, and who publishes with whom, over
 the full list of publications underneath. *Explore patterns* adds themes and
@@ -387,13 +404,13 @@ assigned in sequence and never shuffled or cycled. Three of the eight sit below
 3:1 contrast on white, which is why every series is named in the legend rather
 than left to colour alone.
 
-Rankings run to hundreds of entries — 668 authors, 528 journals — so every
+Rankings run to hundreds of entries — 661 authors, 539 journals — so every
 ranked chart pages rather than truncating at a top-N; the network opens on the
 60 most-published authors and grows on request.
 
 "Where ZMO publishes" ranks journals and publishers. The register's `series`
-field is not ranked beside them: it is filled on 192 of 1,976 records and holds
-179 distinct values among them, so the ranking was a list of ones. The field is
+field is not ranked beside them: it is filled on 194 of 1,995 records and holds
+181 distinct values among them, so the ranking was a list of ones. The field is
 still what names the venue on a working paper in the list below, and is still
 searched.
 
@@ -536,7 +553,7 @@ so one person or journal appears under several forms: `Kresse, Kai` and
 publisher, `H-Soz-u-Kult` was renamed `H-Soz-Kult`. Without this the charts
 would rank the same entity twice and under-count it both times.
 
-Three rules run automatically:
+Four rules run automatically:
 
 1. **Normalisation.** Spellings differing only by case, accents, punctuation,
    spacing or a leading article are one entity — `I.B.Tauris`/`I.B. Tauris`,
@@ -556,6 +573,13 @@ Three rules run automatically:
    reading is by shape: an even number of at least four parts is that many
    `Surname, Given` pairs. Trailing `et al.` and role notes such as
    `(Guest Editors)` are stripped.
+4. **Reversed names.** `Heike, Liebau` is turned round when the register also has
+   `Liebau, Heike` and has it more often.
+
+`names.py` holds these rules, shared with the matching to people pages and to
+OpenAlex. Bodies listed as authors (`organisations` in the file below) keep their
+name as written, and the few author cells no rule can read are replaced record by
+record (`authorLists`), each only while the register still says what it said.
 
 Everything past that needs to know the field — no rule can tell a typo from a
 different journal — so it lives in **[`aliases.json`](data_prep/aliases.json)**,
@@ -565,7 +589,7 @@ hand-curated and commented: `Routldege` → `Routledge`,
 that must **not** be merged — `Journal for Islamic Studies` (Cape Town) is not
 `Journal of Islamic Studies` (Oxford); `Springer` is not `Springer VS`.
 
-Together these fold 81 spellings, yielding 668 author entries and 528 distinct
+Together these fold 88 spellings, yielding 661 author entries and 539 distinct
 journal names. Review the lot before trusting it:
 
 ```bash
@@ -581,7 +605,7 @@ are there for anything built next.
 
 These are properties of the register, and the pipeline does not paper over them:
 
-* **35 publications have no document type** and **9 have no year.** They are
+* **36 publications have no document type** and **9 have no year.** They are
   counted under "No document type" and can be filtered to; an undated record
   drops out of a year filter rather than being silently dated.
 * **Consolidation is conservative by design.** Two spellings are merged only on
@@ -625,8 +649,15 @@ FilterBar · Timeline · BarChart ×2 · VenueChart · CoauthorNetwork
 `store.select(dimension)` returns the records passing every filter *except* that
 dimension, memoised by the filters each selector depends on. Charts are HTML rather than SVG — the labels are
 long, multi-word and differently sized in two languages, and in HTML they wrap
-and ellipsize for free. The co-authorship graph is the exception: it needs
-`d3.forceSimulation` for the layout.
+and ellipsize for free. The co-authorship graph, the citation graph and the two
+maps are SVG.
+
+`main.js` creates the components and passes state to them. A component draws
+through `utils/guard.js`, which replaces a chart that throws with a message,
+leaves the others standing and draws it afresh at the next change; data
+that loads on demand goes through `components/Layer.js`, which offers another try
+when it does not arrive. The columns, bars and nodes of a chart are one tab stop,
+with the arrow keys inside it (`shared/roving.js`).
 
 ---
 
@@ -931,7 +962,7 @@ cloud's top-100 cutoff, normalized per 1,000 retained tokens. Its difference sor
 uses maximum minus minimum normalized frequency and requires five occurrences.
 A term opens original English paragraphs attributed to the exact project/unit
 heading and source link. The comparison CSV contains raw counts and normalized
-rates. The corpus currently contains 8,362 retained tokens across 61 project
+rates. The corpus currently contains 8,918 retained tokens across 72 project
 entries and three units. The UI explains these denominators and source limits.
 
 Both apps provide **Copy view link**. Dashboard parameters are `q`, repeated
@@ -946,7 +977,7 @@ navigation suspends and resumes visualization work without destroying the page.
 Run locally after changing application code or generated data:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-test.txt
 python -m unittest discover -s tests -v
 node --test tests/*.test.mjs
 python data_prep/validate_outputs.py
@@ -958,10 +989,21 @@ intentional data change, run both relevant generators and
 `python data_prep/update_landing.py` before validation. NLTK is pinned to 3.10.3;
 3.10.1 incorrectly blocked dependencies inside a repository-local virtualenv.
 
-Serve the repository and open `/tests/browser.html` for the nine DOM/canvas
-regression checks (focus, comparison styles, localized SVG/PNG, chart snapshot, a chart that is not laid out, the save menu, page lifecycle, initial URL restoration, missing cloud dependencies).
-These browser checks are manual; the Node/Python suites and syntax/data checks run
-in CI. New behavior tests cover selector semantics, URL round trips, late async
+The browser tests are the one thing here with Node dependencies, kept to their
+own directory:
+
+```bash
+cd tests/e2e
+npm ci && npx playwright install chromium
+npm test
+```
+
+They serve the repository themselves and open every page in both languages, on a
+desktop and a phone, failing on a console error, a request to another host or a
+page that scrolls sideways; then they use the filters, the year slider, the
+tooltips, saving and the keyboard. They also run the nine DOM/canvas checks of
+`/tests/browser.html`, which can be opened by hand too (focus, comparison styles, localized SVG/PNG, chart snapshot, a chart that is not laid out, the save menu, page lifecycle, initial URL restoration, missing cloud dependencies).
+All of it runs in CI on every push and pull request. The Node tests cover selector semantics, URL round trips, late async
 results, graph invalidation, layout cancellation, name normalization, crawl
 identity guards, attribution and deduplicated volume relationships.
 
@@ -982,9 +1024,11 @@ website; crawling is a separate, explicit pipeline operation.
 ## Third-party code
 
 [d3](https://d3js.org/), [d3-cloud](https://github.com/jasondavies/d3-cloud) and
-[topojson-client](https://github.com/topojson/topojson-client) are loaded from
-jsDelivr, pinned to exact versions and protected with subresource-integrity
-hashes. Both apps pin the same d3 build, so a visitor to both downloads it once.
+[topojson-client](https://github.com/topojson/topojson-client) are served from
+`shared/vendor/`, unmodified: no page makes a request to another host. The
+[note there](shared/vendor/README.md) lists the versions and hashes, which a test
+checks, and says how to update one. Both apps load the same d3 file, so a visitor
+to both downloads it once.
 The regions map's country outlines, `shared/geo/countries-110m.json`, are
 [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (ISC), derived from
 public-domain Natural Earth data, and are served from the site.

@@ -21,9 +21,10 @@
  *    and nothing to update if the repository is renamed.
  */
 
+import { el } from './dom.js';
 import { syncLanguageLink } from './state-url.js';
 
-const STRINGS = {
+export const STRINGS = {
     en: {
         section: 'Visualisations',
         overview: 'Overview',
@@ -64,18 +65,6 @@ function locale() {
     }
     const fromPath = window.location.pathname.match(/\/([a-z]{2})\//i)?.[1]?.toLowerCase();
     return fromPath && fromPath in STRINGS ? fromPath : 'en';
-}
-
-function el(tag, props = {}, children = []) {
-    const node = document.createElement(tag);
-    for (const [key, value] of Object.entries(props)) {
-        if (value === null || value === undefined || value === false) continue;
-        if (key === 'class') node.className = value;
-        else if (key === 'text') node.textContent = value;
-        else node.setAttribute(key, value === true ? '' : value);
-    }
-    node.append(...children.filter(Boolean));
-    return node;
 }
 
 /**
@@ -168,7 +157,9 @@ export function renderSiteBar() {
     });
 }
 
-renderSiteBar();
-syncLanguageLink();
-
-window.addEventListener('hashchange', syncLanguageLink);
+// Imported without a page by the tests, which compare the two languages.
+if (typeof document !== 'undefined') {
+    renderSiteBar();
+    syncLanguageLink();
+    window.addEventListener('hashchange', syncLanguageLink);
+}

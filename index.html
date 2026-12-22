@@ -20,7 +20,8 @@
         // refresh above is the no-JavaScript fallback.
         var prefersGerman = (navigator.languages || [navigator.language || ''])
             .some(function (lang) { return String(lang).toLowerCase().startsWith('de'); });
-        window.location.replace(prefersGerman ? 'de/' : 'en/');
+        // The query and the fragment come along: they hold a shared view.
+        window.location.replace((prefersGerman ? 'de/' : 'en/') + window.location.search + window.location.hash);
     </script>
 </body>
 </html>

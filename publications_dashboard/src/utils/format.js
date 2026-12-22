@@ -14,9 +14,24 @@ export function fold(value) {
         .toLowerCase();
 }
 
-/** Groups thousands using the page's locale. */
-export function formatNumber(value, locale) {
-    return new Intl.NumberFormat(locale).format(value);
+/** Groups thousands using the page's locale. Never for a year. */
+export function formatNumber(value, locale, options) {
+    return new Intl.NumberFormat(locale, options).format(value);
+}
+
+/** "1 publication", "1,995 publications". */
+export function publicationCount(count, strings) {
+    return `${formatNumber(count, strings.locale)} ${count === 1 ? strings.publication : strings.publications}`;
+}
+
+/**
+ * A share of 0–1 as "50%" or "50 %", whichever the page's language writes.
+ * Whole, except a sliver, which would otherwise read "0%".
+ */
+export function formatPercent(share, locale) {
+    return formatNumber(share, locale, {
+        style: 'percent', maximumFractionDigits: share > 0 && share < 0.01 ? 1 : 0
+    });
 }
 
 /** "Holst, Birgitte" → "B. Holst", for tight axis labels. */

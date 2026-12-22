@@ -12,6 +12,7 @@
 import { el, mount } from '../utils/dom.js';
 import { countValues, rank } from '../utils/aggregate.js';
 import { fill } from '../utils/translations.js';
+import { formatNumber } from '../utils/format.js';
 import { BarChart } from './charts/BarChart.js';
 import { ThemeMap } from './charts/ThemeMap.js';
 
@@ -38,7 +39,7 @@ export class ThemePanel {
         mount(container, el('div', { class: 'theme-panel' }, [
             this.legend,
             el('div', { class: 'theme-panel__grid' }, [
-                this.mapBody,
+                el('div', { class: 'theme-panel__stay' }, [this.mapBody]),
                 el('div', {}, [el('h3', { class: 'theme-panel__subtitle', text: strings.themeRanking }), this.rankingBody])
             ]),
             this.notes
@@ -64,26 +65,30 @@ export class ThemePanel {
         });
         // All themes on one page: beside the map the ranking is a legend as
         // much as a chart, and a legend that pages hides half its key.
-        const settings = { ...this.settings, charts: { ...this.settings.charts, pageSize: themes.themes.length } };
         this.ranking = new BarChart(this.rankingBody, {
-            settings, strings: this.strings,
+            settings: this.settings, strings: this.strings, label: this.strings.themeRanking,
+            pageSize: themes.themes.length,
             onSelect: id => this.store.toggle('theme', id),
             formatLabel: this.label,
-            formatTitle: (id, count) => `${this.label(id)} — ${count}\n${this.describe(id)}`,
-            seriesIndex: id => this.slotOf.get(id) ?? 8
+            formatTitle: (id, count) => `${this.label(id)} — ${formatNumber(count, this.locale)}\n${this.describe(id)}`,
+            seriesClass: id => `series-${this.slotOf.get(id) ?? 8}`
         });
     }
 
     render(state, rankingRecords, filtered) {
         if (!this.themes) return;
         if (!this.#built) {
-            this.#built = true;
             this.map.build(state.publications, this.themes);
             this.#renderNotes();
+            this.#built = true;
         }
         this.#renderLegend(state.filters.theme);
         this.map.update(filtered);
         this.ranking.render(rank(countValues(rankingRecords, record => record.theme)), state.filters.theme);
+    }
+
+    invalidate() {
+        this.ranking?.invalidate();
     }
 
     /** One button per area; it selects all of the area's themes, or clears them. */
@@ -114,7 +119,7 @@ export class ThemePanel {
                 ' ',
                 el('a', { href: attribution.embedding.url, target: '_blank', rel: 'noopener noreferrer', text: attribution.embedding.model })
             ]),
-            points.added.length ? el('p', { class: 'explore-hint', text: fill(this.strings.themesAdded, { n: points.added.length }) }) : null
+            points.added.length ? el('p', { class: 'explore-hint', text: fill(this.strings.themesAdded, { n: formatNumber(points.added.length, this.locale) }) }) : null
         ]));
     }
 

@@ -62,8 +62,10 @@
   "title": "هوامش مشتركة",
   "subtitle": "دراسة إثنوجرافية مع كُتّاب في الإسكندرية بعد الثورة",
   "authors": [
-   "Samuli Schielke, Mukhtar Saad Shehata",
-   "Youssef, Abdelrehim"
+   "Schielke, Samuli",
+   "Shehata, Mukhtar Saad",
+   "Youssef, Abdelrehim",
+   "Essakouti, Asmaa"
   ],
   "type": "Monographs",
   "year": 2025,
@@ -1299,9 +1301,8 @@
   "title": "Afterlives",
   "subtitle": "Special issue of darkmatter",
   "authors": [
-   "Artefakte/anti-humboldt (Kuster, Brigitta",
-   "Schmidt",
-   "Dierk",
+   "Kuster, Brigitta",
+   "Schmidt, Dierk",
    "Sarreiter, Regina"
   ],
   "type": "Other publications",
@@ -2279,7 +2280,7 @@
   "title": "Arabische Zeitenwende",
   "subtitle": "Aufstand und Revolution in der arabischen Welt",
   "authors": [
-   "Bildung, Bundeszentrale für Politische",
+   "Bundeszentrale für politische Bildung",
    "Öztürk, Asiye"
   ],
   "type": "Edited volumes",
@@ -2353,7 +2354,7 @@
   "url": "https://www.zmo.de/en/publications/publication-search/archivalien-mit-indienbezug-im-lautarchiv-der-humboldt-universitaet-zu-berlin",
   "title": "Archivalien mit Indienbezug im Lautarchiv der Humboldt-Universität zu Berlin",
   "authors": [
-   "Nico, Putz"
+   "Putz, Nico"
   ],
   "type": "Other publications",
   "year": 2019,
@@ -4662,7 +4663,8 @@
   "authors": [
    "Özgür Liy, Ergün",
    "Okçuoğlu, Bahar Ayça",
-   "Erciyes, Jade Cemre and Akbulat, Emir Fatih"
+   "Erciyes, Jade Cemre",
+   "Akbulat, Emir Fatih"
   ],
   "type": "Contributions to an edited volume",
   "year": 2026,
@@ -6688,7 +6690,7 @@
   "authors": [
    "Becker, Johannes",
    "Bös, Mathias",
-   "Sevil, Cakir"
+   "Cakir, Sevil"
   ],
   "type": "Edited volumes",
   "year": 2025,
@@ -6819,7 +6821,7 @@
   "subtitle": "A Critical Approach to a Cultural-historical Missionary Source",
   "authors": [
    "Delfs, Tobias",
-   "Heike, Liebau"
+   "Liebau, Heike"
   ],
   "type": "Edited volumes",
   "year": 2026,
@@ -10437,7 +10439,7 @@
   "title": "Forschungsprogramm 2014-2019",
   "subtitle": "Muslim Worlds - World of Islam? Conceptions, Practices, and Crises of the Global",
   "authors": [
-   "ZMO"
+   "Leibniz-Zentrum Moderner Orient"
   ],
   "type": "Other publications",
   "year": 2012,
@@ -11218,8 +11220,7 @@
   "authors": [
    "Kößler, Reinhart",
    "Neubert, Dieter",
-   "Oppen",
-   "von, Achim"
+   "Oppen, Achim von"
   ],
   "type": "Edited volumes",
   "year": 1999,
@@ -12912,7 +12913,8 @@
   "title": "Hyper-familiarity in profound uncertainty",
   "subtitle": "How Syrian youth in Jordan work towards non-existent futures",
   "authors": [
-   "Hastrup, Birgitte Stampe Holst and Anders"
+   "Holst, Birgitte Stampe",
+   "Hastrup, Anders"
   ],
   "type": "Journal articles",
   "year": 2024,
@@ -13131,7 +13133,7 @@
   "title": "Iconic Religion in Urban Space",
   "authors": [
    "Meyer, Birgit",
-   "Kim, Knott",
+   "Knott, Kim",
    "Krech, Volkhard"
   ],
   "type": "Contributions to an edited volume",
@@ -14488,7 +14490,9 @@
   "title": "Introduction",
   "authors": [
    "Topan, Farouk",
-   "with Kai Kresse, Erin E. Stiles and Hassan Mwakimako"
+   "Kresse, Kai",
+   "Stiles, Erin E.",
+   "Mwakimako, Hassan A."
   ],
   "type": "Contributions to an edited volume",
   "year": 2024,
@@ -17148,7 +17152,7 @@
   "title": "Les Archives, la Société et les Sciences Humaine",
   "subtitle": "Actes du Colloque International Tenu à Tunis de 22 au 24 février 2010, Cahier de CERES, Série Histoire n° 21",
   "authors": [
-   "de Recherches Economiques et Sociales, Centre d’Etudes et"
+   "Centre d’Études et de Recherches Économiques et Sociales"
   ],
   "type": "Edited volumes",
   "year": 2012,
@@ -17382,7 +17386,7 @@
   "title": "Lībīya ʻabra 't-tārīḫ taʾammulāt fī tārīḫīya ad-dīmuqrāṭīya (Reflections on the Historicity of Democracy: Libya in the Longue Durée)",
   "authors": [
    "Lafi, Nora",
-   "al-Ghafal, Suaad"
+   "Alghafal, Suaad"
   ],
   "type": "Edited volumes",
   "year": 2025,
@@ -19853,7 +19857,7 @@
   "title": "Muslim Worlds - World of Islam?",
   "subtitle": "New Directions in Research 2017-2019",
   "authors": [
-   "Orient, Leibniz-Zentrum Moderner"
+   "Leibniz-Zentrum Moderner Orient"
   ],
   "type": "Edited volumes",
   "year": 2019,
@@ -22133,8 +22137,8 @@
   "authors": [
    "Ferreri, Veronica",
    "Avis, Maya",
-   "Musallam, Parry-Davies, Fuad",
-   "Ella",
+   "Musallam, Fuad",
+   "Parry-Davies, Ella",
    "Zagaria, Valentina"
   ],
   "type": "Other publications",
@@ -24148,7 +24152,7 @@
   "title": "Research & Heritage",
   "subtitle": "Research Papers for the National Built Heritage Forum",
   "authors": [
-   "Antiquities, Saudi Commission for Tourism and"
+   "Saudi Commission for Tourism and Antiquities"
   ],
   "type": "Edited volumes",
   "year": 2011,
@@ -27842,7 +27846,7 @@
   "title": "Shared World. People, Faiths, Ideas, Practices",
   "subtitle": "New Directions in Research 2023-2025",
   "authors": [
-   "Orient, Leibniz-Zentrum Moderner"
+   "Leibniz-Zentrum Moderner Orient"
   ],
   "type": "Edited volumes",
   "year": 2025,
@@ -33145,7 +33149,7 @@
   "title": "Thinking through Translocal Entanglements",
   "subtitle": "New Directions in Research 2020-2022",
   "authors": [
-   "Orient, Leibniz-Zentrum Moderner"
+   "Leibniz-Zentrum Moderner Orient"
   ],
   "type": "Edited volumes",
   "year": 2023,
@@ -33162,7 +33166,7 @@
   "url": "https://www.zmo.de/en/publications/publication-search/thinking-with-internal-comparison-mutual-perceptions-in-social-dynamics-on-the-kenyan-coast",
   "title": "Thinking with Internal Comparison: Mutual Perceptions in Social Dynamics on the Kenyan Coast",
   "authors": [
-   "Kai, Kresse"
+   "Kresse, Kai"
   ],
   "type": "Contributions to an edited volume",
   "year": 2024,
@@ -35106,7 +35110,7 @@
   "subtitle": "Ausstellung mit Beiträgen von Katrin Bromber, Sana Chavoshian, Aksana Ismailbekova, Jasmin Mahazi, Samuli Schielke, Magdalena Suerbaum; kuratiert von Michael Baers",
   "authors": [
    "Baers, Michael",
-   "Katrin, Bromber"
+   "Bromber, Katrin"
   ],
   "type": "Edited volumes",
   "year": 2022,

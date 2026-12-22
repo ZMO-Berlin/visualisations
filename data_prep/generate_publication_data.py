@@ -40,11 +40,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
-import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlparse
+
+from families import build_families
+from names import AuthorCells, NameIndex, merge_key
+from output import atomic_json, identity
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -71,210 +74,6 @@ ENRICHED_FIELDS = ("lang", "theme", "places", "gnd", "openalex", "oa", "oaUrl")
 # Venue fields that get the same consolidation, and the section of aliases.json
 # each one reads.
 VENUE_FIELDS = {"journal": "journals", "publisher": "publishers", "series": "series"}
-
-# Trailing noise in an author cell: an editorship marker, a parenthetical role
-# note, or "et al." in any of the spellings the register uses.
-AUTHOR_NOISE = re.compile(
-    r"\s*(\(.*?\)|\[.*?\]|,?\s*et\.?\s?al\.?|,?\s*u\.\s?a\.|,?\s*eds?\.?\)?)\s*$",
-    re.IGNORECASE,
-)
-
-# Leading articles, dropped when comparing two spellings of a venue so that
-# "The Journal of African History" and "Journal of African History" are one.
-LEADING_ARTICLE = re.compile(r"^(the|le|la|les|der|die|das|el|al)\s+")
-
-# Name particles that belong to the surname rather than the given names, so
-# "Ludwig von Beethoven" yields "von Beethoven" and not "Beethoven".
-PARTICLES = {
-    "af", "al", "av", "bin", "ben", "bint", "da", "das", "de", "del", "della",
-    "der", "di", "do", "dos", "du", "el", "ibn", "la", "le", "van", "von",
-    "ter", "ten", "zu",
-}
-
-NOISE = {"et al.", "et al", "u.a.", "and others"}
-
-
-def fold(text: str) -> str:
-    """Lowercase and strip accents, for comparing two spellings of a name."""
-    decomposed = unicodedata.normalize("NFKD", text.lower())
-    return "".join(char for char in decomposed if not unicodedata.combining(char))
-
-
-def merge_key(value: str) -> str:
-    """The key two spellings of one entity share.
-
-    Case, accents, punctuation, spacing and a leading article are all discarded,
-    so "I.B.Tauris" and "I.B. Tauris" collapse, as do "de Gruyter" and
-    "De Gruyter".
-
-    Letters of any script are kept. Reducing to ASCII would key every Arabic or
-    Cyrillic name to the empty string and fuse them all into one entity — which
-    an early version of this did, merging a Russian publisher with an Arabic
-    one.
-    """
-    folded = fold(value)
-    cleaned = " ".join("".join(c if c.isalnum() else " " for c in folded).split())
-    return LEADING_ARTICLE.sub("", cleaned) or folded.strip()
-
-
-def split_authors(cell: str) -> list[str]:
-    """Split one author cell into names.
-
-    The register separates authors with semicolons, but a handful of records use
-    commas instead — "Bromber, Katrin, Steiner, Christian" is two people, not
-    one person with a four-part name. A comma is also the separator *inside* a
-    name, so the only safe reading is by shape: an even number of at least four
-    parts is that many "Surname, Given" pairs.
-    """
-    names: list[str] = []
-
-    for part in cell.split(";"):
-        pieces = [piece.strip() for piece in part.split(",") if piece.strip()]
-
-        if len(pieces) >= 4 and len(pieces) % 2 == 0:
-            names.extend(
-                f"{pieces[index]}, {pieces[index + 1]}"
-                for index in range(0, len(pieces), 2)
-            )
-        elif part.strip():
-            names.append(part.strip())
-
-    return names
-
-
-def strip_noise(name: str) -> str:
-    """Remove trailing role markers and "et al.", however many are stacked."""
-    previous = None
-    current = name.strip().strip(",;")
-
-    while current != previous:
-        previous = current
-        current = AUTHOR_NOISE.sub("", current).strip().strip(",;")
-
-    return current
-
-
-def canonical_name(raw: str) -> tuple[str, str] | None:
-    """Return one name as ``(surname, given)``, or None if it is not a name.
-
-    The register is inconsistent about order — "Kresse, Kai" and
-    "Birgitte Holst" both occur, sometimes for the same person — so a name
-    without a comma is read as "Given Surname" and turned around.
-    """
-    name = strip_noise(raw)
-    if not name or fold(name) in NOISE:
-        return None
-
-    if "," in name:
-        surname, _, given = name.partition(",")
-        return surname.strip(), given.strip()
-
-    tokens = name.split()
-    if len(tokens) == 1:
-        return tokens[0], ""
-
-    for index in range(1, len(tokens)):
-        if fold(tokens[index]).strip(".") in PARTICLES:
-            return " ".join(tokens[index:]), " ".join(tokens[:index])
-    return tokens[-1], " ".join(tokens[:-1])
-
-
-def name_key(surname: str, given: str) -> str:
-    return f"{merge_key(surname)}|{merge_key(given)}"
-
-
-def extends(shorter: str, longer: str) -> bool:
-    """True when ``longer`` is ``shorter`` with more given-name detail.
-
-    Token by token, because a string prefix would make "Jo" a prefix of "John"
-    and merge two different people. A token matches either exactly or as an
-    initial of the fuller one: "s" extends to "samuli", "stefan" to "stefan b".
-    """
-    short_tokens = shorter.split()
-    long_tokens = longer.split()
-
-    if not short_tokens or len(short_tokens) > len(long_tokens) or short_tokens == long_tokens:
-        return False
-
-    return all(
-        short == long or (len(short) == 1 and long.startswith(short))
-        for short, long in zip(short_tokens, long_tokens)
-    )
-
-
-class NameIndex:
-    """Collapses the register's spellings of a person into one display name.
-
-    Two passes. The first counts every distinct (surname, given) pair. The
-    second folds a shortened given name into the fuller one it must belong to —
-    "Kirmse, Stefan" into "Kirmse, Stefan B.", "Schielke, S." into "Schielke,
-    Samuli" — but **only when exactly one fuller name shares that surname and
-    that prefix**. "Ahmed, M." cannot be assigned between a Mohammed and a
-    Mahmoud without guessing, so it stays separate.
-    """
-
-    def __init__(self, aliases: dict[str, str] | None = None) -> None:
-        self.aliases = {merge_key(key): value for key, value in (aliases or {}).items()}
-        self.counts: Counter[str] = Counter()
-        self.surface: dict[str, str] = {}
-        self.by_surname: defaultdict[str, set[str]] = defaultdict(set)
-        self.alias: dict[str, str] = {}
-        # Curated aliases are applied before counting; recorded here so
-        # --report-merges shows them rather than leaving them invisible.
-        self.applied: dict[str, str] = {}
-
-    def add(self, surname: str, given: str) -> str:
-        display = f"{surname}, {given}".strip().strip(",")
-
-        # A curated alias replaces the name before it is counted, so the variant
-        # never becomes an entity of its own.
-        target = self.aliases.get(merge_key(display))
-        if target:
-            parsed = canonical_name(target)
-            if parsed:
-                self.applied[display] = target
-                surname, given = parsed
-                display = f"{surname}, {given}".strip().strip(",")
-
-        key = name_key(surname, given)
-        self.counts[key] += 1
-        # Keep the fullest spelling seen: "Kirmse, Stefan B." over "Kirmse, S."
-        if len(display) > len(self.surface.get(key, "")):
-            self.surface[key] = display
-        self.by_surname[merge_key(surname)].add(key)
-        return key
-
-    def resolve(self) -> None:
-        for key in list(self.counts):
-            surname, _, given = key.partition("|")
-            if not given:
-                continue
-
-            candidates = [
-                other for other in self.by_surname[surname]
-                if other != key and extends(given, other.partition("|")[2])
-            ]
-            if len(candidates) == 1:
-                self.alias[key] = candidates[0]
-
-        # One hop only: an alias chain would depend on dictionary order, and
-        # every merge here is already a shorter form pointing at a longer one,
-        # so a chain would mean the middle form had two fuller candidates — the
-        # case the uniqueness test exists to refuse.
-        self.alias = {
-            key: target for key, target in self.alias.items()
-            if target not in self.alias
-        }
-
-    def display(self, key: str) -> str:
-        return self.surface[self.alias.get(key, key)]
-
-    def merges(self) -> list[tuple[str, str]]:
-        return sorted(
-            [(self.surface[key], self.surface[target]) for key, target in self.alias.items()]
-            + list(self.applied.items())
-        )
-
 
 class VenueIndex:
     """Folds spellings of one journal, publisher or series into the commonest.
@@ -326,6 +125,7 @@ class VenueIndex:
 def build_dataset(records: list[dict], aliases: dict) -> tuple[list[dict], NameIndex, dict]:
     """Consolidate names and venues, then reduce each record to what is shipped."""
     names = NameIndex(aliases.get("authors"))
+    cells = AuthorCells(aliases)
     venues = {
         field: VenueIndex(aliases.get(section))
         for field, section in VENUE_FIELDS.items()
@@ -334,12 +134,7 @@ def build_dataset(records: list[dict], aliases: dict) -> tuple[list[dict], NameI
     staged: list[tuple[dict, list[str], dict[str, str]]] = []
 
     for record in records:
-        keys = []
-        for cell in record.get("authors", []):
-            for raw in split_authors(cell):
-                parsed = canonical_name(raw)
-                if parsed:
-                    keys.append(names.add(*parsed))
+        keys = [names.add(*parsed) for parsed in cells.names(record)]
 
         venue_keys = {
             field: venues[field].add(record[field])
@@ -349,6 +144,9 @@ def build_dataset(records: list[dict], aliases: dict) -> tuple[list[dict], NameI
         staged.append((record, keys, venue_keys))
 
     names.resolve()
+    for slug in cells.outdated:
+        print(f"note: the register's authors of {slug} have changed; review its entry "
+              "under authorLists in aliases.json")
     for index in venues.values():
         index.resolve()
 
@@ -389,7 +187,7 @@ def build_meta(dataset: list[dict], source: str, document_types: list[str], cove
     return {
         "source": source,
         "schemaVersion": 2,
-        "datasetId": __import__("output").identity(dataset),
+        "datasetId": identity(dataset),
         # Filter order, then whatever the crawl found that the filter does not
         # list, so a new type appears in the UI rather than vanishing.
         "documentTypes": [label for label in document_types if types[label]]
@@ -428,7 +226,6 @@ def read_aliases(path: Path) -> dict:
 
 
 def write_json(path: Path, payload) -> None:
-    from output import atomic_json
     atomic_json(path, payload, indent=1)
 
 
@@ -481,7 +278,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     dataset, names, venues = build_dataset(records, read_aliases(args.aliases))
-    from urllib.parse import urlparse
     if len({r['slug'] for r in dataset}) != len(dataset):
         raise ValueError('Duplicate publication slugs')
     for record in dataset:
@@ -514,7 +310,6 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {', '.join(repr(v) for v in variants)} -> {target!r}")
         print()
 
-    from families import build_families
     write_json(args.output_dir / "families.json", build_families(records))
     write_json(args.output_dir / "publications.json", dataset)
     write_json(args.output_dir / "meta.json", meta)

@@ -1,6 +1,7 @@
 # Thematic map only: data_prep/build_themes.py and data_prep/gemma_encoder.py.
 #
-# Not installed by Validate or Deploy. The dashboard generator reads the
+# Not installed by Validate or Deploy, whose tests need only numpy
+# (requirements-test.txt; keep its version the same). The dashboard generator reads the
 # committed data_prep/raw_data/themes.json and never needs these, so the
 # everyday CI stays light; only the Update themes workflow and a local re-fit
 # install them. The model itself (google/embeddinggemma-2, ONNX export, fp32,

@@ -139,7 +139,7 @@ class ExtrasTests(unittest.TestCase):
         self.assertEqual(dataset[0]['lang'], 'en')
 
 
-@unittest.skipUnless(HAS_NUMPY, 'numpy is in requirements-themes.txt, not requirements.txt')
+@unittest.skipUnless(HAS_NUMPY, 'numpy is in requirements-test.txt, not requirements.txt')
 class ThemeTextTests(unittest.TestCase):
     def setUp(self):
         import build_themes

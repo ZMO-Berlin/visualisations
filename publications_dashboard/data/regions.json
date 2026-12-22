@@ -1,5 +1,5 @@
 {
- "datasetId": "0b21d9d4848317ab",
+ "datasetId": "b83bffaab5523852",
  "attribution": {
   "gazetteer": 206,
   "coordinates": "https://www.wikidata.org",
@@ -27,64 +27,56 @@
    "label": {
     "en": "Middle East",
     "de": "Naher und Mittlerer Osten"
-   },
-   "slot": 1
+   }
   },
   {
    "id": "north-africa",
    "label": {
     "en": "North Africa",
     "de": "Nordafrika"
-   },
-   "slot": 2
+   }
   },
   {
    "id": "west-central-africa",
    "label": {
     "en": "West and Central Africa",
     "de": "West- und Zentralafrika"
-   },
-   "slot": 3
+   }
   },
   {
    "id": "east-southern-africa",
    "label": {
     "en": "East and Southern Africa",
     "de": "Östliches und südliches Afrika"
-   },
-   "slot": 4
+   }
   },
   {
    "id": "south-asia",
    "label": {
     "en": "South Asia",
     "de": "Südasien"
-   },
-   "slot": 5
+   }
   },
   {
    "id": "central-asia-caucasus",
    "label": {
     "en": "Central Asia and the Caucasus",
     "de": "Zentralasien und Kaukasus"
-   },
-   "slot": 6
+   }
   },
   {
    "id": "east-asia",
    "label": {
     "en": "Southeast and East Asia",
     "de": "Südost- und Ostasien"
-   },
-   "slot": 7
+   }
   },
   {
    "id": "europe-elsewhere",
    "label": {
     "en": "Europe, Russia and elsewhere",
     "de": "Europa, Russland und andere"
-   },
-   "slot": 8
+   }
   },
   {
    "id": "transregional",
@@ -5613,7 +5605,7 @@
    ]
   },
   {
-   "name": "Katrin, Bromber",
+   "name": "Bromber, Katrin",
    "url": "https://www.zmo.de/en/people/pd-dr-katrin-bromber",
    "text": "East- and Northeast Africa",
    "places": [

@@ -3,9 +3,7 @@
  * a map; themes against the regions they name; open access over time; and
  * co-authorship over time.
  *
- * Same contract as EnrichedSections — `{ key, title, available(), render }`,
- * redrawn by `Analysis` on every filter change while open — and the same
- * rule: a view built on OpenAlex states how much of the selection OpenAlex
+ * Sections of `Analysis`, under the same rule as those in EnrichedSections: a view built on OpenAlex states how much of the selection OpenAlex
  * covers before it shows a figure, and nothing that OpenAlex leaves blank is
  * drawn as an absence in the world. The counting lives in
  * `utils/extras-aggregate.js`, where it is tested.
@@ -13,10 +11,14 @@
 
 import { el, svg, mount } from '../utils/dom.js';
 import { fill } from '../utils/translations.js';
-import { formatNumber } from '../utils/format.js';
+import { formatNumber, formatPercent, publicationCount } from '../utils/format.js';
+import { possibleYears } from '../utils/periods.js';
+import { niceTicks } from '../utils/ticks.js';
 import { applyFilters, cloneFilters } from '../store/filters.js';
 import { ISO_NUMERIC } from '../utils/iso-countries.js';
-import { FEW, accessRows, coauthorRows, countryCounts, niceTicks, themeRegionMatrix, timeBuckets } from '../utils/extras-aggregate.js';
+import { FEW, accessRows, coauthorRows, countryCounts, themeRegionMatrix, timeBuckets } from '../utils/extras-aggregate.js';
+import { Layer } from './Layer.js';
+import { countTable, heatCell, scrollTable } from './tables.js';
 
 /**
  * ZMO's own country. Most co-authors of a Berlin institute are in Germany, so
@@ -63,22 +65,10 @@ function axisChart({ rows, unit, ticks, format, label, height }) {
     return { node, plot, x, y, band };
 }
 
-/** A plain table: header row, then rows whose first cell heads the row. */
-function countTable(caption, headings, rows) {
-    return el('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': caption }, [
-        el('table', { class: 'explore-table' }, [
-            el('caption', { text: caption }),
-            el('thead', {}, [el('tr', {}, headings.map((heading, index) => el('th', { scope: 'col', class: index ? 'number' : null, text: heading })))]),
-            el('tbody', {}, rows.map(row => el('tr', {}, row.map((value, index) => (index
-                ? el('td', { class: 'number', text: value })
-                : el('th', { scope: 'row', text: value }))))))
-        ])
-    ]);
-}
-
-export function extraSections({ store, strings, locale, service, d3, topojson, tooltip, themePanel, exporter }) {
+export function extraSections({ store, strings, locale, service, openalex, d3, topojson, tooltip, themePanel, exporter }) {
     const number = value => formatNumber(value, locale);
-    const percent = share => `${Math.round(share * 100)}%`;
+    const percent = share => formatPercent(share, locale);
+    const mean = value => formatNumber(value, locale, { maximumFractionDigits: 2 });
     /** The row holding a section's "save as PNG" button; the picture is of `body`. */
     const saveRow = (title, body) => exporter && el('div', { class: 'fullscreen-row' }, [exporter(title, () => body)]);
     const unitWord = unit => (unit === 'year' ? strings.extrasUnitYear : strings.extrasUnitPeriod);
@@ -86,23 +76,11 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
 
     // --- Collaborating countries --------------------------------------------
 
-    let layers = null;
     let outlines = null;
-    /** Draws `draw(openalex, world)` once both files are in, with loading and failure states. */
-    function withLayers(body, draw) {
-        if (layers) return draw(...layers);
-        mount(body, el('p', { class: 'view-status', text: strings.loadingLayer }));
-        const { meta, publications } = store.getState();
-        Promise.all([service.loadOpenAlex(meta, publications.length), service.loadWorld()]).then(loaded => {
-            if (!d3 || !topojson) throw new Error('d3 or topojson-client unavailable');
-            layers = loaded;
-            draw(...layers);
-        }).catch(error => {
-            console.error(error);
-            mount(body, el('div', {}, [el('p', { text: strings.layerError }),
-                el('button', { type: 'button', class: 'button', text: strings.retry, on: { click: () => withLayers(body, draw) } })]));
-        });
-    }
+    const world = new Layer(async () => {
+        if (!d3 || !topojson) throw new Error('d3 or topojson-client unavailable');
+        return service.loadWorld();
+    }, strings);
 
     /** Country outlines projected once; only their shading changes with the filters. */
     function project(world) {
@@ -121,10 +99,9 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
     const collaborationMap = {
         key: 'collaborationMap',
         title: strings.collabMap,
-        available: () => true,
         render(body, { records }) {
-            withLayers(body, (data, world) => {
-                outlines ??= project(world);
+            world.use(body, outline => openalex.use(body, data => {
+                outlines ??= project(outline);
                 const selected = new Set(records.map(record => record.$index));
                 const matched = records.filter(record => record.openalex).length;
                 const { counts, withCountry } = countryCounts(data.works, data.institutions, selected);
@@ -158,7 +135,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                     on: {
                         pointerover: event => {
                             const code = event.target.dataset?.code;
-                            if (code) tooltip.show([name(code), `${number(counts.get(code))} ${strings.publications}`], event);
+                            if (code) tooltip.show([name(code), publicationCount(counts.get(code), strings)], event);
                         },
                         pointermove: event => { if (event.target.dataset?.code) tooltip.move(event); },
                         pointerout: () => tooltip.hide()
@@ -195,7 +172,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                             ranked.map(([code, n]) => [code === HOME ? `${name(code)} (${strings.collabMapOffScale})` : name(code), number(n)]))
                     ]) : el('p', { text: strings.noResults })
                 ]));
-            });
+            }));
         },
         destroy: () => tooltip.hide()
     };
@@ -227,9 +204,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
 
             const head = el('thead', {}, [el('tr', {}, [
                 el('th', { scope: 'col', text: strings.themeRegionTheme }),
-                ...macros.map(macro => el('th', { scope: 'col' }, [
-                    el('span', { class: `legend-swatch series-${macro.slot ?? 'none'}`, 'aria-hidden': 'true' }), macroName(macro)
-                ])),
+                ...macros.map(macro => el('th', { scope: 'col', text: macroName(macro) })),
                 el('th', { scope: 'col', class: 'number', text: strings.themeRegionTotal })
             ])]);
             const bodies = themes.areas.map((area, index) => el('tbody', {}, [
@@ -249,15 +224,12 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                         ...macros.map(macro => {
                             const count = counts.get(`${theme}|${macro.id}`) ?? 0;
                             const share = total ? count / total : 0;
-                            const chosen = filters.theme.has(theme) && filters.region.has(macro.id);
-                            return el('td', {
-                                class: `heat-cell${share > 0.55 ? ' heat-cell--dark' : ''}${chosen ? ' heat-cell--chosen' : ''}`,
-                                style: { '--heat': share.toFixed(3) }
-                            }, [count ? el('button', {
-                                type: 'button', text: String(count), 'aria-pressed': String(chosen),
-                                'aria-label': fill(strings.themeRegionCell, { theme: label, region: macroName(macro), n: count, share: percent(share) }),
-                                on: { click: () => choose(theme, macro.id) }
-                            }) : '']);
+                            return heatCell({
+                                text: count ? number(count) : '', heat: share,
+                                label: fill(strings.themeRegionCell, { theme: label, region: macroName(macro), n: number(count), share: percent(share) }),
+                                chosen: filters.theme.has(theme) && filters.region.has(macro.id),
+                                select: () => choose(theme, macro.id)
+                            });
                         }),
                         el('td', { class: 'number', text: number(total) })
                     ]);
@@ -271,8 +243,8 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                     counted: number(counted), none: number(noPlace), multi: number(multiRegion)
                 }) }),
                 el('p', { class: 'explore-hint', dataset: { noExport: '' }, text: strings.themeRegionHowTo }),
-                counted - noPlace > 0 ? el('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': strings.themeRegion }, [
-                    el('table', { class: 'explore-table heatmap theme-region' }, [el('caption', { text: strings.themeRegion }), head, ...bodies])
+                counted - noPlace > 0 ? scrollTable(strings.themeRegion, 'heatmap theme-region', [
+                    el('caption', { text: strings.themeRegion }), head, ...bodies
                 ]) : el('p', { text: strings.noResults })
             ]));
         }
@@ -283,12 +255,11 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
     const accessOverTime = {
         key: 'accessOverTime',
         title: strings.accessOverTime,
-        available: () => true,
-        render(body) {
+        render(body, { all, filters }) {
             // Without the access filter, like the access ranking: choosing
             // "free to read" would otherwise make every column 100% blue.
             const records = store.select('access');
-            const { unit, buckets, undated } = timeBuckets(records);
+            const { unit, buckets, undated } = timeBuckets(records, { span: possibleYears(all, filters.years) });
             const rows = accessRows(buckets);
             const matched = records.filter(record => record.openalex).length;
             const label = value => strings.accessLabel[value] ?? value;
@@ -315,7 +286,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                             class: `access-${key}`,
                             x: (chart.x(index) + (chart.band - width) / 2).toFixed(1), width: width.toFixed(1),
                             y: chart.y(below + share).toFixed(1), height: Math.max(0, chart.y(below) - chart.y(below + share)).toFixed(1)
-                        }, [svg('title', { text: `${row.label} · ${label(key)}: ${row[key]} / ${row.n} (${percent(share)})` })]);
+                        }, [svg('title', { text: `${row.label} · ${label(key)}: ${number(row[key])} / ${number(row.n)} (${percent(share)})` })]);
                         below += share;
                         return rect;
                     });
@@ -346,9 +317,8 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
     const coauthorOverTime = {
         key: 'coauthorOverTime',
         title: strings.coauthorOverTime,
-        available: () => true,
-        render(body, { records }) {
-            const { unit, buckets, undated } = timeBuckets(records);
+        render(body, { records, all, filters }) {
+            const { unit, buckets, undated } = timeBuckets(records, { span: possibleYears(all, filters.years) });
             const rows = coauthorRows(buckets);
             const authored = rows.reduce((sum, row) => sum + row.n, 0);
             const caption = [
@@ -372,12 +342,12 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                         class: `coauthor-bar${row.few ? ' coauthor-bar--few' : ''}`,
                         x: (shareChart.x(index) + (shareChart.band - width) / 2).toFixed(1), width: width.toFixed(1),
                         y: shareChart.y(row.share).toFixed(1), height: (shareChart.y(0) - shareChart.y(row.share)).toFixed(1)
-                    }, [svg('title', { text: `${row.label}: ${percent(row.share)} (${row.multi} / ${row.n})` })]));
+                    }, [svg('title', { text: `${row.label}: ${percent(row.share)} (${number(row.multi)} / ${number(row.n)})` })]));
                 });
 
                 const peak = Math.max(1, ...rows.filter(row => row.n).map(row => row.mean));
                 meanChart = axisChart({
-                    rows, unit, height: 170, ticks: niceTicks(peak, 3), format: value => number(value),
+                    rows, unit, height: 170, ticks: niceTicks(peak, { intervals: 3 }), format: value => number(value),
                     label: fill(strings.coauthorMeanLabel, { unit: unitWord(unit) })
                 });
                 const centre = index => meanChart.x(index) + meanChart.band / 2;
@@ -397,7 +367,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                     meanChart.plot.append(svg('circle', {
                         class: `coauthor-point${row.few ? ' coauthor-point--few' : ''}`,
                         cx: centre(index).toFixed(1), cy: meanChart.y(row.mean).toFixed(1), r: 3.5
-                    }, [svg('title', { text: `${row.label}: ${row.mean.toFixed(2)} (n = ${row.n})` })]));
+                    }, [svg('title', { text: `${row.label}: ${mean(row.mean)} (n = ${number(row.n)})` })]));
                 });
             }
 
@@ -413,7 +383,7 @@ export function extraSections({ store, strings, locale, service, d3, topojson, t
                         el('summary', { text: strings.extrasTable }),
                         countTable(strings.coauthorOverTime, [bucketHeading(unit), strings.extrasPublications, strings.coauthorMulti, strings.coauthorShare, strings.coauthorMean],
                             rows.map(row => [row.label, number(row.n), number(row.multi),
-                                row.n ? percent(row.share) : '–', row.n ? row.mean.toLocaleString(locale, { maximumFractionDigits: 2 }) : '–']))
+                                row.n ? percent(row.share) : '–', row.n ? mean(row.mean) : '–']))
                     ])
                 ]) : el('p', { text: strings.noResults })
             ]));

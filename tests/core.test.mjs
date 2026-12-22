@@ -6,6 +6,8 @@ import { AppStore } from '../publications_dashboard/src/store/AppStore.js';
 import { coauthorGraph, stackedYearSeries } from '../publications_dashboard/src/utils/aggregate.js';
 import { validateDataset } from '../publications_dashboard/src/utils/contracts.js';
 import { csv } from '../shared/download.js';
+import { getTranslations } from '../publications_dashboard/src/utils/translations.js';
+import { publicationCount } from '../publications_dashboard/src/utils/format.js';
 import { bindLifecycle } from '../shared/state-url.js';
 import { WordCloudLayoutManager } from '../units_wordcloud/src/components/wordcloud/LayoutManager.js';
 
@@ -28,6 +30,8 @@ test('URL round trip preserves unicode, delimiters, and empty type', () => {
     const f=createFilters(); f.author.add('Müller, A & B'); f.venue.add('journal:Title: subtitle'); f.type.add(''); f.years=[2020,2021]; f.search='a+b';
     assert.deepEqual(decodeFilters(new URLSearchParams(encodeFilters(f))),f);
     assert.equal(decodeFilters('?from=NaN&to=2020&venue=invalid').years,null);
+    assert.deepEqual(decodeFilters('?from=2015').years,[2015,9999]);
+    assert.deepEqual(decodeFilters('?to=2015').years,[1000,2015]);
     assert.equal(decodeFilters('?venue=invalid').venue.size,0);
 });
 test('atomic selection emits once and retains unrelated selectors', () => {
@@ -209,17 +213,19 @@ test('regions and subjects files validate against the committed dataset', async 
     const known = new Set(regions.places.map(p => p.id));
     assert.ok(publications.every(r => (r.places ?? []).every(id => known.has(id))));
     assert.ok(publications.every(r => (r.gnd ?? []).every(id => id in subjects.headings)));
-    // Only the eight palette regions have a colour; the transregional group has none.
-    assert.equal(regions.macros.filter(m => m.slot).length, 8);
     // Continents and world regions have no single location and are never drawn.
     assert.ok(regions.places.every(p => !p.coord || !['continent', 'world'].includes(p.kind)));
 });
 
 test('English and German strings have the same keys', async () => {
-    const { getTranslations } = await import('../publications_dashboard/src/utils/translations.js');
     const keys = locale => Object.keys(getTranslations(locale)).sort();
     assert.deepEqual(keys('de'), keys('en'));
     for (const key of ['oneFilter', 'manyFilters', 'wholeWorld', 'mapScrollHint', 'mapTouchHint', 'filterPlace']) {
         assert.ok(getTranslations('de')[key], key);
     }
+});
+test('one publication is counted in the singular', () => {
+    assert.equal(publicationCount(1, getTranslations('de')), '1 Publikation');
+    assert.equal(publicationCount(1995, getTranslations('en')), '1,995 publications');
+    assert.equal(publicationCount(0, getTranslations('en')), '0 publications');
 });

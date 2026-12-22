@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ISO_NUMERIC } from '../publications_dashboard/src/utils/iso-countries.js';
 import {
-    accessRows, coauthorRows, countryCounts, niceTicks, themeRegionMatrix, timeBuckets
+    accessRows, coauthorRows, countryCounts, themeRegionMatrix, timeBuckets
 } from '../publications_dashboard/src/utils/extras-aggregate.js';
+import { niceTicks } from '../publications_dashboard/src/utils/ticks.js';
+import { periodLabel, periodsBetween, possibleYears } from '../publications_dashboard/src/utils/periods.js';
+import { withinYears } from '../publications_dashboard/src/store/filters.js';
 
 test('ISO table is complete, unique and right on known codes', () => {
     const entries = Object.entries(ISO_NUMERIC);
@@ -72,7 +75,37 @@ test('theme × region matrix counts a two-region record in both and reports reco
 });
 
 test('nice ticks start at zero and reach the maximum on round steps', () => {
-    assert.deepEqual(niceTicks(3.2, 3), [0, 2, 4]);
-    assert.deepEqual(niceTicks(2, 4), [0, 0.5, 1, 1.5, 2]);
+    assert.deepEqual(niceTicks(3.2, { intervals: 3 }), [0, 2, 4]);
+    assert.deepEqual(niceTicks(2), [0, 0.5, 1, 1.5, 2]);
     assert.deepEqual(niceTicks(0), [0, 1]);
+    assert.deepEqual(niceTicks(1, { whole: true }), [0, 1]);
+    assert.deepEqual(niceTicks(3, { whole: true }), [0, 1, 2, 3]);
+    assert.deepEqual(niceTicks(133, { whole: true }), [0, 50, 100, 150]);
+    for (const max of [0.3, 0.7, 1.7, 9, 41, 99, 100, 101, 997]) {
+        const ticks = niceTicks(max);
+        assert.ok(ticks.length <= 5 && ticks.at(-1) >= max && ticks.at(-2) < max, `${max}: ${ticks}`);
+    }
+});
+
+test('periods are aligned on fives and cut to the years that can hold data', () => {
+    const register = years([1991, 2026]);
+    assert.deepEqual(possibleYears(register), [1991, 2026]);
+    assert.deepEqual(possibleYears(register, [2008, 2022]), [2008, 2022]);
+    assert.deepEqual(periodsBetween(2008, 2022).map(periodLabel), ['2008–09', '2010–14', '2015–19', '2020–22']);
+    assert.deepEqual(periodsBetween(2021, 2026).at(-1), { key: 2025, from: 2025, to: 2026 });
+    assert.equal(periodLabel({ from: 1995, to: 1995 }), '1995');
+    assert.equal(possibleYears([], null), null);
+    // The charts and the tables agree on the last column.
+    const { buckets } = timeBuckets(years([2012, 2026]), { span: [1991, 2026] });
+    assert.deepEqual(buckets.map(b => b.label), ['2010–14', '2015–19', '2020–24', '2025–26']);
+});
+
+test('a year range from a link is cut to the register', () => {
+    const range = (filterYears, extent) => withinYears({ years: filterYears }, extent).years;
+    assert.deepEqual(range([1000, 2005], [1991, 2026]), [1991, 2005]);
+    assert.deepEqual(range([2020, 9999], [1991, 2026]), [2020, 2026]);
+    assert.equal(range([1000, 9999], [1991, 2026]), null);
+    assert.equal(range([1500, 1600], [1991, 2026]), null);
+    assert.deepEqual(range([1500, 1600], null), [1500, 1600]);
+    assert.equal(range(null, [1991, 2026]), null);
 });

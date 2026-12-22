@@ -1,11 +1,6 @@
 /**
  * Owns everything about how a word *looks* and how it reacts to the pointer:
  * font sizing, colour assignment, and the hover transition.
- *
- * This replaces the former FontManager / ColorManager / WordStyleManager /
- * AnimationManager quartet, which split one concern across four files, bound
- * competing `mouseover` handlers to the same elements, and re-read the CSS
- * colour scheme once per word on every render.
  */
 export class WordStyler {
     /**
@@ -15,15 +10,14 @@ export class WordStyler {
     constructor({ config }) {
         this.config = config;
         this.schemeCache = null;
+        this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     }
 
     // ---------------------------------------------------------------- colours
 
     /**
-     * Reads `--wordcloud-scheme-N` from the document root.
-     *
-     * Cached: `getComputedStyle` forces a style resolution, and the previous
-     * implementation called it once per swatch per word (~1000 reads per render).
+     * Reads `--cloud-N` from the document root. Cached, because
+     * `getComputedStyle` forces a style resolution.
      */
     getScheme() {
         if (this.schemeCache) {
@@ -35,7 +29,7 @@ export class WordStyler {
         const scheme = [];
 
         for (let i = 1; i <= schemeSize; i++) {
-            const color = rootStyle.getPropertyValue(`--wordcloud-scheme-${i}`).trim();
+            const color = rootStyle.getPropertyValue(`--cloud-${i}`).trim();
             if (color) scheme.push(color);
         }
 
@@ -44,27 +38,11 @@ export class WordStyler {
         return this.schemeCache;
     }
 
-    /** Call when the stylesheet or theme changes. */
-    invalidateScheme() {
-        this.schemeCache = null;
-    }
-
+    /** Spreads the palette across the ranking, most frequent first. */
     getColorForWord(index, totalWords) {
         const scheme = this.getScheme();
-        const { colorAssignment } = this.config.getColorConfig();
-
-        switch (colorAssignment) {
-            case 'frequency': {
-                // Spread the palette across the ranking, most frequent first.
-                const slot = Math.floor((index / Math.max(totalWords, 1)) * scheme.length);
-                return scheme[Math.min(slot, scheme.length - 1)];
-            }
-            case 'random':
-                return scheme[Math.floor(Math.random() * scheme.length)];
-            case 'fixed':
-            default:
-                return scheme[index % scheme.length];
-        }
+        const slot = Math.floor((index / Math.max(totalWords, 1)) * scheme.length);
+        return scheme[Math.min(slot, scheme.length - 1)];
     }
 
     // ------------------------------------------------------------------ fonts
@@ -89,8 +67,7 @@ export class WordStyler {
      * shift when the reader changes how many words are shown.
      *
      * Returning a closure lets the per-word cost stay O(1): the area-derived
-     * base size and the largest raw size are computed once, not once per word
-     * as the previous `FontManager.calculateFontSize` did.
+     * base size and the largest raw size are computed once.
      *
      * @param {Array<{size: number}>} words
      * @param {number} area Cloud area in px².
@@ -132,7 +109,7 @@ export class WordStyler {
      */
     paint(wordElements) {
         const total = wordElements.size();
-        const { opacity, transition } = this.config.getColorConfig();
+        const { opacity } = this.config.getColorConfig();
 
         wordElements
             .attr('text-anchor', 'middle')
@@ -140,7 +117,7 @@ export class WordStyler {
             .style('fill', (d, i) => this.getColorForWord(i, total))
             .style('cursor', 'pointer')
             .style('opacity', opacity.normal)
-            .style('transition', `opacity ${transition.duration}ms ease`)
+            .style('transition', 'opacity var(--dur-base) ease')
             .text(d => d.text);
 
         const styler = this;
@@ -151,29 +128,33 @@ export class WordStyler {
 
     // ------------------------------------------------------------- animations
 
+    /** How long a word takes to grow; at once for a reader who asked for less motion. */
+    duration() {
+        return this.reducedMotion.matches ? 0 : this.config.getAnimationConfig().duration;
+    }
+
     /** Grows and emphasises a word under the pointer. */
     wordEnter(element, size) {
-        const { duration, scaleOnHover } = this.config.getAnimationConfig();
+        const { scaleOnHover } = this.config.getAnimationConfig();
         const { weights } = this.config.getFontConfig();
         const { opacity } = this.config.getColorConfig();
 
         d3.select(element)
             .style('opacity', opacity.hover)
             .transition()
-            .duration(duration)
+            .duration(this.duration())
             .call(selection => this.applyFontStyles(selection, this.scaleFont(size, scaleOnHover), weights.bold));
     }
 
     /** Restores a word to its resting appearance. */
     wordExit(element, size) {
-        const { duration } = this.config.getAnimationConfig();
         const { weights } = this.config.getFontConfig();
         const { opacity } = this.config.getColorConfig();
 
         d3.select(element)
             .style('opacity', opacity.normal)
             .transition()
-            .duration(duration)
+            .duration(this.duration())
             .call(selection => this.applyFontStyles(selection, size, weights.normal));
     }
 }

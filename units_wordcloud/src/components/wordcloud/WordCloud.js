@@ -1,18 +1,13 @@
 import { WordCloudRenderer } from './Renderer.js';
 import { WordCloudLayoutManager } from './LayoutManager.js';
 import { DimensionManager } from '../../utils/DimensionManager.js';
-import { StyleManager } from '../../utils/StyleManager.js';
 import { WordStyler } from '../../utils/WordStyler.js';
 
 /**
  * The word cloud view: observes the store and the container's size, and
  * redraws when either changes.
  *
- * Coordination between this component's own parts (dimensions -> layout ->
- * render) is done with direct calls. The event bus is reserved for genuinely
- * cross-component signals such as word hover and click; routing internal steps
- * through it — as the previous WordCloudController did — added two async hops
- * and made the redraw path hard to follow.
+ * Its own parts (dimensions -> layout -> render) are driven by direct calls.
  */
 export class WordCloud {
     /**
@@ -48,7 +43,6 @@ export class WordCloud {
         this.redrawHandle = null;
         this.teardown = [];
 
-        StyleManager.setupContainer(this.container);
         this.setupView();
     }
 

@@ -6,11 +6,14 @@
  * handed. No view reads the DOM to find out what is selected.
  */
 
-import { applyFilters, cloneFilters, createFilters, indexForSearch, isEmpty } from './filters.js';
+import { yearExtent } from '../utils/aggregate.js';
+import { applyFilters, cloneFilters, createFilters, indexForSearch, isEmpty, withinYears } from './filters.js';
 
 export class AppStore {
     #listeners = new Set();
     #cache = new Map();
+    /** The register's first and last year, once it is loaded. */
+    #extent = null;
 
     constructor({ settings, service }) {
         this.settings = settings;
@@ -58,8 +61,11 @@ export class AppStore {
                 record.$index = index;
                 if (record.places) record.$regions = [...new Set(record.places.map(id => macroOf.get(id)).filter(Boolean))];
             });
+            this.#extent = yearExtent(publications);
             this.#update({
                 status: 'ready',
+                // A link can name any year; the register decides which exist.
+                filters: withinYears(this.state.filters, this.#extent),
                 publications: indexForSearch(publications, themes, regions, subjects),
                 meta,
                 people,
@@ -193,7 +199,7 @@ export class AppStore {
     // --- Internals ----------------------------------------------------------
 
     #setFilters(filters) {
-        this.#update({ filters });
+        this.#update({ filters: withinYears(filters, this.#extent) });
     }
 
     #update(patch) {

@@ -8,9 +8,14 @@
  */
 
 import { el, mount } from '../utils/dom.js';
-import { formatNumber } from '../utils/format.js';
+import { publicationCount } from '../utils/format.js';
 import { accessOf } from '../store/filters.js';
-import { Pager } from './Pager.js';
+import { Pager } from '../../../shared/pager.js';
+import { roving } from '../../../shared/roving.js';
+import { recordTitle, titleLang } from '../utils/records.js';
+
+/** Places or subject headings shown on one entry; a few records name a dozen. */
+const MAX_TAGS = 5;
 
 export class PublicationList {
     #records = [];
@@ -19,20 +24,15 @@ export class PublicationList {
      * @param {HTMLElement} container
      * @param {object} deps
      * @param {(key: string) => string} deps.formatLabel Document type, translated.
-     * @param {(key: string) => number} deps.seriesIndex The type's palette slot,
-     *   so a row's square is the same colour as its band in the timeline.
-     */
-    /**
      * @param {object} deps.enrichment Optional lookups from the enrichment
      *   layers: `person(name)` → zmo.de profile or undefined, `themeLabel(id)`,
      *   `themeSlot(id)`, `languageName(code)`, `onTheme(id)`.
      */
-    constructor(container, { settings, strings, locale, formatLabel, seriesIndex, enrichment = {} }) {
+    constructor(container, { settings, strings, locale, formatLabel, enrichment = {} }) {
         this.container = container;
         this.strings = strings;
         this.locale = locale;
         this.formatLabel = formatLabel;
-        this.seriesIndex = seriesIndex;
         this.enrichment = enrichment;
         this.pager = new Pager({
             strings,
@@ -68,7 +68,7 @@ export class PublicationList {
         mount(this.container, el('div', {}, [
             el('p', {
                 class: 'list__count',
-                text: `${formatNumber(this.#records.length, this.locale)} ${this.strings.publications}`
+                text: publicationCount(this.#records.length, this.strings)
             }),
             el('ol', { class: 'list' }, page.map(record => this.#item(record))),
             this.pager.control(this.#records.length)
@@ -81,39 +81,32 @@ export class PublicationList {
      *
      * The year is pulled out to the left rather than left at the end of the
      * citation line, because the list is sorted by it — a column of years is
-     * the scale the reader is scrolling along. The type keeps the palette slot
-     * it has in the timeline above, so a row and its band are the same colour.
+     * the scale the reader is scrolling along. The type is only written: the
+     * one coloured square in an entry is its theme's.
      */
     #item(record) {
-        const title = [record.title, record.subtitle].filter(Boolean).join(': ')
-            || record.slug;
         const venue = record.journal || record.publisher || record.series;
         const authors = this.#authors(record.authors ?? []);
 
         return el('li', { class: 'list__item' }, [
             el('span', { class: 'list__year', text: record.year ?? '—' }),
             el('div', { class: 'list__body' }, [
-                record.type && el('p', { class: 'list__type' }, [
-                    el('span', {
-                        class: `list__swatch series-${this.seriesIndex(record.type)}`,
-                        'aria-hidden': 'true'
-                    }),
-                    this.formatLabel(record.type)
-                ]),
+                record.type && el('p', { class: 'list__type', text: this.formatLabel(record.type) }),
                 el('a', {
                     class: 'list__title',
                     href: record.url,
                     target: '_blank',
                     rel: 'noopener noreferrer',
                     title: this.strings.openOnZmo,
-                    text: title
+                    lang: titleLang(record),
+                    text: recordTitle(record)
                 }),
                 (authors.length || venue) && el('p', { class: 'list__meta' }, [
                     ...authors,
                     authors.length && venue && ' · ',
                     venue && el('span', { class: 'list__venue', text: venue })
                 ]),
-                this.#tags(record)
+                ...this.#tags(record)
             ])
         ]);
     }
@@ -135,31 +128,55 @@ export class PublicationList {
         return parts;
     }
 
-    /** DOI, free copy, OpenAlex record, theme and language. */
+    /**
+     * Two rows, because the tags are of two kinds: what a catalogue records
+     * about the publication — its DOI, a free copy, its OpenAlex record, a
+     * librarian's subject headings — and what was worked out for this page
+     * from its title and abstract, and may be wrong.
+     */
     #tags(record) {
-        const { themeLabel, themeSlot, languageName, onTheme, placeLabel, placeSlot, onPlace, headingLabel, onHeading } = this.enrichment;
-        const chip = (text, title, onClick, swatch) => el('button', { type: 'button', class: 'tag tag--theme', title, on: { click: onClick } },
-            [swatch && el('span', { class: `legend-swatch series-${swatch}`, 'aria-hidden': 'true' }), text]);
-        const link = (href, text, extra = '') => el('a', {
-            class: `tag tag--link${extra}`, href, target: '_blank', rel: 'noopener noreferrer', text
+        const { themeLabel, themeSlot, languageName, onTheme, placeLabel, onPlace, headingLabel, onHeading } = this.enrichment;
+        const open = accessOf(record) === 'open';
+        const link = (href, text, modifier = '') => el('a', {
+            class: `tag tag--link${modifier}`, href, target: '_blank', rel: 'noopener noreferrer', text
         });
-        const tags = [
+        const filter = (text, kind, onClick, children = [text]) => el('button', {
+            type: 'button', class: 'tag tag--filter', title: `${kind}: ${text}`, on: { click: onClick }
+        }, children);
+        const label = text => el('span', { class: 'tag__label', text });
+
+        const recorded = [
             record.doi && link(`https://doi.org/${record.doi}`, `DOI ${record.doi}`),
-            accessOf(record) === 'open' && record.oaUrl && link(record.oaUrl, this.strings.freeToRead, ' tag--open'),
-            accessOf(record) === 'open' && !record.oaUrl && el('span', { class: 'tag tag--open', text: this.strings.freeToRead }),
+            open && (record.oaUrl
+                ? link(record.oaUrl, this.strings.freeToRead, ' tag--open')
+                : el('span', { class: 'tag tag--open', text: this.strings.freeToRead })),
             record.openalex && link(`https://openalex.org/${record.openalex}`, this.strings.openalexRecord),
-            record.theme && themeLabel && el('button', {
-                type: 'button', class: 'tag tag--theme',
-                title: this.strings.filterTheme,
-                on: { click: () => onTheme(record.theme) }
-            }, [el('span', { class: `legend-swatch series-${themeSlot(record.theme)}`, 'aria-hidden': 'true' }), themeLabel(record.theme)]),
-            record.lang && languageName && el('span', { class: 'tag', text: languageName(record.lang) }),
-            // No colour swatch on places: the theme tag beside them already uses
-            // the palette, for areas, and one colour must not mean two things.
-            ...(placeLabel ? (record.places ?? []).slice(0, 5).map(id => chip(placeLabel(id), this.strings.chipPlace, () => onPlace(id))) : []),
-            ...(headingLabel ? (record.gnd ?? []).slice(0, 5).map(id => chip(headingLabel(id), this.strings.chipSubject, () => onHeading(id))) : [])
+            ...(headingLabel ? (record.gnd ?? []).slice(0, MAX_TAGS).map(id => {
+                const text = headingLabel(id);
+                return filter(text, this.strings.chipSubject, () => onHeading(id), [label(text)]);
+            }) : [])
         ].filter(Boolean);
-        return tags.length ? el('p', { class: 'list__tags' }, tags) : null;
+        const derived = [
+            record.theme && themeLabel && filter(themeLabel(record.theme), this.strings.chipTheme, () => onTheme(record.theme), [
+                el('span', { class: `legend-swatch series-${themeSlot(record.theme)}`, 'aria-hidden': 'true' }),
+                label(themeLabel(record.theme))
+            ]),
+            ...(placeLabel ? (record.places ?? []).slice(0, MAX_TAGS).map(id => filter(placeLabel(id), this.strings.chipPlace, () => onPlace(id))) : []),
+            record.lang && languageName && el('span', { class: 'tag', title: this.strings.chipLanguage, text: languageName(record.lang) })
+        ].filter(Boolean);
+
+        const row = (heading, hint, tags) => {
+            if (!tags.length) return null;
+            const node = el('div', { class: 'list__tags', role: 'toolbar', 'aria-label': heading }, [
+                el('span', { class: 'list__tags-heading', title: hint, text: heading }), ...tags
+            ]);
+            roving(node, 'a, button');
+            return node;
+        };
+        return [
+            row(this.strings.tagsRecorded, this.strings.tagsRecordedHint, recorded),
+            row(this.strings.tagsDerived, this.strings.tagsDerivedHint, derived)
+        ];
     }
 
     destroy() {

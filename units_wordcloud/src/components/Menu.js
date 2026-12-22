@@ -1,3 +1,4 @@
+import { el } from '../../../shared/dom.js';
 import { UnitSelector } from './UnitSelector.js';
 import { WordCountSlider } from './WordCountSlider.js';
 import { SaveButton } from './SaveButton.js';
@@ -12,123 +13,40 @@ import { SaveButton } from './SaveButton.js';
  */
 export class Menu {
     /**
-     * @param {string|HTMLElement} containerId
+     * @param {string} containerId
      * @param {object} deps
      * @param {import('../config/ConfigManager.js').ConfigManager} deps.config
      * @param {import('../store/AppStore.js').AppStore} deps.store
-     * @param {import('../utils/ErrorManager.js').ErrorManager} deps.errorManager
-     * @param {import('../utils/saveUtils.js').SaveManager} deps.saveManager
+     * @param {() => Promise<void>} deps.save Saves the cloud as a picture.
      */
-    constructor(containerId, { config, store, errorManager, saveManager }) {
-        this.container = typeof containerId === 'string'
-            ? document.getElementById(containerId.replace(/^#/, ''))
-            : containerId;
+    constructor(containerId, { config, store, save }) {
+        this.container = document.getElementById(containerId);
+        if (!this.container) throw new Error(`Menu: container "${containerId}" not found`);
 
-        if (!this.container) {
-            throw new Error(`Menu: container "${containerId}" not found`);
-        }
-
-        this.config = config;
         this.store = store;
-        this.errorManager = errorManager;
-        this.saveManager = saveManager;
+        const toolbar = el('div', { class: 'toolbar' });
+        this.container.append(toolbar);
 
-        this.init();
-    }
+        const request = () => store.updateWordCloud(this.unitSelector.getValue(), this.wordCountSlider.getValue())
+            .catch(() => { /* already logged, and in the store's error state */ });
+        this.unitSelector = new UnitSelector(toolbar, { config, onChange: request });
+        this.wordCountSlider = new WordCountSlider(toolbar, { config, onChange: request });
+        this.saveButton = new SaveButton(toolbar, { save });
 
-    init() {
-        // A toolbar rather than the floating rounded strip this used to be:
-        // each control now carries its own label, and the row sits flush
-        // between the context strip and the cloud instead of hovering over it.
-        const wrapper = document.createElement('div');
-        wrapper.className = 'toolbar';
-        this.container.appendChild(wrapper);
-        this.wrapper = wrapper;
-
-        this.components = {
-            unitSelector: new UnitSelector(wrapper, { config: this.config }),
-            wordCountSlider: new WordCountSlider(wrapper, { config: this.config }),
-            saveButton: new SaveButton(wrapper, { config: this.config })
-        };
-
-        this.bindControls();
-        this.unsubscribe = this.store.subscribe(this.handleStateChange.bind(this));
-        this.syncFromState();
-    }
-
-    bindControls() {
-        this.components.unitSelector.onChange = unit => {
-            this.requestUpdate();
-        };
-
-        this.components.wordCountSlider.onChange = count => {
-            this.requestUpdate();
-        };
-
-        this.components.saveButton.onClick = () => this.handleSave();
-    }
-
-    requestUpdate() {
-        this.store
-            .updateWordCloud(this.getUnit(), this.getWordCount())
-            .catch(() => { /* already reported via ErrorManager and the store's error state */ });
-    }
-
-    async handleSave() {
-        const { saveButton } = this.components;
-        saveButton.setBusy(true);
-
-        try {
-
-            const svg = document.querySelector('#wordcloud svg');
-            if (!svg) {
-                throw new Error('There is no word cloud to export yet');
-            }
-
-            await this.saveManager.saveAsPNG(svg);
-        } catch (error) {
-            this.errorManager.handleError(error, { component: 'Menu', method: 'handleSave' });
-        } finally {
-            saveButton.setBusy(false);
-        }
+        this.unsubscribe = store.subscribe(() => this.sync());
+        this.sync();
     }
 
     /** Pushes current store values into the controls. */
-    syncFromState() {
+    sync() {
         const { selectedUnit, wordCount } = this.store.getState();
-        this.setUnit(selectedUnit);
-        this.setWordCount(wordCount);
-    }
-
-    handleStateChange(newState, oldState) {
-        if (newState.selectedUnit !== oldState.selectedUnit) {
-            this.setUnit(newState.selectedUnit);
-        }
-        if (newState.wordCount !== oldState.wordCount) {
-            this.setWordCount(newState.wordCount);
-        }
-    }
-
-    getUnit() {
-        return this.components.unitSelector.getValue();
-    }
-
-    getWordCount() {
-        return this.components.wordCountSlider.getValue();
-    }
-
-    setUnit(value) {
-        this.components.unitSelector.setValue(value);
-    }
-
-    setWordCount(value) {
-        this.components.wordCountSlider.setValue(value);
+        this.unitSelector.setValue(selectedUnit);
+        this.wordCountSlider.setValue(wordCount);
     }
 
     destroy() {
-        this.unsubscribe?.();
-        Object.values(this.components ?? {}).forEach(component => component.destroy?.());
-        this.components = {};
-        this.container?.replaceChildren();
+        this.unsubscribe();
+        this.unitSelector.destroy();
+        this.container.replaceChildren();
     }
 }

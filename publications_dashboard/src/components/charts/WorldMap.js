@@ -12,20 +12,20 @@
  * Like the theme map, the bubbles are not focusable: the place ranking holds
  * the same counts as buttons, which is the keyboard route.
  *
- * Moving and zooming: the buttons; drag and Ctrl/⌘ + scroll with a mouse or
- * trackpad; two fingers on a touch screen. A plain scroll or a one-finger
- * swipe still moves the page, as everywhere else on it, and the map says how
- * to zoom instead of swallowing the gesture. On the full screen, where there
- * is no page to scroll, both work on the map directly. Bubbles, outlines and
- * names keep their size on screen as the map grows under them, and more names
- * find room the closer one looks.
+ * Moving and zooming follow the page's shared rules (utils/zoom.js). Bubbles,
+ * outlines and names keep their size on screen as the map grows under them,
+ * and more names find room the closer one looks.
+ *
+ * Every bubble is one colour. Where a place lies already says which region it
+ * is in, and the eight categorical colours mean theme areas on this page;
+ * pointing at a region beside the map lights its places instead (`highlight`).
  */
 
 import { svg, el, mount } from '../../utils/dom.js';
-import { wheelDelta } from '../../utils/zoom.js';
+import { publicationCount } from '../../utils/format.js';
+import { ZOOM_STEP, ZoomGestures, wheelDelta, zoomControls } from '../../utils/zoom.js';
 
 const MAX_ZOOM = 16;
-const ZOOM_STEP = 1.6;
 
 const WIDTH = 1000;
 const HEIGHT = 560;
@@ -47,8 +47,10 @@ const CHAR_WIDTH = 11;
 // Half the height of a label's box, and the gap between a bubble and its name.
 const HALF_LINE = 12;
 const GAP = 3;
-// How long the "how to zoom" note stays after a gesture the map left alone.
-const NUDGE_MS = 1800;
+// The names' size in map units, as in maps.css, and the smallest it may come out
+// at on screen: on a phone the map is drawn at a third of its width.
+const LABEL_SIZE = 19;
+const LABEL_MIN_PX = 10.5;
 // A globe: outline, equator and one meridian, on a 24-unit grid.
 const GLOBE = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18';
 
@@ -57,11 +59,11 @@ export class WorldMap {
     #labels = new Map();
     #places = [];
     #canvas = null;
-    #nudgeNote = null;
-    #nudgeTimer = 0;
+    #gestures = null;
+    #resize = null;
 
-    constructor(container, { d3, topojson, strings, tooltip, label, slotOf, onSelectPlace }) {
-        Object.assign(this, { container, d3, topojson, strings, tooltip, label, slotOf, onSelectPlace });
+    constructor(container, { d3, topojson, strings, tooltip, label, onSelectPlace }) {
+        Object.assign(this, { container, d3, topojson, strings, tooltip, label, onSelectPlace });
         this.transform = d3?.zoomIdentity;
     }
 
@@ -86,7 +88,7 @@ export class WorldMap {
         const labels = svg('g', { class: 'world__labels' });
         for (const place of this.#places) {
             const bubble = svg('circle', {
-                class: `world__bubble fill-${this.slotOf(place.macro) ?? 'none'}`,
+                class: 'world__bubble',
                 cx: place.x.toFixed(1), cy: place.y.toFixed(1), r: 0, 'data-id': place.id
             });
             const text = svg('text', { class: 'world__label', x: place.x.toFixed(1), y: place.y.toFixed(1), text: this.label(place.id) });
@@ -106,10 +108,7 @@ export class WorldMap {
                 click: event => { const id = event.target.dataset?.id; if (id) this.onSelectPlace(id); }
             }
         }, [viewport]);
-        // Passive: a one-finger swipe scrolls the page, and the note must not delay it.
-        this.#canvas.addEventListener('touchmove', event => {
-            if (event.touches.length === 1 && !this.#onFullScreen()) this.#nudge(this.strings.mapTouchHint);
-        }, { passive: true });
+        this.#gestures = new ZoomGestures(this.#canvas, this.strings);
 
         // Zoomed out as far as the whole width of the world fits.
         const fit = Math.min(WIDTH / (east - west), HEIGHT / (south - north));
@@ -117,7 +116,7 @@ export class WorldMap {
         this.zoom = d3.zoom().scaleExtent([fit, MAX_ZOOM])
             .extent([[0, 0], [WIDTH, HEIGHT]]).translateExtent([[west, north], [east, south]])
             .wheelDelta(wheelDelta)
-            .filter(event => this.#accepts(event))
+            .filter(this.#gestures.accepts)
             .on('zoom', event => {
                 viewport.setAttribute('transform', event.transform);
                 this.transform = event.transform;
@@ -128,49 +127,32 @@ export class WorldMap {
         // Applied at once rather than animated: a transition waits on animation
         // frames, which a background tab or a reduced-motion setting withholds.
         const to = transform => map.call(this.zoom.transform, transform);
-        const button = (content, label, action) => el('button', {
-            type: 'button', class: 'network__zoom', 'aria-label': label, title: label, on: { click: action }
-        }, [content]);
         const globe = svg('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true', focusable: 'false' }, [
             svg('path', { d: GLOBE, fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round' })
         ]);
-        this.#nudgeNote = el('p', { class: 'world__nudge', 'aria-hidden': 'true' });
         mount(this.container, el('div', { class: 'map-frame' }, [
             this.#canvas,
-            this.#nudgeNote,
-            el('div', { class: 'world__controls' }, [
-                button('+', this.strings.zoomIn, () => map.call(this.zoom.scaleBy, ZOOM_STEP)),
-                button('−', this.strings.zoomOut, () => map.call(this.zoom.scaleBy, 1 / ZOOM_STEP)),
-                button(globe, this.strings.wholeWorld, () => to(this.whole)),
-                button('⟲', this.strings.resetView, () => to(d3.zoomIdentity))
+            this.#gestures.note,
+            zoomControls([
+                { content: '+', label: this.strings.zoomIn, action: () => map.call(this.zoom.scaleBy, ZOOM_STEP) },
+                { content: '−', label: this.strings.zoomOut, action: () => map.call(this.zoom.scaleBy, 1 / ZOOM_STEP) },
+                { content: globe, label: this.strings.wholeWorld, action: () => to(this.whole) },
+                { content: '⟲', label: this.strings.resetView, action: () => to(d3.zoomIdentity) }
             ])
         ]));
-    }
-
-    /**
-     * Which gestures the map takes. d3's default refuses a Ctrl-click and takes
-     * every wheel; here the wheel needs Ctrl/⌘ (a trackpad pinch sets it) and a
-     * touch needs two fingers, except on the full screen.
-     */
-    #accepts(event) {
-        if (event.type === 'wheel') {
-            if (event.ctrlKey || event.metaKey || this.#onFullScreen()) return true;
-            this.#nudge(this.strings.mapScrollHint);
-            return false;
+        if (typeof ResizeObserver === 'function') {
+            this.#resize = new ResizeObserver(() => this.#paint());
+            this.#resize.observe(this.#canvas);
         }
-        if (event.type === 'touchstart') return event.touches.length > 1 || this.#onFullScreen();
-        return !event.button;
     }
 
-    #onFullScreen() {
-        return Boolean(document.fullscreenElement?.contains(this.#canvas));
-    }
-
-    #nudge(text) {
-        this.#nudgeNote.textContent = text;
-        this.#nudgeNote.classList.add('world__nudge--shown');
-        clearTimeout(this.#nudgeTimer);
-        this.#nudgeTimer = setTimeout(() => this.#nudgeNote.classList.remove('world__nudge--shown'), NUDGE_MS);
+    /** Lights only the places of one region; `null` restores the picture. */
+    highlight(macro) {
+        if (!this.#canvas) return;
+        this.#canvas.classList.toggle('world--highlighting', Boolean(macro));
+        for (const place of this.#places) {
+            this.#bubbles.get(place.id).classList.toggle('world__bubble--hl', place.macro === macro);
+        }
     }
 
     /**
@@ -208,6 +190,10 @@ export class WorldMap {
     #paint() {
         if (!this.order) return;
         const { k } = this.transform;
+        const drawnAt = this.#canvas.clientWidth / WIDTH;
+        // How much larger names are than in map units, so that they can be read.
+        const enlarged = drawnAt ? Math.max(1, LABEL_MIN_PX / (LABEL_SIZE * drawnAt)) : 1;
+        this.#canvas.style.setProperty('--label', enlarged.toFixed(3));
         const [left, top] = this.transform.invert([0, 0]);
         const [right, bottom] = this.transform.invert([WIDTH, HEIGHT]);
         const limit = Math.max(4, Math.round(LABELS * k));
@@ -223,7 +209,7 @@ export class WorldMap {
         }
 
         const placed = [];
-        const half = HALF_LINE / k;
+        const half = HALF_LINE * enlarged / k;
         const gap = GAP / k;
         const free = box => box[0] >= left && box[2] <= right && box[1] >= top && box[3] <= bottom
             && placed.every(other => box[2] < other[0] || box[0] > other[2] || box[3] < other[1] || box[1] > other[3]);
@@ -241,7 +227,7 @@ export class WorldMap {
             const r = this.radius(this.counts.get(place.id) ?? 0) / k;
             let spot = null;
             if (r > 0 && placed.length < limit) {
-                const width = this.label(place.id).length * CHAR_WIDTH / k;
+                const width = this.label(place.id).length * CHAR_WIDTH * enlarged / k;
                 const { x, y } = place;
                 // [anchor, text x, box centre y, box left]
                 const sides = [
@@ -262,7 +248,7 @@ export class WorldMap {
                 text.setAttribute('x', spot.textX.toFixed(2));
                 // The baseline sits a little below the box's middle, so the
                 // capitals are centred on it.
-                text.setAttribute('y', (spot.centreY + 6 / k).toFixed(2));
+                text.setAttribute('y', (spot.centreY + 6 * enlarged / k).toFixed(2));
                 text.setAttribute('text-anchor', spot.anchor);
                 placed.push(spot.box);
             }
@@ -274,11 +260,12 @@ export class WorldMap {
         const id = event.target.dataset?.id;
         if (!id) return;
         const count = this.counts?.get(id) ?? 0;
-        this.tooltip.show([this.label(id), `${count} ${this.strings.publications}`, this.strings.filterPlace], event);
+        this.tooltip.show([this.label(id), publicationCount(count, this.strings), this.strings.filterPlace], event);
     }
 
     destroy() {
-        clearTimeout(this.#nudgeTimer);
+        this.#gestures?.destroy();
+        this.#resize?.disconnect();
         this.tooltip.hide();
         this.container.replaceChildren();
     }

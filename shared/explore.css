@@ -7,6 +7,7 @@
     background:var(--c-surface); color:var(--c-ink); border-radius:var(--r-sm);
 }
 .explore-actions button { cursor:pointer; }
+.explore-actions button:disabled { color:var(--c-ink-soft); cursor:default; }
 .explore-actions button[aria-pressed="true"] { background:var(--c-brand); color:white; border-color:var(--c-brand); }
 .explore-actions label { display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem; }
 .explore-actions input { min-width:0; max-width:100%; }
@@ -14,6 +15,7 @@
 .methodology { margin:1rem 0; }
 .methodology summary, .analysis-section > summary { cursor:pointer; padding:0.75rem 0; min-height:44px; }
 .analysis-section { border-top:1px solid var(--c-line); padding:0.5rem 0; }
+.analysis-section:first-child { border-top:0; }
 .analysis-section > summary { font-family:var(--font-display); font-size:1.25rem; color:var(--c-brand-strong); }
 .table-scroll { overflow:auto; max-width:100%; margin:1rem 0; }
 .table-scroll:focus-visible { outline:2px solid var(--c-focus); outline-offset:2px; }
@@ -21,7 +23,8 @@
 .explore-table caption { text-align:left; padding:0.5rem 0; color:var(--c-ink-muted); }
 .explore-table th, .explore-table td { padding:0.6rem; text-align:left; border-bottom:1px solid var(--c-line); vertical-align:top; }
 .explore-table th { font-weight:600; }
-.explore-table td.number { white-space:nowrap; text-align:right; }
+.explore-table td.number { white-space:nowrap; }
+.explore-table .number { text-align:right; }
 .explore-table button { background:transparent; border:0; color:var(--c-brand); text-decoration:underline; text-underline-offset:3px; cursor:pointer; min-height:32px; text-align:left; }
 .matrix-cell { background:linear-gradient(to right, var(--c-brand-tint) var(--share), transparent var(--share)); }
 .timeline-matrix { min-width:850px; }
@@ -40,6 +43,23 @@
 .family summary { cursor:pointer; padding:0.5rem 0; }
 .family ul { padding:0.5rem 0 0.5rem 1.5rem; }
 .family li { margin:0.5rem 0; }
+/* Page-through control of a long list (pager.js). */
+.pager { display:flex; align-items:center; justify-content:flex-end; gap:var(--s-2); margin-top:var(--s-2); }
+.pager__button {
+    display:grid; place-items:center; width:44px; height:44px; padding:0;
+    border:1px solid var(--c-line); border-radius:var(--r-sm);
+    background:transparent; color:var(--c-brand); font:inherit; font-size:var(--text-base); line-height:1; cursor:pointer;
+}
+.pager__button:hover:not(:disabled) { background:var(--c-surface-hover); border-color:var(--c-line-strong); }
+.pager__button:disabled { color:var(--c-line-strong); cursor:default; }
+.pager__range { font-size:var(--text-sm); color:var(--c-ink-soft); font-variant-numeric:var(--figures-tabular); }
+/* A strip that scrolls sideways fades at the edge that hides more of it (scroll-cue.js). */
+.scroll-cue { --cue-before:0px; --cue-after:0px; }
+.scroll-cue--before { --cue-before:2.5rem; }
+.scroll-cue--after { --cue-after:2.5rem; }
+.scroll-cue--before, .scroll-cue--after {
+    mask-image:linear-gradient(to right, transparent, #000 var(--cue-before), #000 calc(100% - var(--cue-after)), transparent);
+}
 .view-status { color:var(--c-ink-muted); padding:0.5rem 0; }
 [hidden] { display:none !important; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
@@ -50,4 +70,9 @@ input::placeholder { color:var(--c-ink-soft); opacity:1; }
     .trend-grid { grid-template-columns:1fr; }
     .explore-table th, .explore-table td { padding:0.4rem; }
     .explore-actions { gap:0.5rem; }
+}
+@media print {
+    .explore-actions, .pager, .panel__actions, .fullscreen-row, .zoom-controls, .zoom-note, .save-menu, [data-no-export] { display:none !important; }
+    .scroll-cue { mask-image:none; }
+    .table-scroll { overflow:visible; }
 }

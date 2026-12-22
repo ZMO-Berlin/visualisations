@@ -1,0 +1,4 @@
+# What the tests need: the pipelines, and numpy for the tests of the theme
+# placement in build_themes.py. The same version as in requirements-themes.txt.
+-r requirements.txt
+numpy==2.5.4

@@ -8,19 +8,11 @@
     "size": 63
   },
   {
-    "text": "und",
-    "size": 48
-  },
-  {
     "text": "practice",
     "size": 46
   },
   {
     "text": "life",
-    "size": 43
-  },
-  {
-    "text": "die",
     "size": 43
   },
   {
@@ -68,10 +60,6 @@
     "size": 33
   },
   {
-    "text": "region",
-    "size": 31
-  },
-  {
     "text": "work",
     "size": 31
   },
@@ -104,12 +92,12 @@
     "size": 28
   },
   {
-    "text": "der",
-    "size": 28
+    "text": "war",
+    "size": 25
   },
   {
-    "text": "war",
-    "size": 26
+    "text": "region",
+    "size": 25
   },
   {
     "text": "actor",
@@ -128,16 +116,16 @@
     "size": 24
   },
   {
-    "text": "justice",
-    "size": 24
-  },
-  {
     "text": "group",
     "size": 24
   },
   {
     "text": "modern",
     "size": 24
+  },
+  {
+    "text": "justice",
+    "size": 23
   },
   {
     "text": "central",
@@ -165,10 +153,6 @@
   },
   {
     "text": "world",
-    "size": 21
-  },
-  {
-    "text": "von",
     "size": 21
   },
   {
@@ -240,10 +224,6 @@
     "size": 18
   },
   {
-    "text": "narrative",
-    "size": 18
-  },
-  {
     "text": "archive",
     "size": 18
   },
@@ -273,6 +253,10 @@
   },
   {
     "text": "light",
+    "size": 17
+  },
+  {
+    "text": "narrative",
     "size": 17
   },
   {
@@ -364,10 +348,6 @@
     "size": 15
   },
   {
-    "text": "mobility",
-    "size": 14
-  },
-  {
     "text": "trajectory",
     "size": 14
   },
@@ -398,5 +378,25 @@
   {
     "text": "legal",
     "size": 14
+  },
+  {
+    "text": "field",
+    "size": 14
+  },
+  {
+    "text": "africa",
+    "size": 14
+  },
+  {
+    "text": "religion",
+    "size": 14
+  },
+  {
+    "text": "digital",
+    "size": 14
+  },
+  {
+    "text": "mobility",
+    "size": 13
   }
 ]

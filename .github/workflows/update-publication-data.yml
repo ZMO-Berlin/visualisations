@@ -42,20 +42,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          # Pinned to the version the pipeline is developed against.
-          python-version: '3.13'
-          cache: pip
-          cache-dependency-path: requirements.txt
-
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '24.18.1'
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Set up Python, Node.js and the corpora
+        uses: ./.github/actions/setup
 
       # The committed publications.json is the cache: a publication whose
       # listing entry is unchanged keeps the record already on disk instead of

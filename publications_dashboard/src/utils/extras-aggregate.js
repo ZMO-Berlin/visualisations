@@ -7,16 +7,10 @@
  */
 
 import { accessOf } from '../store/filters.js';
+import { periodLabel, periodOf, periodsBetween } from './periods.js';
 
 /** Below this many publications a column is flagged as resting on few. */
 export const FEW = 10;
-
-const PERIOD = 5;
-
-/** `2005–09`: the same short form as the five-year tables elsewhere. */
-export function periodLabel(start, end) {
-    return `${start}–${String(end).slice(-2)}`;
-}
 
 /**
  * The dated records of a selection, in consecutive time buckets.
@@ -27,9 +21,15 @@ export function periodLabel(start, end) {
  * 100% — so the buckets become five-year periods instead. Either way each
  * bucket says whether it rests on few, for the chart to mark rather than hide.
  *
+ * `span` is the years that can hold data at all (see `possibleYears`): the
+ * first and last period are cut to it, so the last reads "2025–26" and not
+ * "2025–29" while the register stops in 2026.
+ *
+ * @param {object[]} records
+ * @param {{few?: number, span?: [number, number]|null}} [options]
  * @returns {{unit: 'year'|'period', buckets: {start: number, end: number, label: string, records: object[], few: boolean}[], undated: number}}
  */
-export function timeBuckets(records, { few = FEW } = {}) {
+export function timeBuckets(records, { few = FEW, span: limits = null } = {}) {
     const dated = records.filter(record => record.year);
     const undated = records.length - dated.length;
     if (!dated.length) return { unit: 'year', buckets: [], undated };
@@ -42,15 +42,13 @@ export function timeBuckets(records, { few = FEW } = {}) {
     for (let year = first; year <= last; year++) if ((perYear.get(year) ?? 0) < few) sparse++;
     const span = last - first + 1;
     const unit = span > 1 && sparse > span / 2 ? 'period' : 'year';
-    const width = unit === 'year' ? 1 : PERIOD;
-    const origin = unit === 'year' ? first : Math.floor(first / PERIOD) * PERIOD;
-    const buckets = [];
-    for (let start = origin; start <= last; start += width) {
-        const end = start + width - 1;
-        buckets.push({ start, end, label: unit === 'year' ? String(start) : periodLabel(start, end), records: [] });
-    }
-    for (const record of dated) buckets[Math.floor((record.year - origin) / width)].records.push(record);
-    for (const bucket of buckets) bucket.few = bucket.records.length < few;
+    const slots = unit === 'year'
+        ? Array.from({ length: span }, (_, index) => ({ from: first + index, to: first + index }))
+        : periodsBetween(...(limits ?? [periodOf(first), periodOf(last) + 4])).filter(({ from, to }) => to >= first && from <= last);
+    const buckets = slots.map(({ from, to }) => {
+        const inside = dated.filter(record => record.year >= from && record.year <= to);
+        return { start: from, end: to, label: periodLabel({ from, to }), records: inside, few: inside.length < few };
+    });
     return { unit, buckets, undated };
 }
 
@@ -134,19 +132,4 @@ export function themeRegionMatrix(records) {
         }
     }
     return { counts, rowTotals, noPlace, multiRegion, counted };
-}
-
-/**
- * Round tick values from 0 up to at least `max`, about `target` of them.
- * A chart's scale must be readable, and 0, 0.73, 1.46 is not.
- */
-export function niceTicks(max, target = 4) {
-    if (!(max > 0)) return [0, 1];
-    const raw = max / target;
-    const magnitude = 10 ** Math.floor(Math.log10(raw));
-    const step = [1, 2, 2.5, 5, 10].map(f => f * magnitude).find(s => s >= raw);
-    const ticks = [];
-    for (let value = 0; value < max + step / 2 && ticks.length <= target + 2; value += step) ticks.push(Number(value.toFixed(10)));
-    if (ticks[ticks.length - 1] < max) ticks.push(Number((ticks[ticks.length - 1] + step).toFixed(10)));
-    return ticks;
 }

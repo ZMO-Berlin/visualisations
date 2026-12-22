@@ -15,7 +15,7 @@
  */
 
 import { el, mount } from '../../utils/dom.js';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, formatPercent } from '../../utils/format.js';
 
 export class ShareBar {
     #data = [];
@@ -42,6 +42,12 @@ export class ShareBar {
     /** The parts last drawn, in order: what the CSV holds. */
     get data() {
         return this.#data;
+    }
+
+    /** The last drawing failed, so the same data must be drawn again. */
+    invalidate() {
+        this.#data = [];
+        this.#selected = new Set();
     }
 
     /** A part's share of the whole, 0–1. */
@@ -79,7 +85,7 @@ export class ShareBar {
             // them and stays out of the accessibility tree.
             el('div', { class: 'share__bar', 'aria-hidden': 'true' }, parts.filter(part => part.count).map(part => el('span', {
                 class: `share__segment ${kind(part)}`,
-                title: `${part.label} — ${formatNumber(part.count, this.locale)} (${this.#percent(part.share)})`,
+                title: `${part.label} — ${formatNumber(part.count, this.locale)} (${formatPercent(part.share, this.locale)})`,
                 style: { width: `${part.share * 100}%` },
                 on: { click: () => this.onSelect(part.key) }
             }))),
@@ -93,16 +99,9 @@ export class ShareBar {
                 el('span', { class: 'share__swatch', 'aria-hidden': 'true' }),
                 el('span', { class: 'share__label', text: part.label }),
                 el('span', { class: 'share__count', text: formatNumber(part.count, this.locale) }),
-                el('span', { class: 'share__percent', text: this.#percent(part.share) })
+                el('span', { class: 'share__percent', text: formatPercent(part.share, this.locale) })
             ])))
         ]));
-    }
-
-    /** Whole percentages, except a sliver, which would otherwise read "0 %". */
-    #percent(share) {
-        return new Intl.NumberFormat(this.locale, {
-            style: 'percent', maximumFractionDigits: share > 0 && share < 0.01 ? 1 : 0
-        }).format(share);
     }
 
     destroy() {

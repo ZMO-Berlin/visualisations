@@ -28,28 +28,23 @@
 
 .word-list-header {
     flex: none;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3);
     padding: var(--s-4) var(--s-4) var(--s-3);
     border-bottom: 1px solid var(--c-line);
 }
 
 .word-list-title {
-    margin: 0;
     font-family: var(--font-display);
     font-size: var(--text-md);
     font-weight: var(--weight-regular);
-    line-height: 1;
+    line-height: 1.2;
     color: var(--c-brand-strong);
 }
 
-.word-list-range {
+.word-list-hint {
+    margin-top: var(--s-1);
     font-size: var(--text-2xs);
-    color: var(--c-ink-faint);
-    font-variant-numeric: var(--figures-tabular);
-    white-space: nowrap;
+    line-height: 1.35;
+    color: var(--c-ink-soft);
 }
 
 /* ------------------------------------------------------------------ rows */
@@ -66,7 +61,14 @@
     grid-template-columns: 1.625rem 1fr auto;
     gap: var(--s-3);
     align-items: center;
+    width: 100%;
+    min-height: 40px;
     padding: var(--s-2) var(--s-4);
+    font: inherit;
+    text-align: left;
+    color: var(--c-ink);
+    background: transparent;
+    border: 0;
     border-bottom: 1px solid var(--c-line-soft);
     border-left: 3px solid transparent;
     cursor: pointer;
@@ -96,9 +98,15 @@
 }
 
 .word-list-item:hover,
-.word-list-item.hover {
-    background: var(--c-surface-hover);
+.word-list-item:focus-visible {
+    background: var(--c-brand-tint);
     border-left-color: var(--c-brand);
+}
+
+/* An outset ring would be clipped by the list's own scrolling. */
+.word-list-item:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
 }
 
 .word-list-item.highlighted {
@@ -126,58 +134,15 @@
     font-variant-numeric: var(--figures-tabular);
 }
 
-/* ---------------------------------------------------------------- footer */
+/* ----------------------------------------------------------------- pager */
 
-.word-list-footer {
+.word-list-pager:not(:empty) {
     flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-3);
     padding: var(--s-2) var(--s-4);
     border-top: 1px solid var(--c-line);
 }
 
-.word-list-hint {
-    margin: 0;
-    font-size: var(--text-2xs);
-    line-height: 1.35;
-    color: var(--c-ink-faint);
-}
-
-.word-list-pagination {
-    display: flex;
-    gap: var(--s-1);
-    flex: none;
-}
-
-.pager-button {
-    width: 1.625rem;
-    height: 1.625rem;
-    display: grid;
-    place-items: center;
-    font: inherit;
-    font-size: var(--text-sm);
-    line-height: 1;
-    color: var(--c-brand-strong);
-    background: var(--c-surface);
-    border: 1px solid var(--c-line-strong);
-    border-radius: var(--r-sm);
-    cursor: pointer;
-    transition: background var(--dur-fast) var(--ease-out);
-}
-
-.pager-button:hover:not(:disabled) {
-    background: var(--c-surface-hover);
-}
-
-.pager-button:focus-visible {
-    outline: 2px solid var(--c-focus);
-    outline-offset: 2px;
-}
-
-.pager-button:disabled {
-    color: var(--c-line-strong);
-    border-color: var(--c-line);
-    cursor: default;
+.word-list-pager .pager {
+    justify-content: space-between;
+    margin-top: 0;
 }
