@@ -5,7 +5,7 @@ dashboard says so. Detection runs on title and subtitle with Lingua, restricted
 to the languages the register actually uses, and returns ``und`` (ISO 639-2
 "undetermined") whenever the evidence is thin rather than guessing.
 
-Four properties of the register shape the rules, each found by reading the
+Five properties of the register shape the rules, each found by reading the
 detector's output against the titles:
 
 1. **Translations ride along in brackets.** "al-Mudun iṭāran li-l-intimāʾ

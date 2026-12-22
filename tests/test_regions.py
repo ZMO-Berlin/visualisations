@@ -124,7 +124,7 @@ class RegionsLayerTests(unittest.TestCase):
         self.assertEqual([p['id'] for p in layer['places']], ['Q668', 'Q858'])
         self.assertEqual(layer['focus'], [{'name': 'Y, X', 'url': 'https://www.zmo.de/en/people/x',
                                            'text': 'South Asia, especially India', 'places': ['Q668']}])
-        self.assertEqual([m.get('slot') for m in layer['macros']], [1, 2, None])
+        self.assertEqual([sorted(m) for m in layer['macros']], [['id', 'label']] * 3)
         self.assertEqual(layer['attribution']['reviewed']['by'], 'Reviewer')
 
     def test_subject_layer_labels_only_headings_in_use(self):

@@ -79,9 +79,7 @@ export function validateRegions(data, meta) {
     const label = value => value && isString(value.en) && isString(value.de);
     const macros = new Set();
     for (const macro of data.macros ?? []) {
-        if (!/^[a-z-]+$/.test(macro.id) || !label(macro.label) || (macro.slot != null && !(macro.slot >= 1 && macro.slot <= 8))) {
-            throw new Error('Invalid region');
-        }
+        if (!/^[a-z-]+$/.test(macro.id) || !label(macro.label)) throw new Error('Invalid region');
         macros.add(macro.id);
     }
     for (const place of data.places ?? []) {

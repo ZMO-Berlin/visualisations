@@ -28,6 +28,8 @@ test('URL round trip preserves unicode, delimiters, and empty type', () => {
     const f=createFilters(); f.author.add('Müller, A & B'); f.venue.add('journal:Title: subtitle'); f.type.add(''); f.years=[2020,2021]; f.search='a+b';
     assert.deepEqual(decodeFilters(new URLSearchParams(encodeFilters(f))),f);
     assert.equal(decodeFilters('?from=NaN&to=2020&venue=invalid').years,null);
+    assert.deepEqual(decodeFilters('?from=2015').years,[2015,9999]);
+    assert.deepEqual(decodeFilters('?to=2015').years,[1000,2015]);
     assert.equal(decodeFilters('?venue=invalid').venue.size,0);
 });
 test('atomic selection emits once and retains unrelated selectors', () => {
@@ -209,8 +211,6 @@ test('regions and subjects files validate against the committed dataset', async 
     const known = new Set(regions.places.map(p => p.id));
     assert.ok(publications.every(r => (r.places ?? []).every(id => known.has(id))));
     assert.ok(publications.every(r => (r.gnd ?? []).every(id => id in subjects.headings)));
-    // Only the eight palette regions have a colour; the transregional group has none.
-    assert.equal(regions.macros.filter(m => m.slot).length, 8);
     // Continents and world regions have no single location and are never drawn.
     assert.ok(regions.places.every(p => !p.coord || !['continent', 'world'].includes(p.kind)));
 });

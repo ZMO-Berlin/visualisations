@@ -213,11 +213,12 @@ class NameIndex:
     Three passes. The first counts every distinct (surname, given) pair. The
     second turns round a name entered the wrong way about: where the register
     has both "Liebau, Heike" and "Heike, Liebau", the rarer is the slip. Equally
-    frequent ones are left for aliases.json. The third folds a shortened given name into the fuller one it must belong to —
-    "Kirmse, Stefan" into "Kirmse, Stefan B.", "Schielke, S." into "Schielke,
-    Samuli" — but **only when exactly one fuller name shares that surname and
-    that prefix**. "Ahmed, M." cannot be assigned between a Mohammed and a
-    Mahmoud without guessing, so it stays separate.
+    frequent ones are left for aliases.json. The third folds a shortened given
+    name into the fuller one it must belong to — "Kirmse, Stefan" into "Kirmse,
+    Stefan B.", "Schielke, S." into "Schielke, Samuli" — but **only when exactly
+    one fuller name shares that surname and that prefix**. "Ahmed, M." cannot be
+    assigned between a Mohammed and a Mahmoud without guessing, so it stays
+    separate.
     """
 
     def __init__(self, aliases: dict[str, str] | None = None) -> None:
