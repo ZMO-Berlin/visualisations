@@ -28,32 +28,31 @@
  * placed is dropped. A filter leaves the names of themes it greys out
  * entirely; nothing moves. The names can be hidden.
  *
- * The map zooms and pans, by the same rules as the regions map: the buttons;
- * drag and Ctrl/⌘ + scroll with a mouse or trackpad; two fingers on a touch
- * screen, where one finger still scrolls the page and the map says so. Two
+ * The map zooms and pans by the page's shared rules (utils/zoom.js). Two
  * thousand points in a phone's width are a smear, and the dense middle of
  * the map cannot be read, or a single point touched, any other way. Points
  * shrink as the map grows — by the square root of the zoom, so a cluster
  * comes apart without its points vanishing — and names keep their size on
- * screen, so more of them find room the closer one looks.
+ * screen, so more of them find room the closer one looks. A name is kept
+ * whole: it moves in from the edge of what is in view, and stays out from
+ * under the zoom buttons.
  */
 
 import { svg, el, mount } from '../../utils/dom.js';
 import { fill } from '../../utils/translations.js';
-import { wheelDelta } from '../../utils/zoom.js';
+import { recordTitle } from '../../utils/records.js';
+import { formatNumber } from '../../utils/format.js';
+import { ZOOM_STEP, ZoomGestures, wheelDelta, zoomControls } from '../../utils/zoom.js';
 
 const WIDTH = 1000;
 const MAX_ZOOM = 12;
-const ZOOM_STEP = 1.6;
-// How long the "how to zoom" note stays after a gesture the map left alone.
-const NUDGE_MS = 1800;
 const PADDING = 24;
 // In map units: how near a point must be to count towards a theme's core.
 const LABEL_REACH = 50;
 // Theme names wrap at this many characters, onto at most this many lines.
 const LABEL_CHARS = 24;
 const LABEL_LINES = 3;
-// Rough metrics of a label at its map size (15 units, set in graphs.css), for
+// Rough metrics of a label at its map size (15 units, set in maps.css), for
 // collisions and line spacing.
 const LABEL_CHAR_WIDTH = 7.9;
 const LABEL_LINE = 16;
@@ -96,9 +95,11 @@ export class ThemeMap {
     /** One per theme: its label element, core, box and number of points. */
     #labels = [];
     #lit = null;
-    #k = 1;
-    #nudgeNote = null;
-    #nudgeTimer = 0;
+    /** The zoom's transform: scale and offset, in map units. */
+    #view = { k: 1, x: 0, y: 0 };
+    #height = 0;
+    #gestures = null;
+    #controls = null;
     #resize = null;
 
     /**
@@ -115,7 +116,7 @@ export class ThemeMap {
     /** Builds the picture. Called once, with the whole register. */
     build(records, themes) {
         this.#records = records;
-        const height = Math.round(WIDTH * this.settings.map.height / 760);
+        const height = this.#height = Math.round(WIDTH * this.settings.map.height / 760);
         const scaleX = value => PADDING + (value + 1) / 2 * (WIDTH - 2 * PADDING);
         const scaleY = value => PADDING + (1 - value) / 2 * (height - 2 * PADDING);
         const { x, y } = themes.points;
@@ -142,7 +143,7 @@ export class ThemeMap {
             class: 'map',
             viewBox: `0 0 ${WIDTH} ${height}`,
             role: 'img',
-            'aria-label': fill(this.strings.mapLabel, { n: order.length }),
+            'aria-label': fill(this.strings.mapLabel, { n: formatNumber(order.length, this.locale) }),
             on: {
                 pointerover: event => this.#hover(event),
                 pointermove: event => this.tooltip.move(event),
@@ -153,11 +154,8 @@ export class ThemeMap {
                 }
             }
         }, [svg('g', { class: 'map__viewport' }, [svg('g', { class: 'map__points' }, this.#circles), this.#buildLabels(height)])]);
-        // Passive: a one-finger swipe scrolls the page, and the note must not delay it.
-        this.#canvas.addEventListener('touchmove', event => {
-            if (event.touches.length === 1 && !this.#onFullScreen()) this.#nudge(this.strings.mapTouchHint);
-        }, { passive: true });
-        const controls = this.#zoomable(height);
+        this.#gestures = new ZoomGestures(this.#canvas, this.strings);
+        this.#controls = this.#zoomable(height);
 
         this.#status = el('p', { class: 'map__status', 'aria-live': 'polite' });
         const toggle = el('button', {
@@ -172,8 +170,11 @@ export class ThemeMap {
                 }
             }
         });
-        this.#nudgeNote = el('p', { class: 'world__nudge', 'aria-hidden': 'true' });
-        mount(this.container, el('div', { class: 'map-frame' }, [this.#canvas, this.#nudgeNote, toggle, controls, this.#status]));
+        mount(this.container, el('div', {}, [
+            el('div', { class: 'map-frame' }, [this.#canvas, this.#gestures.note, this.#controls]),
+            // Under the picture rather than on it, where the switch covered names.
+            el('div', { class: 'map__footer' }, [this.#status, toggle])
+        ]));
         this.#scaleLabels();
         this.#placeLabels();
         // The names' size depends on how wide the map is drawn.
@@ -186,10 +187,6 @@ export class ThemeMap {
     /**
      * Makes the picture zoom and pan, and returns its buttons — or nothing
      * where d3 is missing, when the map is simply still.
-     *
-     * The buttons are not a convenience beside the gestures: a wheel needs a
-     * modifier and a pinch needs a touch screen, so they are the one way in
-     * that every reader has.
      */
     #zoomable(height) {
         const { d3 } = this;
@@ -198,72 +195,76 @@ export class ThemeMap {
         const zoom = d3.zoom().scaleExtent([1, MAX_ZOOM])
             .extent([[0, 0], [WIDTH, height]]).translateExtent([[0, 0], [WIDTH, height]])
             .wheelDelta(wheelDelta)
-            .filter(event => this.#accepts(event))
+            .filter(this.#gestures.accepts)
             .on('zoom', event => {
                 viewport.setAttribute('transform', event.transform);
-                this.#k = event.transform.k;
-                this.#canvas.style.setProperty('--k', this.#k);
-                this.#canvas.style.setProperty('--r', (this.settings.map.radius / Math.sqrt(this.#k)).toFixed(3));
-                this.#canvas.classList.toggle('map--zoomed', this.#k > 1);
+                this.#view = event.transform;
+                const { k } = this.#view;
+                this.#canvas.style.setProperty('--k', k);
+                this.#canvas.style.setProperty('--r', (this.settings.map.radius / Math.sqrt(k)).toFixed(3));
+                this.#canvas.classList.toggle('map--zoomed', k > 1);
                 this.#scaleLabels();
                 this.#placeLabels();
             });
         const map = d3.select(this.#canvas).call(zoom);
-        const button = (text, label, action) => el('button', {
-            type: 'button', class: 'network__zoom', 'aria-label': label, title: label, text, on: { click: action }
-        });
-        return el('div', { class: 'world__controls' }, [
-            button('+', this.strings.zoomIn, () => map.call(zoom.scaleBy, ZOOM_STEP)),
-            button('−', this.strings.zoomOut, () => map.call(zoom.scaleBy, 1 / ZOOM_STEP)),
-            button('⟲', this.strings.resetView, () => map.call(zoom.transform, d3.zoomIdentity))
+        return zoomControls([
+            { content: '+', label: this.strings.zoomIn, action: () => map.call(zoom.scaleBy, ZOOM_STEP) },
+            { content: '−', label: this.strings.zoomOut, action: () => map.call(zoom.scaleBy, 1 / ZOOM_STEP) },
+            { content: '⟲', label: this.strings.resetView, action: () => map.call(zoom.transform, d3.zoomIdentity) }
         ]);
-    }
-
-    /** As on the regions map: the wheel needs Ctrl/⌘, a touch two fingers, except on the full screen. */
-    #accepts(event) {
-        if (event.type === 'wheel') {
-            if (event.ctrlKey || event.metaKey || this.#onFullScreen()) return true;
-            this.#nudge(this.strings.mapScrollHint);
-            return false;
-        }
-        if (event.type === 'touchstart') return event.touches.length > 1 || this.#onFullScreen();
-        return !event.button;
-    }
-
-    #onFullScreen() {
-        return Boolean(document.fullscreenElement?.contains(this.#canvas));
-    }
-
-    #nudge(text) {
-        if (!this.#nudgeNote) return;
-        this.#nudgeNote.textContent = text;
-        this.#nudgeNote.classList.add('world__nudge--shown');
-        clearTimeout(this.#nudgeTimer);
-        this.#nudgeTimer = setTimeout(() => this.#nudgeNote.classList.remove('world__nudge--shown'), NUDGE_MS);
     }
 
     /**
      * Names keep their size on screen: their type is multiplied by `--label`
-     * in graphs.css, which undoes the zoom, and on a narrow map is raised
+     * in maps.css, which undoes the zoom, and on a narrow map is raised
      * until the names are legible — fewer then fit, and zooming brings the
      * rest. Their line spacing and the room they take follow by the same
-     * factor, about each name's own centre.
+     * factor, about each name's own centre — unless that would push the name
+     * past the edge of what is in view, when it moves in just far enough. A
+     * name whose own spot is out of view is left there, and not shown.
      */
     #scaleLabels() {
+        const { k } = this.#view;
         const drawn = this.#canvas.clientWidth / WIDTH;
         const legible = drawn ? Math.max(1, LABEL_MIN_PX / (LABEL_SIZE * drawn)) : 1;
-        const factor = legible / this.#k;
+        const factor = legible / k;
         this.#canvas.style.setProperty('--label', factor.toFixed(4));
+        const view = this.#inView();
+        const within = (value, low, high) => (low > high ? (low + high) / 2 : Math.min(Math.max(value, low), high));
         for (const label of this.#labels) {
-            const [cx, cy] = label.centre;
             const half = [(label.home[2] - label.home[0]) / 2 * factor, (label.home[3] - label.home[1]) / 2 * factor];
+            let [cx, cy] = label.centre;
+            label.inView = cx >= view[0] && cx <= view[2] && cy >= view[1] && cy <= view[3];
+            if (label.inView) {
+                cx = within(cx, view[0] + half[0], view[2] - half[0]);
+                cy = within(cy, view[1] + half[1], view[3] - half[1]);
+            }
             label.box = [cx - half[0], cy - half[1], cx + half[0], cy + half[1]];
             const lines = label.text.children;
             const top = cy - (lines.length - 1) * LABEL_LINE / 2 * factor;
             for (let index = 0; index < lines.length; index += 1) {
+                lines[index].setAttribute('x', cx.toFixed(2));
                 lines[index].setAttribute('y', (top + index * LABEL_LINE * factor).toFixed(2));
             }
         }
+    }
+
+    /** The part of the map in the frame, as a box in map units. */
+    #inView() {
+        const { k, x, y } = this.#view;
+        return [-x / k, -y / k, (WIDTH - x) / k, (this.#height - y) / k];
+    }
+
+    /** Where the zoom buttons lie over the map, in map units; null where they are beside it. */
+    #underControls() {
+        const canvas = this.#canvas.getBoundingClientRect();
+        const box = this.#controls?.getBoundingClientRect();
+        if (!box?.width || !canvas.width || box.top >= canvas.bottom) return null;
+        const { k, x, y } = this.#view;
+        const unit = WIDTH / canvas.width;
+        const mapX = px => ((px - canvas.left) * unit - x) / k;
+        const mapY = px => ((px - canvas.top) * unit - y) / k;
+        return [mapX(box.left), mapY(box.top), mapX(box.right), mapY(box.bottom)];
     }
 
     /** A text element per theme, at the core of its points; placed by `#placeLabels`. */
@@ -326,8 +327,8 @@ export class ThemeMap {
 
     /**
      * Greedy: themes with the most lit points first, each kept only if it
-     * overlaps no name already kept. A theme the filter leaves no point of is
-     * not named at all.
+     * overlaps no name already kept and not the zoom buttons. A theme the
+     * filter leaves no point of is not named at all.
      */
     #placeLabels() {
         const count = new Map();
@@ -338,10 +339,10 @@ export class ThemeMap {
         }
         const order = [...this.#labels].sort((a, b) => (count.get(b.theme) ?? 0) - (count.get(a.theme) ?? 0)
             || b.size - a.size || a.theme.localeCompare(b.theme));
-        const kept = [];
+        const kept = [this.#underControls()].filter(Boolean);
         for (const label of order) {
             const { box } = label;
-            const show = (count.get(label.theme) ?? 0) > 0 && kept.every(other => apart(box, other));
+            const show = label.inView && (count.get(label.theme) ?? 0) > 0 && kept.every(other => apart(box, other));
             label.text.classList.toggle('map__label--shown', show);
             if (show) kept.push(box);
         }
@@ -380,7 +381,7 @@ export class ThemeMap {
         const theme = this.#themeOf.get(circle);
         if (!theme) return;
         const record = this.#records[Number(circle.dataset.index)];
-        const title = [record.title, record.subtitle].filter(Boolean).join(': ') || record.slug;
+        const title = recordTitle(record);
         this.tooltip.show([
             title.length > 140 ? `${title.slice(0, 139)}…` : title,
             [record.year, this.themeLabel(theme)].filter(Boolean).join(' · '),
@@ -390,7 +391,7 @@ export class ThemeMap {
 
     destroy() {
         this.#resize?.disconnect();
-        clearTimeout(this.#nudgeTimer);
+        this.#gestures?.destroy();
         this.tooltip.hide();
         this.container.replaceChildren();
     }

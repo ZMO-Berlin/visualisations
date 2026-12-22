@@ -4,9 +4,6 @@
  * Dark on light, matching the dashboard's tooltip: the cloud is six saturated
  * colours on white, and a white card floating over it disappeared into the
  * page. Navy is the one surface that reads against every tone in the palette.
- *
- * The stray #4a90e2 blue that used to colour the rank was the last survivor of
- * a palette this site no longer uses.
  */
 #tooltip {
     position: fixed;
@@ -25,8 +22,6 @@
     z-index: 9999;
     transition: opacity var(--dur-fast) var(--ease-out);
     max-width: 15rem;
-    transform: translate3d(0, 0, 0);
-    will-change: opacity, transform;
 }
 
 #tooltip.visible {

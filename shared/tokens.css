@@ -11,9 +11,8 @@
  *   <link rel="stylesheet" href="/shared/tokens.css">   <- this file
  *   <link rel="stylesheet" href="../src/styles/main.css">
  *
- * The legacy block at the bottom maps the old variable names onto these, so the
- * existing stylesheets keep working unchanged and can be migrated one module at
- * a time rather than in one commit.
+ * Load order matters only in that this file comes first: everything below is a
+ * custom property, and the pages' own stylesheets are written against them.
  */
 
 /* The @font-face declarations, split by script. Must precede every rule. */
@@ -76,10 +75,12 @@
     /* ---------------------------------------------------------------- *
      * 3. Data colour
      *
-     * Both palettes are kept exactly as they were validated — the eight
-     * categorical slots clear the colourblind separation threshold in this
-     * order, and the six word-cloud tones each clear 4.5:1 on white. They
-     * move here only so the two apps stop declaring them twice.
+     * Three categorical sets, each checked for lightness, chroma, contrast
+     * and the separation of neighbours under colour-vision deficiency, in the
+     * order given. One set means one thing: `--series` is a publication's
+     * theme area, `--type` its document type, and `--cloud` is decoration in
+     * the word cloud, each tone 4.5:1 or more on white. Everything else on the
+     * dashboard is a quantity and takes the one bar hue below.
      * ---------------------------------------------------------------- */
     --series-1: #2a78d6;   /* blue    */
     --series-2: #eb6834;   /* orange  */
@@ -89,6 +90,15 @@
     --series-6: #008300;   /* green   */
     --series-7: #4a3aa7;   /* violet  */
     --series-8: #e34948;   /* red     */
+
+    /* Muted beside the theme areas, so that a type is not read as one. */
+    --type-1: #3a5f9e;     /* blue   */
+    --type-2: #bd8322;     /* ochre  */
+    --type-3: #0a8f88;     /* teal   */
+    --type-4: #bb5550;     /* brick  */
+    --type-5: #7a62ab;     /* violet */
+    --type-6: #7d8f1e;     /* olive  */
+    --type-other: #9a9ca0; /* the smallest types, together: no hue */
 
     --cloud-1: #143c73;    /* navy   10.92:1 on white */
     --cloud-2: #0e6f7d;    /* teal    5.85:1 */
@@ -198,84 +208,4 @@
         --dur-fast: 0.01ms;
         --dur-base: 0.01ms;
     }
-}
-
-/* ------------------------------------------------------------------ *
- * 9. Legacy aliases
- *
- * Every variable the current stylesheets reference, pointing at the tokens
- * above. Dropping this file in front of them changes the look without
- * touching a single rule; each module can then be migrated to the new names
- * on its own, and this block shrinks until it can be deleted.
- * ------------------------------------------------------------------ */
-:root {
-    --color-primary: var(--c-brand);
-    --color-primary-dark: var(--c-brand-strong);
-    --color-primary-light: var(--c-brand-soft);
-    --color-primary-alpha: rgba(28, 55, 101, 0.10);
-
-    --color-white: var(--c-surface);
-    --color-gray-50: var(--c-surface-hover);
-    --color-gray-100: var(--c-surface-sunk);
-    --color-gray-200: var(--c-line);
-    --color-gray-300: var(--c-line-strong);
-    --color-gray-400: var(--c-ink-faint);
-    --color-gray-500: var(--c-ink-soft);
-    --color-gray-600: var(--c-ink-muted);
-    --color-gray-700: var(--c-ink);
-
-    --color-accent: var(--c-accent);
-    --color-accent-dark: var(--c-accent-strong);
-    --color-accent-alpha: var(--c-accent-tint);
-
-    --color-text-primary: var(--c-ink);
-    --color-text-secondary: var(--c-ink-muted);
-    --color-text-light: var(--c-ink-soft);
-    --color-border: var(--c-line);
-    --color-border-hover: var(--c-line-strong);
-    --color-background: var(--c-surface);
-    --color-background-light: var(--c-page);
-    --color-shadow: rgba(20, 39, 72, 0.05);
-    --color-shadow-hover: rgba(20, 39, 72, 0.10);
-
-    /* The dashboard's ranked bars. Absent from the first draft of this file,
-       which left three `var()`s in charts.css resolving to nothing. */
-    --color-bar: var(--c-bar);
-    --color-bar-hover: var(--c-bar-hover);
-    --color-bar-selected: var(--c-bar-selected);
-
-    --wordcloud-scheme-1: var(--cloud-1);
-    --wordcloud-scheme-2: var(--cloud-2);
-    --wordcloud-scheme-3: var(--cloud-3);
-    --wordcloud-scheme-4: var(--cloud-4);
-    --wordcloud-scheme-5: var(--cloud-5);
-    --wordcloud-scheme-6: var(--cloud-6);
-
-    --space-xs: var(--s-1);
-    --space-sm: var(--s-2);
-    --space-md: var(--s-4);
-    --space-lg: var(--s-6);
-    --space-xl: var(--s-10);
-    --radius: var(--r-sm);
-
-    --font-sans: var(--font-ui);
-    --font-primary: 'Newsreader';
-    --font-fallback: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-    --font-base: var(--font-ui);
-
-    --font-weight-normal: var(--weight-regular);
-    --font-weight-medium: var(--weight-medium);
-    --font-weight-semibold: var(--weight-semibold);
-
-    --font-size-xs: var(--text-xs);
-    --font-size-sm: var(--text-sm);
-    --font-size-base: var(--text-base);
-    --font-size-lg: var(--text-md);
-    --font-size-xl: var(--text-lg);
-
-    --line-height-tight: var(--lh-tight);
-    --line-height-normal: var(--lh-normal);
-    --line-height-relaxed: 1.75;
-
-    --word-list-width: var(--w-wordlist);
 }

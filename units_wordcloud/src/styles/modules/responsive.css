@@ -1,11 +1,4 @@
-/*
- * Breakpoint overrides — must stay last in the import order.
- *
- * Much shorter than it was. The old file spent fifty lines restating heights as
- * `calc(100vh - 90px)` and `calc(100vh - 80px)` at each breakpoint, because the
- * base layout hard-coded `calc(100vh - 70px)`; the column now measures itself,
- * so none of that has anything to correct.
- */
+/* Breakpoint overrides — must stay last in the import order. */
 
 /* --- the toolbar stops fitting on one line ------------------------------- */
 @media (max-width: 62rem) {
@@ -18,6 +11,13 @@
         flex-wrap: wrap;
         gap: var(--s-4) var(--s-6);
         padding: var(--s-3) var(--s-6);
+    }
+
+    main > .explore-actions,
+    main > .methodology,
+    .vocabulary-panel,
+    .credit {
+        padding-inline: var(--s-6);
     }
 
     /* Once the row wraps, the export button has a line to itself, and pinning
@@ -33,16 +33,17 @@
 
 /* --- the ranked list stops earning its width ----------------------------- */
 @media (max-width: 56rem) {
+    .content-container {
+        min-height: 480px;
+    }
+
     .wordcloud-container {
         padding: var(--s-3) var(--s-4);
     }
 
-    /*
-     * Hidden rather than stacked below the cloud. The panel is a companion to
-     * the cloud — hovering one highlights the other — and a version of it that
-     * cannot be seen at the same time as the cloud is not that.
-     */
-    .word-list-container {
+    /* The panel beside the cloud is a companion to it; on its own it is the
+       "Frequency list" view, which is one button away. */
+    body[data-view="cloud"] #wordlist {
         display: none;
     }
 }
@@ -59,8 +60,15 @@
         display: none;
     }
 
-    .context__stats {
-        display: none;
+    .context__stat-value {
+        font-size: var(--text-md);
+    }
+
+    main > .explore-actions,
+    main > .methodology,
+    .vocabulary-panel,
+    .credit {
+        padding-inline: var(--s-4);
     }
 
     .toolbar {

@@ -13,6 +13,7 @@
 import { el, mount } from '../utils/dom.js';
 import { countValues, rank } from '../utils/aggregate.js';
 import { fill } from '../utils/translations.js';
+import { formatNumber } from '../utils/format.js';
 import { BarChart } from './charts/BarChart.js';
 import { WorldMap } from './charts/WorldMap.js';
 
@@ -31,10 +32,19 @@ export class RegionPanel {
         this.count = el('p', { class: 'explore-hint' });
         this.notes = el('div', { class: 'theme-panel__notes' });
         this.focusBody = el('div');
+        // Pointing at a region above the map lights its places.
+        const light = event => {
+            const key = event.target.closest?.('.map-legend__item')?.dataset.key;
+            if (key) this.map?.highlight(key);
+        };
+        const restore = () => this.map?.highlight(null);
+        for (const [type, handler] of [['pointerover', light], ['focusin', light], ['pointerleave', restore], ['focusout', restore]]) {
+            this.legend.addEventListener(type, handler);
+        }
         mount(container, el('div', { class: 'theme-panel' }, [
             this.legend,
             el('div', { class: 'theme-panel__grid' }, [
-                el('div', {}, [this.mapBody, this.unmapped]),
+                el('div', { class: 'theme-panel__stay' }, [this.mapBody, this.unmapped]),
                 el('div', {}, [el('h3', { class: 'theme-panel__subtitle', text: strings.places }), this.rankingBody])
             ]),
             this.count,
@@ -49,19 +59,16 @@ export class RegionPanel {
         this.macro = new Map(regions.macros.map(macro => [macro.id, macro]));
         this.label = id => this.place.get(id)?.label[this.locale] ?? this.place.get(id)?.label.en ?? id;
         this.macroLabel = id => this.macro.get(id)?.label[this.locale] ?? id;
-        this.slotOf = macroId => this.macro.get(macroId)?.slot ?? null;
-        this.placeSlot = id => this.slotOf(this.place.get(id)?.macro) ?? 'none';
 
         this.ranking = new BarChart(this.rankingBody, {
-            settings: this.settings, strings: this.strings,
+            settings: this.settings, strings: this.strings, label: this.strings.places,
             onSelect: id => this.store.toggle('place', id),
             formatLabel: this.label,
-            formatTitle: (id, count) => `${this.label(id)} — ${count}\n${this.macroLabel(this.place.get(id)?.macro)}`,
-            seriesIndex: this.placeSlot
+            formatTitle: (id, count) => `${this.label(id)} — ${formatNumber(count, this.locale)}\n${this.macroLabel(this.place.get(id)?.macro)}`
         });
         this.map = new WorldMap(this.mapBody, {
             d3: window.d3, topojson: window.topojson, strings: this.strings, tooltip: this.tooltip,
-            label: this.label, slotOf: this.slotOf,
+            label: this.label,
             onSelectPlace: id => this.store.toggle('place', id)
         });
     }
@@ -69,9 +76,9 @@ export class RegionPanel {
     render(state, records, filtered) {
         if (!this.regions) return;
         if (!this.#built) {
-            this.#built = true;
             this.#renderNotes();
             this.#renderFocus();
+            this.#built = true;
             this.service.loadWorld()
                 .then(world => {
                     if (!window.d3 || !window.topojson) throw new Error('d3 or topojson-client unavailable');
@@ -86,8 +93,13 @@ export class RegionPanel {
         this.ranking.render(rank(this.counts), state.filters.place);
         this.#renderUnmapped();
         this.count.textContent = fill(this.strings.regionsCount, {
-            n: filtered.filter(record => record.places?.length).length, total: filtered.length
+            n: formatNumber(filtered.filter(record => record.places?.length).length, this.locale),
+            total: formatNumber(filtered.length, this.locale)
         });
+    }
+
+    invalidate() {
+        this.ranking?.invalidate();
     }
 
     /**
@@ -100,7 +112,7 @@ export class RegionPanel {
         const unmapped = rank(this.counts).filter(({ key }) => this.place.has(key) && !this.place.get(key).coord);
         this.unmapped.hidden = !unmapped.length;
         if (!unmapped.length) return;
-        const number = n => new Intl.NumberFormat(this.locale).format(n);
+        const number = n => formatNumber(n, this.locale);
         const named = unmapped.slice(0, SHOWN).map(({ key, count }) => `${this.label(key)} ${number(count)}`);
         if (unmapped.length > SHOWN) named.push(fill(this.strings.unmappedMore, { n: number(unmapped.length - SHOWN) }));
         this.unmapped.textContent = fill(this.strings.unmappedPlaces, { list: named.join(', ') });
@@ -114,11 +126,9 @@ export class RegionPanel {
                 class: `map-legend__item${on ? ' map-legend__item--on' : ''}`,
                 'aria-pressed': String(on),
                 dataset: { key: macro.id },
+                text: this.macroLabel(macro.id),
                 on: { click: () => this.store.toggle('region', macro.id) }
-            }, [
-                el('span', { class: `map-legend__swatch series-${macro.slot ?? 'none'}`, 'aria-hidden': 'true' }),
-                macro.label[this.locale] ?? macro.label.en
-            ]);
+            });
         })));
     }
 
@@ -130,7 +140,7 @@ export class RegionPanel {
             scope: (this.locale === 'de' && reviewed?.scope_de) || reviewed?.scope || ''
         });
         const model = attribution.mentions;
-        const number = n => new Intl.NumberFormat(this.locale).format(n);
+        const number = n => formatNumber(n, this.locale);
         mount(this.notes, el('p', { class: 'provenance' }, [
             [
                 fill(this.strings.regionsProvenance, { count: attribution.gazetteer, ...check(attribution.reviewed) }),
@@ -153,7 +163,7 @@ export class RegionPanel {
         mount(this.focusBody, el('div', {}, [
             el('p', { class: 'explore-hint', text: this.strings.focusHint }),
             el('dl', { class: 'focus-list' }, this.regions.macros.filter(macro => byMacro.has(macro.id)).flatMap(macro => [
-                el('dt', {}, [el('span', { class: `legend-swatch series-${macro.slot ?? 'none'}`, 'aria-hidden': 'true' }), macro.label[this.locale] ?? macro.label.en]),
+                el('dt', { text: this.macroLabel(macro.id) }),
                 el('dd', {}, byMacro.get(macro.id).flatMap((person, index) => [
                     index ? ', ' : '',
                     el('a', {

@@ -1,4 +1,4 @@
-/* Horizontal bars, the year timeline, and the co-authorship network. */
+/* Horizontal bars, the year timeline, the share bar and the co-authorship network. */
 
 /* Ranked bars */
 
@@ -69,12 +69,60 @@
 
 /* Timeline */
 
+/* The value scale takes a gutter column of its own, so the plot column — and
+   the year ticks positioned by percentage across it — keeps the columns'
+   exact width. The top padding is room for the top label, which is centred
+   on its line and so stands half above the plot. */
+.timeline__plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-1);
+    padding-top: var(--s-2);
+}
+
+/* Labels are absolutely positioned on the same percentages as the gridlines,
+   so the gutter would collapse to nothing; the component passes the widest
+   label's digit count instead. The transparent border mirrors the columns'
+   baseline, so 0% and 100% mean the same height on both sides. */
+.timeline__scale {
+    position: relative;
+    width: calc(var(--digits, 1) * 1ch);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid transparent;
+}
+
+.timeline__value {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    color: var(--c-ink-soft);
+    transform: translateY(50%);
+    white-space: nowrap;
+}
+
+.timeline__gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px solid var(--c-line);
+    z-index: -1;
+    pointer-events: none;
+}
+
 .timeline__columns {
     display: flex;
     align-items: flex-end;
+    position: relative;
+    /* A stacking context of its own, so the gridlines can sit behind the
+       columns without dropping behind the panel's white background. No bottom
+       padding: column heights are percentages of the content box and gridline
+       offsets of the padding box, and a bar meets its line only if the two
+       are the same box. */
+    z-index: 0;
     gap: 2px;
     height: 240px;
-    padding-bottom: 2px;
     border-bottom: 1px solid var(--c-line);
 }
 
@@ -83,7 +131,7 @@
     height: 100%;
     display: flex;
     align-items: flex-end;
-    min-width: 3px;
+    min-width: 0;
     padding: 0;
 }
 
@@ -117,7 +165,7 @@
     border-radius: 2px;
 }
 
-/* Series colours. Assigned in order by the component; never cycled. */
+/* A theme's area. The ninth thing has no hue: there are eight areas. */
 .series-1 { background: var(--series-1); }
 .series-2 { background: var(--series-2); }
 .series-3 { background: var(--series-3); }
@@ -126,6 +174,15 @@
 .series-6 { background: var(--series-6); }
 .series-7 { background: var(--series-7); }
 .series-8 { background: var(--series-8); }
+
+/* A document type, in the timeline and in its own ranking. */
+.type-1 { background: var(--type-1); }
+.type-2 { background: var(--type-2); }
+.type-3 { background: var(--type-3); }
+.type-4 { background: var(--type-4); }
+.type-5 { background: var(--type-5); }
+.type-6 { background: var(--type-6); }
+.type-other { background: var(--type-other); }
 
 /* Legend, which doubles as the document-type filter */
 
@@ -140,6 +197,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s-1);
+    min-height: 2rem;
     padding: 0.15rem 0.3rem;
     border-radius: var(--r-sm);
     font-size: var(--text-xs);
@@ -168,6 +226,7 @@
 }
 
 .timeline__axis {
+    grid-column: 2;
     position: relative;
     height: 1.25rem;
     margin-top: var(--s-1);
@@ -188,10 +247,6 @@
     width: 100%;
     height: auto;
     display: block;
-    touch-action: none;
-    /* The whole surface is draggable, so it says so before it is pressed. The
-       nodes' own `cursor: pointer` wins over this on the circles themselves. */
-    cursor: grab;
     background: var(--c-surface);
 }
 
@@ -235,6 +290,12 @@
 
 .network__node:hover {
     fill: var(--c-brand);
+}
+
+/* People with a zmo.de page are darker; outside co-authors keep the light
+   default. Selection still wins. */
+.network__node--zmo:not(.network__node--selected) {
+    fill: var(--c-brand-soft);
 }
 
 .network__node--selected {
@@ -289,63 +350,97 @@
     gap: var(--s-1);
 }
 
-/* Square, so − and + read as a matched pair rather than as two words. */
-.network__zoom {
-    width: 1.75rem;
-    height: 1.75rem;
-    display: grid;
-    place-items: center;
-    font-size: var(--text-base);
-    line-height: 1;
-    color: var(--c-brand);
-    background: var(--c-surface);
-    border: 1px solid var(--c-line);
-    border-radius: var(--r-sm);
-}
-
-.network__zoom:hover {
-    border-color: var(--c-brand);
-}
-
 .network__controls .link-button {
     margin-top: 0;
     margin-left: var(--s-1);
 }
 
-/* Pager */
+/* ------------------------------------------------------------ Share bar */
 
-.pager {
+.share {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
+    flex-direction: column;
+    gap: var(--s-3);
 }
 
-.pager__button {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
+/* The 2px gaps show the surface between parts, so two neighbouring fills
+   never merge. */
+.share__bar {
+    display: flex;
+    gap: 2px;
     height: 1.75rem;
-    border: 1px solid var(--c-line);
+    border-radius: var(--r-xs);
+    overflow: hidden;
+}
+
+.share--part-1 { --share-fill: var(--c-brand); }
+.share--part-2 { --share-fill: var(--c-bar); }
+.share--part-3 { --share-fill: var(--c-brand-soft); }
+
+/* No answer is drawn as a well with a hairline, not a colour, so it reads
+   as the background the known parts stand on. */
+.share--recessive {
+    --share-fill: var(--c-surface-sunk);
+    --share-edge: var(--c-line-strong);
+}
+
+/* Selected is clay everywhere on the page, as on the ranked bars. */
+.share--selected { --share-fill: var(--c-bar-selected); --share-edge: transparent; }
+
+.share__segment {
+    display: block;
+    min-width: 2px;
+    background: var(--share-fill);
+    box-shadow: inset 0 0 0 1px var(--share-edge, transparent);
+    cursor: pointer;
+}
+
+.share__legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.share__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto 3.5rem;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0.3rem var(--s-1);
     border-radius: var(--r-sm);
-    font-size: var(--text-base);
-    line-height: 1;
+    font-size: var(--text-sm);
+    color: var(--c-ink);
+    text-align: left;
+}
+
+.share__item:hover {
+    background: var(--c-surface-hover);
+}
+
+.share__swatch {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 2px;
+    background: var(--share-fill);
+    box-shadow: inset 0 0 0 1px var(--share-edge, transparent);
+}
+
+.share__count,
+.share__percent {
+    color: var(--c-ink-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.share__item.share--recessive .share__label {
+    color: var(--c-ink-muted);
+}
+
+.share__item.share--selected .share__label {
+    font-weight: var(--weight-medium);
     color: var(--c-brand);
 }
 
-.pager__button:hover:not(:disabled) {
-    background: var(--c-surface-hover);
-    border-color: var(--c-line-strong);
-}
-
-.pager__button:disabled {
-    color: var(--c-line-strong);
-    cursor: default;
-}
-
-.pager__range {
-    font-size: var(--text-sm);
-    color: var(--c-ink-soft);
-    font-variant-numeric: tabular-nums;
+.share__item.share--selected .share__swatch {
+    box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3px var(--c-brand);
 }

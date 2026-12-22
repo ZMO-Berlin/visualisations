@@ -144,3 +144,36 @@
         padding: 0 var(--s-2);
     }
 }
+
+/*
+ * The first stop of the Tab key: jumps past the bar to the content. Hidden
+ * until it has focus, by clipping rather than `display: none`, which would take
+ * it out of the tab order as well.
+ */
+.skip-link {
+    position: absolute;
+    top: var(--s-2);
+    left: var(--s-3);
+    z-index: 300;
+    padding: var(--s-3) var(--s-4);
+    font-family: var(--font-ui);
+    color: var(--c-brand);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-sm);
+}
+
+.skip-link:not(:focus) {
+    clip-path: inset(50%);
+}
+
+main:focus {
+    outline: none;
+}
+
+@media print {
+    .skip-link,
+    .site-bar {
+        display: none;
+    }
+}

@@ -12,12 +12,15 @@
 
 import { el } from './dom.js';
 
+const number = (value, locale) => new Intl.NumberFormat(locale).format(value);
+
 export class Pager {
     #page = 0;
 
     /**
      * @param {object} options
-     * @param {object} options.strings
+     * @param {object} options.strings `previousPage`, `nextPage`, `ofTotal`, and
+     *   the `locale` its figures are written in.
      * @param {number} options.pageSize
      * @param {() => void} options.onChange Called after the page changes.
      */
@@ -30,6 +33,14 @@ export class Pager {
     /** Back to the first page — call when the underlying list changes. */
     reset() {
         this.#page = 0;
+    }
+
+    /** Turns to the page holding item `index`. Returns whether that is another page. */
+    show(index) {
+        const page = Math.floor(index / this.pageSize);
+        const turned = page !== this.#page;
+        this.#page = page;
+        return turned;
     }
 
     /**
@@ -77,7 +88,7 @@ export class Pager {
             }),
             el('span', {
                 class: 'pager__range',
-                text: `${from}–${to} ${this.strings.ofTotal} ${total}`
+                text: `${number(from, this.strings.locale)}–${number(to, this.strings.locale)} ${this.strings.ofTotal} ${number(total, this.strings.locale)}`
             }),
             el('button', {
                 class: 'pager__button',

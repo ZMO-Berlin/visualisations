@@ -51,8 +51,20 @@
 
 /* Pushed to the far end: it acts on the result, not on what the result is. */
 .field--action {
-    margin-left: auto;
     flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    margin-left: auto;
+}
+
+.save-status:not(:empty) {
+    margin-right: var(--s-3);
+}
+
+.save-status {
+    font-size: var(--text-xs);
+    color: var(--c-ink-muted);
 }
 
 /* ------------------------------------------------------------- Segmented */
@@ -61,7 +73,6 @@
     display: flex;
     border: 1px solid var(--c-line-strong);
     border-radius: var(--r-sm);
-    overflow: hidden;
     /* Four unit names will not fit a phone; the group scrolls rather than
        wrapping into a second row that changes the toolbar's height. */
     max-width: 100%;
@@ -74,6 +85,8 @@
 }
 
 .segmented__option {
+    flex: none;
+    min-height: 36px;
     padding: var(--s-2) var(--s-4);
     font: inherit;
     font-size: var(--text-sm);

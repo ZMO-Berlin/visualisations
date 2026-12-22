@@ -10,6 +10,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
+    min-height: 36px;
     padding: var(--s-2) var(--s-3);
     font: inherit;
     font-size: var(--text-sm);
@@ -37,21 +38,15 @@
 .save-button:disabled {
     color: var(--c-ink-faint);
     border-color: var(--c-line);
-    cursor: progress;
+    cursor: default;
 }
 
-.save-button .save-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.save-icon {
+    width: 16px;
+    height: 16px;
     color: var(--c-ink-soft);
 }
 
 .save-button:hover:not(:disabled) .save-icon {
     color: var(--c-accent);
-}
-
-.save-button svg {
-    width: 14px;
-    height: 14px;
 }

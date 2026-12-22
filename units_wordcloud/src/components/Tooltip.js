@@ -1,97 +1,54 @@
-import { getTranslations } from '../utils/translations.js';
+import { el } from '../../../shared/dom.js';
+import { getLocale, getTranslations } from '../utils/translations.js';
+
+/** Distance between the pointer and the label. */
+const MARGIN = 10;
 
 /**
  * Floating label showing a word's rank and frequency on hover.
  *
- * A single element is created per instance and reused; it is appended to
- * `document.body` so it is never clipped by the cloud's `overflow: hidden`.
+ * One element, reused, and a child of `<body>` so the cloud's
+ * `overflow: hidden` never clips it. It is `position: fixed`, so it is placed
+ * with the pointer's position in the window, not in the page: the two differ
+ * as soon as the page is scrolled.
  */
 export class Tooltip {
-    /**
-     * @param {object} [deps]
-     * @param {import('../config/ConfigManager.js').ConfigManager} [deps.config]
-     */
-    constructor({ config } = {}) {
-        this.config = config;
+    constructor() {
         this.translations = getTranslations();
-        this.tooltip = this.createElement();
+        this.number = new Intl.NumberFormat(getLocale());
+        // The page ships an empty `#tooltip`; a host page without one gets it here.
+        this.element = document.getElementById('tooltip') ?? el('div', { id: 'tooltip', role: 'tooltip' });
+        if (!this.element.isConnected) document.body.append(this.element);
     }
 
-    createElement() {
-        // The page ships an empty `#tooltip` placeholder; reuse it when present
-        // so styling hooks stay stable, otherwise create one.
-        const existing = document.getElementById('tooltip');
-        if (existing) return existing;
+    show({ clientX, clientY }, { text, originalSize, rank }) {
+        this.element.replaceChildren(el('div', { class: 'tooltip-content' }, [
+            Tooltip.row(`#${rank}`, text),
+            Tooltip.row(`${this.translations.frequency}:`, this.number.format(originalSize))
+        ]));
 
-        const tooltip = document.createElement('div');
-        tooltip.id = 'tooltip';
-        tooltip.setAttribute('role', 'tooltip');
-        document.body.appendChild(tooltip);
-        return tooltip;
-    }
+        // Measured once the content is in place, then flipped towards
+        // whichever side of the pointer has room.
+        const { offsetWidth: width, offsetHeight: height } = this.element;
+        let left = clientX + MARGIN;
+        let top = clientY - height - MARGIN;
+        if (left + width > window.innerWidth) left = clientX - width - MARGIN;
+        if (top < 0) top = clientY + MARGIN;
 
-    show(event, data) {
-        if (!this.tooltip) {
-            this.tooltip = this.createElement();
-        }
-
-        this.tooltip.replaceChildren(...this.buildRows(data));
-
-        // Measure after content is in place, then flip the tooltip toward
-        // whichever side has room.
-        const { offsetWidth, offsetHeight } = this.tooltip;
-        const margin = 10;
-
-        let left = event.pageX + margin;
-        let top = event.pageY - offsetHeight - margin;
-
-        if (left + offsetWidth > window.innerWidth) {
-            left = event.pageX - offsetWidth - margin;
-        }
-        if (top < 0) {
-            top = event.pageY + margin;
-        }
-
-        this.tooltip.style.left = `${Math.max(left, 0)}px`;
-        this.tooltip.style.top = `${top}px`;
-        this.tooltip.classList.add('visible');
+        this.element.style.left = `${Math.max(left, 0)}px`;
+        this.element.style.top = `${top}px`;
+        this.element.classList.add('visible');
     }
 
     hide() {
-        this.tooltip?.classList.remove('visible');
+        this.element.classList.remove('visible');
     }
 
-    /** Builds the rows as nodes; word text is never interpolated into markup. */
-    buildRows({ text, originalSize, rank, units }) {
-        const content = document.createElement('div');
-        content.className = 'tooltip-content';
-
-        content.appendChild(Tooltip.createRow(`#${rank}`, text));
-        content.appendChild(Tooltip.createRow(`${this.translations.frequency}:`, originalSize));
-
-        if (Array.isArray(units) && units.length > 0) {
-            content.appendChild(Tooltip.createRow(`${this.translations.units}:`, units.join(', ')));
-        }
-
-        return [content];
-    }
-
-    static createRow(label, value) {
-        const row = document.createElement('div');
-        row.className = 'tooltip-row';
-
-        const labelEl = document.createElement('span');
-        labelEl.textContent = label;
-
-        const valueEl = document.createElement('strong');
-        valueEl.textContent = value;
-
-        row.append(labelEl, document.createTextNode(' '), valueEl);
-        return row;
+    static row(label, value) {
+        return el('div', { class: 'tooltip-row' }, [el('span', { text: label }), ' ', el('strong', { text: value })]);
     }
 
     destroy() {
-        this.tooltip?.remove();
-        this.tooltip = null;
+        this.element.remove();
     }
 }

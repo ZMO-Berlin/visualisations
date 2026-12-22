@@ -5,7 +5,8 @@
  * multi-word, and different lengths in English and German. In HTML they wrap,
  * ellipsize and reflow for free; in SVG each one would need measuring and
  * truncating by hand at every breakpoint. Each row is a real `<button>`, so
- * keyboard navigation, focus rings and `aria-pressed` come from the platform.
+ * focus rings and `aria-pressed` come from the platform; the ranking as a whole
+ * is one tab stop, and the up and down arrows move within it.
  *
  * Bars are scaled against the largest count in the *whole* ranking, not the
  * largest on the current page: rescaling per page would make page 5 look like
@@ -13,7 +14,9 @@
  */
 
 import { el, mount } from '../../utils/dom.js';
-import { Pager } from '../Pager.js';
+import { formatNumber } from '../../utils/format.js';
+import { Pager } from '../../../../shared/pager.js';
+import { roving } from '../../../../shared/roving.js';
 
 export class BarChart {
     #data = [];
@@ -24,24 +27,26 @@ export class BarChart {
      * @param {object} deps
      * @param {object} deps.settings
      * @param {object} deps.strings
+     * @param {string} deps.label What is ranked, for the list's accessible name.
      * @param {(key: string) => void} deps.onSelect
      * @param {(key: string) => string} [deps.formatLabel]
+     * @param {number} [deps.pageSize]
      */
-    constructor(container, { settings, strings, onSelect, formatLabel, formatTitle, seriesIndex }) {
+    constructor(container, { settings, strings, label, onSelect, formatLabel, formatTitle, seriesClass, pageSize = settings.charts.pageSize }) {
         this.container = container;
         this.strings = strings;
+        this.label = label;
         this.onSelect = onSelect;
         this.formatLabel = formatLabel ?? (key => key);
         // The hover text; the theme ranking puts each theme's description here.
-        this.formatTitle = formatTitle ?? ((key, count) => `${this.formatLabel(key)} — ${count}`);
-        // Only the document-type chart passes this: its bars share the stacked
-        // timeline's colours, so one type is the same colour in both panels.
-        // The author and venue rankings stay single-hue.
-        this.seriesIndex = seriesIndex ?? null;
+        this.formatTitle = formatTitle ?? ((key, count) => `${this.formatLabel(key)} — ${formatNumber(count, strings.locale)}`);
+        // The class that colours a bar. Only document types (in the timeline's
+        // colours) and themes (in their area's) pass this; the rest are one hue.
+        this.seriesClass = seriesClass ?? null;
 
         this.pager = new Pager({
             strings,
-            pageSize: settings.charts.pageSize,
+            pageSize,
             onChange: () => this.#draw()
         });
     }
@@ -63,6 +68,12 @@ export class BarChart {
         this.#draw();
     }
 
+    /** The last drawing failed, so the same data must be drawn again. */
+    invalidate() {
+        this.#data = [];
+        this.#selected = new Set();
+    }
+
     /** The whole ranking last drawn, every page of it: what its CSV holds. */
     get data() {
         return this.#data;
@@ -76,9 +87,13 @@ export class BarChart {
 
         const max = this.#data[0].count;
         const rows = this.pager.slice(this.#data);
+        const bars = el('div', {
+            class: 'bars', role: 'toolbar', 'aria-orientation': 'vertical', 'aria-label': this.label
+        }, rows.map(row => this.#row(row, max)));
+        roving(bars, '.bar', { orientation: 'vertical', first: bar => bar.getAttribute('aria-pressed') === 'true' });
 
         mount(this.container, el('div', {}, [
-            el('div', { class: 'bars' }, rows.map(row => this.#row(row, max))),
+            bars,
             this.pager.control(this.#data.length)
         ]));
     }
@@ -98,11 +113,11 @@ export class BarChart {
             el('span', { class: 'bar__label', text: this.formatLabel(key) }),
             el('span', { class: 'bar__track' }, [
                 el('span', {
-                    class: `bar__fill${this.seriesIndex ? ` series-${this.seriesIndex(key)}` : ''}`,
+                    class: `bar__fill${this.seriesClass ? ` ${this.seriesClass(key)}` : ''}`,
                     style: { width: `${share}%` }
                 })
             ]),
-            el('span', { class: 'bar__count', text: String(count) })
+            el('span', { class: 'bar__count', text: formatNumber(count, this.strings.locale) })
         ]);
     }
 

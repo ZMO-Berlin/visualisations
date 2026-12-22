@@ -1,17 +1,3 @@
-import { showFreshness } from '../../shared/freshness.js';
-import { bindLifecycle, writeParams } from '../../shared/state-url.js';
-import { exploreStrings } from '../../shared/explore-strings.js';
-import { copyView, csv, download } from '../../shared/download.js';
-import { exportTimeline } from '../../shared/chart-export.js';
-import { canCopyImage, copyPng, fileName, savePng } from '../../shared/snapshot.js';
-import { decodeFilters, encodeFilters, FILTER_KEYS } from './store/url.js';
-import { Analysis } from './components/Analysis.js';
-import { AuthorProfiles } from './components/AuthorProfiles.js';
-import { enrichedSections } from './components/EnrichedSections.js';
-import { extraSections } from './components/ExtraSections.js';
-import { ThemePanel } from './components/ThemePanel.js';
-import { RegionPanel } from './components/RegionPanel.js';
-import { YearRange } from './components/YearRange.js';
 /**
  * Application root: the one place where dependencies are constructed and wired.
  *
@@ -21,55 +7,46 @@ import { YearRange } from './components/YearRange.js';
  * store publishes a new state, and `render` redraws from it.
  */
 
+import { exploreStrings } from '../../shared/explore-strings.js';
+import { bindLifecycle, writeParams } from '../../shared/state-url.js';
 import { createSettings } from './config/settings.js';
-import { fill, getLocale, getTranslations, languageName, translateType } from './utils/translations.js';
 import { PublicationService } from './services/PublicationService.js';
 import { AppStore } from './store/AppStore.js';
 import { accessOf, isEmpty, UNDETERMINED } from './store/filters.js';
-import {
-    coauthorGraph, countValues, rank, stackedYearSeries, topKeysWithOther, yearExtent
-} from './utils/aggregate.js';
-import { el, fullscreenButton, mount, panel, saveMenu } from './utils/dom.js';
+import { decodeFilters, encodeFilters, FILTER_KEYS } from './store/url.js';
+import { countValues, rank, stackedYearSeries, yearExtent } from './utils/aggregate.js';
+import { countTypes, DocumentTypes, OTHER_TYPES } from './utils/document-types.js';
+import { el, panel } from './utils/dom.js';
 import { formatNumber } from './utils/format.js';
-import { Tooltip } from './components/Tooltip.js';
-import { Summary } from './components/Summary.js';
+import { Guard } from './utils/guard.js';
+import { ReadingPlace } from './utils/reading-place.js';
+import { fill, getLocale, getTranslations, languageName } from './utils/translations.js';
+import { Analysis } from './components/Analysis.js';
+import { AuthorProfiles } from './components/AuthorProfiles.js';
+import { ChartExport, rankingRows, timelineRows } from './components/ChartExport.js';
+import { enrichedSections } from './components/EnrichedSections.js';
+import { extraSections } from './components/ExtraSections.js';
 import { FilterBar } from './components/FilterBar.js';
 import { FilterDock } from './components/FilterDock.js';
-import { ReadingPlace } from './utils/reading-place.js';
-import { Timeline } from './components/charts/Timeline.js';
-import { BarChart } from './components/charts/BarChart.js';
-import { VenueChart } from './components/charts/VenueChart.js';
-import { ShareBar } from './components/charts/ShareBar.js';
-import { CoauthorNetwork } from './components/charts/CoauthorNetwork.js';
+import { Layer } from './components/Layer.js';
+import { NetworkPanel } from './components/NetworkPanel.js';
+import { PageHeader } from './components/PageHeader.js';
 import { PublicationList } from './components/PublicationList.js';
+import { RegionPanel } from './components/RegionPanel.js';
+import { registerSections } from './components/RegisterSections.js';
+import { SectionNav } from './components/SectionNav.js';
+import { Summary } from './components/Summary.js';
+import { ThemePanel } from './components/ThemePanel.js';
+import { Tooltip } from './components/Tooltip.js';
+import { ViewActions } from './components/ViewActions.js';
+import { YearRange } from './components/YearRange.js';
+import { BarChart } from './components/charts/BarChart.js';
+import { ShareBar } from './components/charts/ShareBar.js';
+import { Timeline } from './components/charts/Timeline.js';
+import { VenueChart } from './components/charts/VenueChart.js';
 
-/**
- * The key a publication with no document type is counted under.
- *
- * Empty string rather than a sentinel because it is also the *filter* value:
- * `filters.type.has(record.type ?? '')` is what makes "No document type"
- * selectable like any other type.
- */
-const UNTYPED = '';
-
-/** The stacked timeline's bucket for the types below the palette's eighth slot. */
-const OTHER_TYPES = '__other__';
-
-/**
- * Type counts, with the untyped records under their own key.
- *
- * `countValues` drops empty keys, which is right for a missing journal name but
- * wrong here: "no document type" is 35 real publications and an answer a reader
- * can act on, not an absence to hide.
- */
-function countTypes(records) {
-    const counts = countValues(records, record => record.type);
-    const untyped = records.filter(record => !record.type).length;
-    if (untyped) {
-        counts.set(UNTYPED, untyped);
-    }
-    return counts;
-}
+/** Kinds of access in a fixed order, not ranked: "unknown" is the largest and would read as the headline. */
+const ACCESS = ['open', 'closed', 'unknown'];
 
 /**
  * Resolves the app root from this module's own URL.
@@ -82,330 +59,146 @@ function resolveBasePath() {
     return new URL('../', import.meta.url).href.replace(/\/$/, '');
 }
 
-/**
- * A titled frame plus the element its chart draws into.
- *
- * `exporter`, when given, puts a save menu in the head; what it pictures is
- * the body, so the panel's own buttons stay out of the picture. `rows`, when
- * given, adds the chart's numbers as CSV to that menu.
- */
-function makePanel(options, exporter, rows) {
-    const body = el('div', {});
-    return { section: panel({ ...options, actions: exporter?.(options.title, () => body, null, rows) }, body), body };
-}
-
 function bootstrap() {
     const locale = getLocale();
     const strings = getTranslations(locale);
     const extra = exploreStrings(locale);
     const settings = createSettings({ basePath: resolveBasePath() });
     const debug = new URLSearchParams(window.location.search).has('debug');
+    // The page loads these as globals; injecting them keeps the components
+    // free of that assumption and testable with a stub.
+    const { d3, topojson } = window;
 
     const service = new PublicationService({ settings });
     const store = new AppStore({ settings: { ...settings, debug }, service });
     store.replaceFilters(decodeFilters(location.search));
 
-    const header = document.getElementById('header');
-    const status = document.getElementById('status');
-    const panels = document.getElementById('panels');
+    const byId = id => document.getElementById(id);
+    const status = byId('status');
+    const panels = byId('panels');
     const place = new ReadingPlace(panels.closest('main') ?? document.body);
     const tooltip = new Tooltip();
+    const guard = new Guard(extra.chartFailed);
+    const types = new DocumentTypes({ strings, limit: settings.charts.seriesLimit });
+    const header = new PageHeader({ header: byId('header'), credit: byId('credit') }, { strings, extra, locale });
 
-    document.title = strings.title;
+    // --- Names --------------------------------------------------------------
 
-    // --- Static chrome ------------------------------------------------------
+    // The theme and region panels own their labels, and are configured once
+    // their files have arrived; until then a key stands for itself.
+    const label = {
+        theme: id => themePanel.label?.(id) ?? id,
+        region: id => regionPanel.macroLabel?.(id) ?? id,
+        place: id => regionPanel.label?.(id) ?? id,
+        heading: id => store.getState().subjects?.headings?.[id]?.label ?? id,
+        language: code => languageName(strings, locale, code),
+        access: value => strings.accessLabel[value] ?? value
+    };
+    const themeSlot = id => themePanel.slotOf?.get(id) ?? 8;
+    const personOf = name => store.getState().people[name];
 
-    // The language link that used to live here has moved to the shared site
-    // bar, which carries it on all three pages — and knows how to send a reader
-    // to the same view in the other language rather than to its front page.
-    mount(header, el('div', { class: 'header__bar' }, [
-        el('div', { class: 'header__text' }, [
-            el('p', { class: 'eyebrow', text: strings.register }),
-            el('h1', { class: 'header__title', text: strings.heading }),
-            el('p', { class: 'header__intro', text: strings.intro })
-        ]),
-        // Filled by `renderSource` once the dataset says where it was crawled.
-        el('div', { id: 'source', class: 'header__source' })
-    ]));
+    // --- Filters ------------------------------------------------------------
 
-    // Written once, outside `render`, so it is on the page while the data is
-    // still loading and stays there if the fetch fails. `target="_blank"`
-    // because the dashboard is also embedded in an iframe on zmo.de, where a
-    // same-tab link would replace it with a personal site.
-    document.getElementById('credit').append(
-        el('p', { class: 'credit' }, [
-            `${strings.credit} `,
-            el('a', {
-                href: 'https://www.frederickmadore.com/',
-                target: '_blank', rel: 'noopener noreferrer',
-                text: 'Frédérick Madore'
-            })
-        ])
-    );
+    // The filter bar owns the command panel, and the summary is written into
+    // a slot inside it.
+    const filterBar = new FilterBar(byId('filters'), {
+        strings, store,
+        labels: {
+            theme: label.theme, lang: label.language, access: label.access,
+            region: label.region, place: label.place, gnd: label.heading
+        }
+    });
+    const summary = new Summary(filterBar.countsSlot, { strings, locale });
+    const filterDock = new FilterDock({ filterBar, strings, extra, locale });
+
+    const chartExport = new ChartExport({ store, strings, extra, locale, describe: filters => filterBar.describe(filters) });
+    const exporter = chartExport.menu;
+    const actions = new ViewActions({ store, strings, extra, locale, chartExport, labels: label });
+    const profilesSlot = el('div', { class: 'profiles-slot', hidden: true });
+    const profiles = new AuthorProfiles(profilesSlot, { strings });
 
     // --- Panels -------------------------------------------------------------
 
-    /** The active filters in words — the same words as the chips — and the size of the selection. */
-    const scopeLine = () => {
-        const state = store.getState();
-        const total = formatNumber(state.publications.length, locale);
-        const chips = filterBar.chips(state.filters).map(chip => chip.querySelector('.chip__label').textContent);
-        return chips.length
-            ? `${extra.filters}: ${chips.join(' · ')} — ${fill(extra.ofRegister, { n: formatNumber(store.select().length, locale), total })}`
-            : fill(extra.wholeRegister, { total });
-    };
-
+    const fullscreen = { enter: strings.fullscreen, exit: strings.exitFullscreen };
     /**
-     * A chart's numbers as CSV: the rows the chart was drawn from — the whole
-     * ranking, not the page on screen — under the labels the chart shows.
-     * Like the list's CSV, every row ends with the dataset and the scope, here
-     * in the words the picture is headed with, so a file that has left the
-     * page still says what it counts.
-     *
-     * @param {string} title
-     * @param {() => Array<Array>} rows The header first, then one row per mark.
+     * A titled frame plus the element its chart draws into. What its save menu
+     * pictures is that element, so the panel's own buttons stay out of the
+     * picture; `rows` are the chart's numbers for the CSV.
      */
-    const saveCsv = (title, rows) => {
-        const [head, ...body] = rows();
-        const dataset = store.getState().meta.datasetId;
-        const words = scopeLine();
-        download(csv([[...head, 'dataset', 'scope'], ...body.map(row => [...row, dataset, words])]), fileName(title, 'zmo', 'csv'));
+    const makePanel = ({ title, hint, wide, rows }) => {
+        const body = el('div');
+        const section = panel({ title, hint, fullscreen, actions: rows && exporter(title, () => body, null, rows) }, body);
+        if (wide) section.classList.add('panel--wide');
+        return { section, body, title };
     };
-
-    /**
-     * The save menu of one chart.
-     *
-     * The picture is of the live chart, so the filters, the selection and the
-     * styling are the reader's. It is headed by the chart's title and the
-     * scope, and footed by the source and the dataset, so it can be traced once
-     * it has left the page; saving and copying make the same picture. `note`
-     * is for a caveat the chart must not travel without; `rows`, when a chart
-     * supplies them, adds its numbers as CSV (see `saveCsv`).
-     *
-     * @param {string} title
-     * @param {() => Element} node
-     * @param {(() => string)|null} [note]
-     * @param {(() => Array<Array>)|null} [rows]
-     */
-    const exporter = (title, node, note, rows) => {
-        const picture = () => {
-            const state = store.getState();
-            return {
-                title,
-                scope: scopeLine() + (note ? `\n${note()}` : ''),
-                footer: `${strings.source}: ${(state.meta.source ?? '').replace(/^https?:\/\/(www\.)?/, '')} · ${extra.dataset} ${state.meta.datasetId}`
-            };
-        };
-        return saveMenu({ save: `${extra.saveAs}: ${title}`, failed: extra.exportError }, [
-            { label: extra.pngImage, run: () => savePng(node(), picture()) },
-            canCopyImage() && { label: extra.copyImage, done: extra.imageCopied, run: () => copyPng(node(), picture()) },
-            rows && { label: extra.csvData, run: () => saveCsv(title, rows) }
-        ]);
-    };
-
-    /**
-     * The rows of a ranking for its CSV. `chart` is a getter because the
-     * charts are built after their panels; `format` is the chart's own label
-     * formatter, and where there is one the raw key follows as `id`.
-     */
-    const rankingRows = (column, chart, format) => () => [
-        [typeof column === 'function' ? column() : column, 'publications', ...(format ? ['id'] : [])],
-        ...(chart()?.data ?? []).map(({ key, count }) => [format ? format(key) : key, count, ...(format ? [key] : [])])
-    ];
 
     /** The stacked timeline as last drawn, so its CSV holds what is on screen. */
     let timelineSeries = [];
-    const timelineRows = () => {
-        const order = types?.order ?? [];
-        return [['year', ...order.map(typeLabel), 'total'], ...timelineSeries.map(entry => {
-            const counts = new Map(entry.segments.map(segment => [segment.key, segment.count]));
-            return [entry.year, ...order.map(key => counts.get(key) ?? 0), entry.total];
-        })];
-    };
 
-    const accessRows = () => [
-        ['open_access', 'publications', 'percent', 'id'],
-        ...accessChart.data.map(({ key, count }) => [
-            strings.accessLabel[key] ?? key, count, (accessChart.share(count) * 100).toFixed(1), key
-        ])
-    ];
+    const timelinePanel = makePanel({
+        title: strings.overTime, hint: strings.overTimeHint, wide: true, rows: () => timelineRows(timelineSeries, types)
+    });
+    const themesPanel = makePanel({
+        title: strings.themes, hint: strings.themesHint, wide: true, rows: rankingRows('theme', () => themePanel.ranking, label.theme)
+    });
+    const regionsPanel = makePanel({
+        title: strings.regions, hint: strings.regionsHint, wide: true, rows: rankingRows('place', () => regionPanel.ranking, label.place)
+    });
+    const typePanel = makePanel({ title: strings.documentTypes, rows: rankingRows('type', () => typeChart, types.label) });
+    const authorPanel = makePanel({ title: strings.topAuthors, rows: rankingRows('author', () => authorChart) });
+    const languagePanel = makePanel({
+        title: strings.languages, hint: strings.languagesHint, rows: rankingRows('language', () => languageChart, label.language)
+    });
+    const accessPanel = makePanel({
+        title: strings.access, hint: strings.accessHint,
+        rows: () => [
+            ['open_access', 'publications', 'percent', 'id'],
+            ...accessChart.data.map(({ key, count }) => [label.access(key), count, (accessChart.share(count) * 100).toFixed(1), key])
+        ]
+    });
+    const subjectsPanel = makePanel({
+        title: strings.subjects, wide: true, rows: rankingRows('gnd_subject', () => subjectChart, label.heading)
+    });
+    const venuePanel = makePanel({
+        title: strings.venues, wide: true, rows: rankingRows(() => venueChart.field, () => venueChart)
+    });
+    const analysisPanel = makePanel({ title: extra.analysis, wide: true });
+    const network = new NetworkPanel({
+        store, settings, strings, extra, locale, tooltip, d3, guard, fullscreen, exporter, personOf
+    });
+    const listPanel = makePanel({ title: strings.publicationList, wide: true });
+    listPanel.section.append(el('a', { class: 'panel__foot-link', href: '#filters', text: extra.backFilters }));
 
-    // Every chart panel can be shown on the whole screen.
-    const fullscreen = { enter: strings.fullscreen, exit: strings.exitFullscreen };
-    const timelinePanel = makePanel({ title: strings.overTime, hint: strings.overTimeHint, fullscreen }, exporter, timelineRows);
-    const themesPanel = makePanel({ title: strings.themes, hint: strings.themesHint, fullscreen }, exporter,
-        rankingRows('theme', () => themePanel.ranking, id => themeLabel(id)));
-    const regionsPanel = makePanel({ title: strings.regions, hint: strings.regionsHint, fullscreen }, exporter,
-        rankingRows('place', () => regionPanel.ranking, id => placeLabel(id)));
-    const typePanel = makePanel({ title: strings.documentTypes, fullscreen }, exporter,
-        rankingRows('type', () => typeChart, key => typeLabel(key)));
-    const authorPanel = makePanel({ title: strings.topAuthors, fullscreen }, exporter, rankingRows('author', () => authorChart));
-    const languagePanel = makePanel({ title: strings.languages, hint: strings.languagesHint, fullscreen }, exporter,
-        rankingRows('language', () => languageChart, code => languageName(strings, locale, code)));
-    const accessPanel = makePanel({ title: strings.access, hint: strings.accessHint, fullscreen }, exporter, accessRows);
-    const subjectsPanel = makePanel({ title: strings.subjects, fullscreen }, exporter,
-        rankingRows('gnd_subject', () => subjectChart, id => headingLabel(id)));
-    const venuePanel = makePanel({ title: strings.venues, fullscreen }, exporter,
-        rankingRows(() => venueChart.field, () => venueChart));
-    const networkPanel = makePanel({ title: strings.coauthorship, hint: strings.coauthorshipHint });
-    const listPanel = makePanel({ title: strings.publicationList });
+    // Their files are optional: shown once they have arrived.
+    for (const { section } of [themesPanel, regionsPanel, subjectsPanel]) section.hidden = true;
 
-    timelinePanel.section.classList.add('panel--wide');
-    themesPanel.section.classList.add('panel--wide');
-    themesPanel.section.hidden = true;
-    regionsPanel.section.classList.add('panel--wide');
-    regionsPanel.section.hidden = true;
-    subjectsPanel.section.classList.add('panel--wide');
-    subjectsPanel.section.hidden = true;
-    networkPanel.section.classList.add('panel--wide');
-    venuePanel.section.classList.add('panel--wide');
-    listPanel.section.id = 'publication-results';
-    listPanel.section.classList.add('panel--wide');
+    const nav = new SectionNav(strings.sections, Object.entries({
+        years: timelinePanel, themes: themesPanel, regions: regionsPanel, types: typePanel, authors: authorPanel,
+        languages: languagePanel, access: accessPanel, subjects: subjectsPanel, venues: venuePanel,
+        patterns: analysisPanel, coauthors: network, list: listPanel
+    }).map(([key, { section }]) => ({
+        section, title: strings.nav[key],
+        // The list's id is the one that links from outside have always used.
+        id: key === 'list' ? 'publication-results' : key
+    })));
+    nav.element.hidden = true;
+    panels.replaceChildren(...nav.sections);
+    byId('filters').after(profilesSlot, actions.element, el('p', { class: 'explore-hint', text: extra.scope }), nav.element);
 
-    panels.replaceChildren(
-        timelinePanel.section, themesPanel.section, regionsPanel.section, typePanel.section, authorPanel.section,
-        languagePanel.section, accessPanel.section, subjectsPanel.section,
-        venuePanel.section, networkPanel.section, listPanel.section
-    );
+    // --- Charts -------------------------------------------------------------
 
     // Under the timeline, inside its panel: a second way to set the same years.
     const yearRangeBox = el('div', { class: 'year-range-slot' });
     timelinePanel.section.append(yearRangeBox);
     const yearRange = new YearRange(yearRangeBox, { strings, store });
 
-    // Built before the analysis sections and the list, which borrow its theme
-    // labels and colours; configured once the themes file has arrived.
     const themePanel = new ThemePanel(themesPanel.body, { settings, strings, locale, tooltip, store });
-    const themeLabel = id => themePanel.label?.(id) ?? id;
-    const themeSlot = id => themePanel.slotOf?.get(id) ?? 8;
-    const personOf = name => store.getState().people[name];
-
     const regionPanel = new RegionPanel(regionsPanel.body, { settings, strings, locale, tooltip, store, service });
-    const placeLabel = id => regionPanel.label?.(id) ?? id;
-    const headingLabel = id => store.getState().subjects?.headings?.[id]?.label ?? id;
-
-    const analysisBody = el('div');
-    const analysisPanel = panel({ title: extra.analysis, fullscreen }, analysisBody);
-    analysisPanel.classList.add('panel--wide');
-    networkPanel.section.before(analysisPanel);
-    const analysis = new Analysis(analysisBody, {
-        store, strings: extra, typeLabel,
-        exporter,
-        sections: [
-            ...enrichedSections({ store, strings, locale, service, d3: window.d3, tooltip, themePanel, regionPanel, exporter }),
-            ...extraSections({ store, strings, locale, service, d3: window.d3, topojson: window.topojson, tooltip, themePanel, exporter })
-        ]
-    });
-    const networkContent = networkPanel.section.querySelector('.panel__body');
-    const disclosure = el('details', { class: 'analysis-section' }, [el('summary', { text: strings.coauthorship }), networkContent]);
-    networkPanel.section.append(disclosure);
-    networkPanel.section.querySelector('.panel__head').hidden = true;
-    networkContent.prepend(
-        // The panel's own head is hidden behind the disclosure, so its
-        // full-screen button sits with the graph.
-        el('div', { class: 'fullscreen-row' }, [
-            exporter(strings.coauthorship, () => networkContent),
-            fullscreenButton(networkPanel.section, fullscreen)
-        ]),
-        // How to read the graph travels with its picture; how to drive it
-        // means nothing on paper, so it is a paragraph of its own, left out.
-        el('p', { class: 'explore-hint', text: `${extra.networkLegend} ${strings.networkZmo}` }),
-        el('p', { class: 'explore-hint', 'data-no-export': true, text: extra.networkHowTo })
-    );
-    disclosure.addEventListener('toggle', () => {
-        if (disclosure.open) renderNetwork(); else network.suspend();
-    });
-    const methods = el('details', { class: 'methodology' }, [el('summary', { text: extra.methodology }), el('p', { text: extra.publicationMethod })]);
-    const sources = el('p');
-    const coverage = el('p'); methods.append(sources, coverage);
-    header.after(methods);
-    showFreshness('publication', methods, locale, extra.refresh);
-    const actions = el('div', { class: 'explore-actions' });
-    const exportStatus = el('span', { role: 'status' });
-    const scope = () => encodeFilters(store.getState().filters).map(([key, value]) => `${key}: ${value}`).join(' · ') || extra.publications;
-    actions.append(el('a', { href: '#publication-results', text: extra.viewRecords }),
-        el('button', { type: 'button', text: extra.copyLink, on: { click: e => copyView(e.currentTarget, extra) } }),
-        el('button', { type: 'button', text: extra.csv, dataset: { export: '' }, on: { click: () => {
-            const state = store.getState();
-            download(csv([['title', 'authors', 'year', 'type', 'journal', 'publisher', 'doi', 'url', 'language_detected', 'theme_ai_label', 'places_named', 'gnd_subjects', 'open_access_openalex', 'openalex', 'dataset', 'scope'],
-                ...store.select().map(r => [r.title, r.authors?.join('; '), r.year, r.type, r.journal, r.publisher, r.doi, r.url,
-                    r.lang ?? UNDETERMINED, r.theme ? themeLabel(r.theme) : '', (r.places ?? []).map(placeLabel).join('; '),
-                    (r.gnd ?? []).map(headingLabel).join('; '), accessOf(r), r.openalex, state.meta.datasetId, scope()])]), 'zmo-publications.csv');
-        } } }));
-    for (const format of ['svg']) actions.append(el('button', { type: 'button', text: extra[format], dataset: { export: '' }, on: { click: async e => {
-        const button = e.currentTarget; button.disabled = true;
-        try {
-            const state = store.getState(); const span = yearExtent(store.select());
-            const rows = span ? stackedYearSeries(store.select(), span, () => '*', ['*']) : [];
-            await exportTimeline(rows, { title: strings.overTime, source: state.meta.source, datasetId: state.meta.datasetId, scope: scope(), locale }, format);
-            exportStatus.textContent = '';
-        } catch { exportStatus.textContent = extra.exportError; }
-        finally { button.disabled = false; }
-    } } }));
-    actions.append(exportStatus);
-    const profilesSlot = el('div', { class: 'profiles-slot', hidden: true });
-    document.getElementById('filters').after(profilesSlot, actions, el('p', { class: 'explore-hint', text: extra.scope }));
-    const profiles = new AuthorProfiles(profilesSlot, { strings });
-    listPanel.section.append(el('a', { href: '#filters', text: extra.backFilters }));
-
-    // Order matters: the filter bar owns the command panel, and the summary is
-    // written into a slot inside it.
-    const filterBar = new FilterBar(document.getElementById('filters'), {
-        strings, store,
-        labels: {
-            theme: themeLabel,
-            lang: code => languageName(strings, locale, code),
-            access: value => strings.accessLabel[value] ?? value,
-            region: id => regionPanel.macroLabel?.(id) ?? id,
-            place: placeLabel,
-            gnd: headingLabel
-        }
-    });
-    const summary = new Summary(filterBar.countsSlot, { strings, locale });
-    const filterDock = new FilterDock({ filterBar, strings, extra, locale });
-
-    /**
-     * Document types in a fixed order, with the smallest folded into one
-     * bucket, and the palette slot each one owns.
-     *
-     * Built once from the whole dataset the first time it renders, then never
-     * rebuilt: the colour has to follow the document type, not its rank within
-     * whatever the reader has currently filtered to.
-     */
-    let types = null;
-
-    function typeLabel(key) {
-        if (key === OTHER_TYPES) {
-            return strings.otherTypes;
-        }
-        return key ? translateType(strings, key) : strings.untyped;
-    }
-
-    /** 1-based palette slot; anything unranked falls into the last one. */
-    function typeSlot(key) {
-        const index = types.order.indexOf(types.keyOf(key));
-        return (index === -1 ? types.order.length : index) + 1;
-    }
-
-    /**
-     * Which legend entries read as selected.
-     *
-     * The filter holds real document types, so the folded bucket has to be
-     * derived: it is on only when every type inside it is.
-     */
-    function legendSelection(selectedTypes) {
-        const selection = new Set(selectedTypes);
-        if (types.folded.length && types.folded.every(key => selectedTypes.has(key))) {
-            selection.add(OTHER_TYPES);
-        }
-        return selection;
-    }
 
     const timeline = new Timeline(timelinePanel.body, {
         strings, tooltip,
-        get order() { return types.order; },
-        formatSeries: typeLabel,
-        seriesIndex: typeSlot,
+        formatSeries: types.label,
+        seriesClass: types.seriesClass,
         onSelectYear: year => store.toggleYear(year),
         // The bucket stands for several real types, so selecting it selects all
         // of them — the alternative would be a legend entry that filters to
@@ -415,67 +208,53 @@ function bootstrap() {
             : store.toggle('type', key))
     });
 
-    const typeChart = new BarChart(typePanel.body, {
-        settings, strings,
-        onSelect: type => store.toggle('type', type),
-        formatLabel: typeLabel,
-        seriesIndex: typeSlot
+    const ranking = (container, dimension, title, options = {}) => new BarChart(container, {
+        settings, strings, label: title, onSelect: value => store.toggle(dimension, value), ...options
     });
-
-    const authorChart = new BarChart(authorPanel.body, {
-        settings, strings,
-        onSelect: author => store.toggle('author', author)
+    const typeChart = ranking(typePanel.body, 'type', typePanel.title, { formatLabel: types.label, seriesClass: types.seriesClass });
+    const authorChart = ranking(authorPanel.body, 'author', authorPanel.title);
+    const languageChart = ranking(languagePanel.body, 'lang', languagePanel.title, {
+        formatLabel: label.language,
+        // As tall as the open-access panel beside it.
+        pageSize: settings.charts.shortPageSize
     });
-
     const venueChart = new VenueChart(venuePanel.body, { settings, strings, store });
-
-    const languageChart = new BarChart(languagePanel.body, {
-        settings, strings,
-        onSelect: code => store.toggle('lang', code),
-        formatLabel: code => languageName(strings, locale, code)
-    });
-
-    // One bar of shares in a fixed order rather than three ranked bars: unknown
-    // is the largest part and, ranked, read as the headline. It is drawn as a
-    // neutral well, since it is the absence of an answer (see ShareBar.js).
-    const ACCESS = ['open', 'closed', 'unknown'];
     const accessChart = new ShareBar(accessPanel.body, {
         strings, locale,
         onSelect: value => store.toggle('access', value),
-        formatLabel: value => strings.accessLabel[value] ?? value,
+        formatLabel: label.access,
+        // Drawn as a neutral well: it is the absence of an answer.
         recessive: new Set(['unknown'])
     });
-
-    const network = new CoauthorNetwork(networkPanel.body, {
-        settings, strings, locale, tooltip,
-        // d3 is loaded by the page as a global; injecting it here keeps the
-        // component free of that assumption and testable with a stub.
-        d3: window.d3,
-        onSelect: author => store.toggle('author', author),
-        personOf
-    });
-
     const subjectsHint = el('p', { class: 'explore-hint' });
     const subjectsBars = el('div');
     subjectsPanel.body.append(subjectsHint, subjectsBars);
-    const subjectChart = new BarChart(subjectsBars, {
-        settings, strings,
-        onSelect: id => store.toggle('gnd', id),
-        formatLabel: headingLabel
+    const subjectChart = ranking(subjectsBars, 'gnd', subjectsPanel.title, { formatLabel: label.heading });
+
+    const openalex = new Layer(() => {
+        const { meta, publications } = store.getState();
+        return service.loadOpenAlex(meta, publications.length);
+    }, strings);
+    const analysis = new Analysis(analysisPanel.body, {
+        guard,
+        sections: [
+            ...registerSections({ store, strings: extra, ui: strings, locale, typeLabel: types.label, exporter }),
+            ...enrichedSections({ store, strings, locale, openalex, d3, tooltip, themePanel, regionPanel, exporter }),
+            ...extraSections({ store, strings, locale, service, openalex, d3, topojson, tooltip, themePanel, exporter })
+        ]
     });
 
     const list = new PublicationList(listPanel.body, {
         settings, strings, locale,
-        formatLabel: typeLabel,
-        seriesIndex: typeSlot,
+        formatLabel: types.label,
         enrichment: {
             person: personOf,
-            themeLabel, themeSlot,
-            languageName: code => languageName(strings, locale, code),
+            themeLabel: label.theme, themeSlot,
+            languageName: label.language,
             onTheme: id => store.toggle('theme', id),
-            placeLabel, placeSlot: id => regionPanel.placeSlot?.(id) ?? 'none',
+            placeLabel: label.place,
             onPlace: id => store.toggle('place', id),
-            headingLabel,
+            headingLabel: label.heading,
             onHeading: id => store.toggle('gnd', id)
         }
     });
@@ -485,32 +264,7 @@ function bootstrap() {
     /** The whole register's year span: the slider's limits and the default axis. */
     let fullExtent = null;
 
-    /**
-     * Credits the register the data came from.
-     *
-     * Every number on this page is a reading of someone else's list, and the
-     * link is what lets a reader check one. Written once, from the dataset's
-     * own record of where it was crawled from.
-     */
-    let sourceShown = false;
-    function renderSource(url) {
-        if (sourceShown || !url) {
-            return;
-        }
-        sourceShown = true;
-        document.getElementById('source').append(
-            el('p', { class: 'source' }, [
-                el('span', { class: 'source__label', text: strings.source }),
-                el('a', {
-                    class: 'source__link', href: url,
-                    target: '_blank', rel: 'noopener noreferrer',
-                    // The scheme is noise in a caption; the link carries it.
-                    text: url.replace(/^https?:\/\/(www\.)?/, '')
-                })
-            ])
-        );
-    }
-
+    /** One derived value per selection and key: a filter leaves most selections as they were. */
     const derived = new WeakMap();
     function memo(records, key, calculate) {
         if (!derived.has(records)) derived.set(records, new Map());
@@ -518,55 +272,31 @@ function bootstrap() {
         if (!cache.has(key)) cache.set(key, calculate(records));
         return cache.get(key);
     }
-    function safely(component, fn) {
-        try { fn(); }
-        catch (error) {
-            console.error(error);
-            mount(component.container, el('p', { role: 'status', text: extra.chartFailed }));
-        }
-    }
-    function renderNetwork() {
-        if (store.getState().status !== 'ready') return;
-        safely(network, () => {
-            if (!window.d3) throw new Error('D3 unavailable');
-            network.render(memo(store.select('author'), 'graph', records => coauthorGraph(records, settings.network)), store.getState().filters.author);
-            network.resume();
-        });
-    }
-    function render(state, previous) {
-        for (const button of actions.querySelectorAll('[data-export]')) button.disabled = state.status !== 'ready';
-        if (state.status === 'loading') {
-            status.hidden = false;
-            status.replaceChildren(el('p', { class: 'status', text: strings.loading }));
-            panels.hidden = true;
-            return;
-        }
 
-        if (state.status === 'error') {
-            status.hidden = false;
+    /** Says that the data is loading or did not load, in place of the panels. */
+    function renderStatus(state) {
+        const ready = state.status === 'ready';
+        status.hidden = ready;
+        panels.hidden = nav.element.hidden = !ready;
+        actions.render(ready);
+        if (ready) {
+            status.replaceChildren();
+        } else if (state.status === 'loading') {
+            status.replaceChildren(el('p', { class: 'status', text: strings.loading }));
+        } else {
             status.replaceChildren(el('div', { class: 'status status--error' }, [
                 el('p', { text: strings.error }),
-                el('button', {
-                    class: 'button', type: 'button', text: strings.retry,
-                    on: { click: () => store.load() }
-                })
+                el('button', { class: 'button', type: 'button', text: strings.retry, on: { click: () => store.load() } })
             ]));
-            panels.hidden = true;
-            return;
         }
+        return ready;
+    }
 
-        status.hidden = true;
-        status.replaceChildren();
-        panels.hidden = false;
-
+    /** What is fixed once the data is in. */
+    function configure(state) {
         fullExtent ??= yearExtent(state.publications);
-        types ??= topKeysWithOther(
-            countTypes(state.publications), settings.charts.seriesLimit, OTHER_TYPES
-        );
-        renderSource(state.meta.source);
-        coverage.textContent = `${extra.missing}: ${state.meta.counts.withoutYear} ${extra.undated}; ${state.meta.counts.untyped} ${extra.untyped}. Dataset ${state.meta.datasetId}.`;
-        sources.textContent = fill(strings.sourcesNote, Object.fromEntries(Object.entries(state.meta.coverage ?? {})
-            .map(([key, value]) => [key, typeof value === 'number' ? formatNumber(value, locale) : value])));
+        types.learn(state.publications);
+        header.render(state.meta);
         if (state.themes && !themePanel.themes) {
             themePanel.configure(state.themes);
             themesPanel.section.hidden = false;
@@ -582,67 +312,72 @@ function bootstrap() {
                 books: formatNumber(state.subjects.coverage.books, locale)
             });
         }
-        writeParams(encodeFilters(state.filters), FILTER_KEYS);
+        nav.render();
+    }
 
-        const filtered = store.select();
-        if (previous && previous.filters !== state.filters) {
-            list.resetPaging();
-        }
+    /**
+     * A range of several years — from the slider or the selects — zooms the
+     * axis to it, as a reader dragging a slider expects. A single year, usually
+     * a clicked column, keeps the whole axis with that column marked, so the
+     * next year is still there to click.
+     */
+    function renderTimeline({ years, type }) {
+        if (!fullExtent) return;
+        const zoomed = Boolean(years && years[0] < years[1]);
+        timelineSeries = stackedYearSeries(store.select('years'), zoomed ? years : fullExtent, types.seriesOf, types.order);
+        timeline.render({
+            series: timelineSeries,
+            order: types.order,
+            selectedYears: zoomed ? null : years,
+            selectedSeries: types.selection(type)
+        });
+    }
 
-        summary.render(filtered, state.publications, !isEmpty(state.filters));
-        filterBar.render(state, fullExtent);
-        filterDock.render(state.filters, filtered.length, state.publications.length);
+    /** Each view with its drawing; one that fails says so and leaves the others alone. */
+    function renderViews(state, filtered) {
+        const { filters } = state;
+        const ranked = (dimension, count) => memo(store.select(dimension), dimension, records => rank(count(records)));
+        const draw = (view, run) => guard.run(view, run);
 
         // Each chart is counted against everything *except* its own dimension,
         // so selecting one bar leaves the alternatives visible to switch to.
-        // The timeline is split by document type but filters by year, so it is
-        // the year dimension it excludes.
-        //
-        // A range of several years — from the slider or the selects — zooms
-        // the axis to it, as a reader dragging a slider expects. A single year,
-        // usually a clicked column, keeps the whole axis with that column
-        // marked, so the next year is still there to click.
-        if (fullExtent) {
-            const years = state.filters.years;
-            const zoomed = Boolean(years && years[0] < years[1]);
-            safely(timeline, () => timeline.render({
-                series: timelineSeries = stackedYearSeries(
-                    store.select('years'), zoomed ? years : fullExtent,
-                    record => types.keyOf(record.type || UNTYPED), types.order
-                ),
-                order: types.order,
-                selectedYears: zoomed ? null : years,
-                selectedSeries: legendSelection(state.filters.type)
-            }));
-        }
-
-        safely(typeChart, () => typeChart.render(memo(store.select('type'), 'types', r => rank(countTypes(r))), state.filters.type));
-
-        safely(authorChart, () => authorChart.render(memo(store.select('author'), 'authors', r => rank(countValues(r, record => record.authors))), state.filters.author));
-
-        safely(venueChart, () => venueChart.render(store.select('venue'), state.filters.venue));
-
-        safely(themePanel, () => themePanel.render(state, store.select('theme'), filtered));
-        safely(regionPanel, () => regionPanel.render(state, store.select('place'), filtered));
-        safely(subjectChart, () => subjectChart.render(memo(store.select('gnd'), 'gnd', r => rank(countValues(r, record => record.gnd))), state.filters.gnd));
-        yearRange.render(fullExtent, state.filters.years);
-        safely(languageChart, () => languageChart.render(memo(store.select('lang'), 'langs', r => rank(countValues(r, record => record.lang ?? UNDETERMINED))), state.filters.lang));
-        safely(accessChart, () => accessChart.render(memo(store.select('access'), 'access', r => {
-            const counts = countValues(r, accessOf);
+        draw(timeline, () => renderTimeline(filters));
+        draw(typeChart, () => typeChart.render(ranked('type', countTypes), filters.type));
+        draw(authorChart, () => authorChart.render(ranked('author', records => countValues(records, record => record.authors)), filters.author));
+        draw(venueChart, () => venueChart.render(store.select('venue'), filters.venue));
+        draw(themePanel, () => themePanel.render(state, store.select('theme'), filtered));
+        draw(regionPanel, () => regionPanel.render(state, store.select('place'), filtered));
+        draw(subjectChart, () => subjectChart.render(ranked('gnd', records => countValues(records, record => record.gnd)), filters.gnd));
+        draw(yearRange, () => yearRange.render(fullExtent, filters.years));
+        draw(languageChart, () => languageChart.render(ranked('lang', records => countValues(records, record => record.lang ?? UNDETERMINED)), filters.lang));
+        draw(accessChart, () => accessChart.render(memo(store.select('access'), 'access', records => {
+            const counts = countValues(records, accessOf);
             return ACCESS.filter(key => counts.get(key)).map(key => ({ key, count: counts.get(key) }));
-        }), state.filters.access));
-        profiles.render(state.filters.author, state.people);
+        }), filters.access));
+        draw(profiles, () => profiles.render(filters.author, state.people));
+        network.render();
+        draw(analysis, () => analysis.render(filtered, state.publications, filters));
+        draw(list, () => {
+            list.render(filtered);
+            if (!filtered.length) {
+                list.container.append(el('button', {
+                    type: 'button', class: 'button', text: extra.reset, on: { click: () => store.clearFilters() }
+                }));
+            }
+        });
+    }
 
-        // Like the author ranking, the network excludes the author filter: the
-        // whole graph stays on screen instead of collapsing to the one author
-        // and their co-authors, which would leave nothing to click next. The
-        // selection is what it moves and dims the picture around — see the head
-        // of CoauthorNetwork.js.
-        if (disclosure.open) renderNetwork();
-        safely(analysis, () => analysis.render(filtered, state.publications, state.filters));
+    function render(state, previous) {
+        if (!renderStatus(state)) return;
+        configure(state);
+        writeParams(encodeFilters(state.filters), FILTER_KEYS);
 
-        safely(list, () => list.render(filtered));
-        if (!filtered.length) list.container.append(el('button', { type: 'button', class: 'button', text: extra.reset, on: { click: () => store.clearFilters() } }));
+        const filtered = store.select();
+        if (previous && previous.filters !== state.filters) list.resetPaging();
+        summary.render(filtered, state.publications, !isEmpty(state.filters));
+        filterBar.render(state, fullExtent);
+        filterDock.render(state.filters, filtered.length, state.publications.length);
+        renderViews(state, filtered);
     }
 
     // A filter change re-lays the page above the reader: keep their place
@@ -655,15 +390,26 @@ function bootstrap() {
     render(store.getState(), null);
     store.load();
 
-    const restore = () => store.replaceFilters(decodeFilters(location.search));
+    const restore = () => {
+        // Whatever a control was about to send belongs to the view being left.
+        yearRange.cancel();
+        filterBar.cancel();
+        store.replaceFilters(decodeFilters(location.search));
+    };
     window.addEventListener('popstate', restore);
-    bindLifecycle({ suspend: () => network.suspend(), resume: () => { if (disclosure.open) network.resume(); }, destroy: () => {
-        window.removeEventListener('popstate', restore);
-        unsubscribe();
-        [place, summary, filterBar, filterDock, timeline, typeChart, authorChart, venueChart, themePanel, regionPanel, subjectChart, yearRange,
-            languageChart, accessChart, profiles, network, list, tooltip, analysis].forEach(component => component.destroy());
-        store.destroy();
-    } });
+    bindLifecycle({
+        suspend: () => network.suspend(),
+        resume: () => network.resume(),
+        destroy: () => {
+            window.removeEventListener('popstate', restore);
+            unsubscribe();
+            for (const component of [
+                place, summary, filterBar, filterDock, nav, timeline, typeChart, authorChart, venueChart, themePanel, regionPanel,
+                subjectChart, yearRange, languageChart, accessChart, profiles, network, list, tooltip, analysis
+            ]) component.destroy();
+            store.destroy();
+        }
+    });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap, { once: true });

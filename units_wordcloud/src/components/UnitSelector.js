@@ -1,137 +1,98 @@
+import { el } from '../../../shared/dom.js';
+import { scrollCue } from '../../../shared/scroll-cue.js';
 import { getTranslations } from '../utils/translations.js';
 
 /**
- * Segmented control for choosing which research unit's frequencies to show.
- *
- * This was a `<select>`. With four options that never change, a dropdown hid
- * three of them behind a click and gave no sense that the cloud was one of a
- * small set of views — a reader had to open the menu to learn what the
- * alternatives even were.
+ * Segmented control for choosing which research unit's frequencies to show:
+ * all four options in sight, where a `<select>` would hide three of them.
  *
  * Built as a radio group rather than as buttons with `aria-pressed`, because
  * that is what it is: one choice out of four, exactly one of which is always
  * active. That brings the expected keyboard behaviour with it — the group is a
- * single tab stop and the arrow keys move within it — implemented below as a
- * roving tabindex.
+ * single tab stop and the arrow keys choose within it.
  */
 export class UnitSelector {
+    #value = null;
+
     /**
      * @param {HTMLElement} container
      * @param {object} deps
      * @param {import('../config/ConfigManager.js').ConfigManager} deps.config
+     * @param {(unit: string) => void} deps.onChange
      */
-    constructor(container, { config }) {
-        this.container = container;
-        this.config = config;
-        this.translations = getTranslations();
-        this.onChange = null;
-        this.buttons = [];
-        this.value = null;
-        this.render();
-    }
-
-    render() {
-        const field = document.createElement('div');
-        field.className = 'field';
-
-        const label = document.createElement('span');
-        label.className = 'field__label';
-        label.id = 'unit-selector-label';
-        label.textContent = this.translations.selectUnit;
-
-        const group = document.createElement('div');
-        group.className = 'segmented';
-        group.id = 'unitSelector';
-        group.setAttribute('role', 'radiogroup');
-        group.setAttribute('aria-labelledby', label.id);
-
-        this.buttons = this.config.getUnits().map(unit => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'segmented__option';
-            button.dataset.value = unit.value;
-            button.setAttribute('role', 'radio');
-            button.setAttribute('aria-checked', 'false');
-            button.tabIndex = -1;
-            button.textContent = unit.labelKey ? this.translations[unit.labelKey] : unit.label;
-
-            button.addEventListener('click', () => this.select(unit.value));
-            button.addEventListener('keydown', event => this.handleKeyDown(event));
-
-            group.appendChild(button);
-            return button;
-        });
-
-        field.append(label, group);
-        this.container.appendChild(field);
-        this.group = group;
-
-        this.setValue(this.config.get('data.defaultGroup'));
+    constructor(container, { config, onChange }) {
+        const translations = getTranslations();
+        this.onChange = onChange;
+        this.buttons = config.getUnits().map(({ value, label, labelKey }) => el('button', {
+            type: 'button', class: 'segmented__option', role: 'radio', 'aria-checked': 'false', tabindex: '-1',
+            dataset: { value }, text: labelKey ? translations[labelKey] : label,
+            on: { click: () => this.select(value) }
+        }));
+        this.group = el('div', {
+            class: 'segmented', id: 'unitSelector', role: 'radiogroup', 'aria-labelledby': 'unit-selector-label',
+            on: { keydown: event => this.#handleKey(event) }
+        }, this.buttons);
+        container.append(el('div', { class: 'field' }, [
+            el('span', { class: 'field__label', id: 'unit-selector-label', text: translations.selectUnit }),
+            this.group
+        ]));
+        // On a phone the group scrolls sideways; the faded edge says so.
+        this.stopCue = scrollCue(this.group);
+        this.setValue(config.get('data.defaultGroup'));
     }
 
     /**
      * Arrow keys move the selection, as the radio-group pattern requires: in a
      * radio group the arrows *choose*, they do not merely move focus.
      */
-    handleKeyDown(event) {
-        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-
-        if (step) {
-            event.preventDefault();
-            const current = this.buttons.findIndex(button => button.dataset.value === this.value);
-            const next = (current + step + this.buttons.length) % this.buttons.length;
-            this.select(this.buttons[next].dataset.value);
-            this.buttons[next].focus();
-            return;
-        }
-
-        if (event.key === 'Home' || event.key === 'End') {
-            event.preventDefault();
-            const target = event.key === 'Home' ? this.buttons[0] : this.buttons.at(-1);
-            this.select(target.dataset.value);
-            target.focus();
-        }
+    #handleKey(event) {
+        const current = this.buttons.findIndex(button => button.dataset.value === this.#value);
+        const target = {
+            ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1,
+            Home: 0, End: this.buttons.length - 1
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        const button = this.buttons[(target + this.buttons.length) % this.buttons.length];
+        this.select(button.dataset.value);
+        button.focus();
     }
 
     /** A choice made by the reader: updates the control *and* notifies. */
     select(value) {
-        if (value === this.value) {
-            return;
-        }
+        if (value === this.#value) return;
         this.setValue(value);
-        this.onChange?.(value);
+        this.onChange(value);
     }
 
     getValue() {
-        return this.value;
+        return this.#value;
     }
 
     /**
-     * Updates the control to reflect external state.
-     *
-     * Deliberately does *not* invoke `onChange`: this is called from the store
-     * subscription, and firing the handler here would push the same value back
-     * into the store and trigger a second, redundant data load.
+     * Updates the control to reflect external state, without notifying: this is
+     * called from the store subscription, and reporting the value back would
+     * trigger a second, redundant data load.
      */
     setValue(value) {
-        if (value == null || !this.buttons.some(button => button.dataset.value === value)) {
-            return;
-        }
-
-        this.value = value;
-        this.buttons.forEach(button => {
-            const on = button.dataset.value === value;
+        const chosen = this.buttons.find(button => button.dataset.value === value);
+        if (!chosen || value === this.#value) return;
+        this.#value = value;
+        for (const button of this.buttons) {
+            const on = button === chosen;
             button.classList.toggle('segmented__option--on', on);
             button.setAttribute('aria-checked', String(on));
-            // Only the checked option is in the tab order, so the group is one
-            // tab stop rather than four.
+            // Only the checked option is in the tab order.
             button.tabIndex = on ? 0 : -1;
-        });
+        }
+        // Kept in sight where the group scrolls; only the group moves.
+        const box = chosen.getBoundingClientRect();
+        const group = this.group.getBoundingClientRect();
+        if (box.right > group.right) this.group.scrollLeft += box.right - group.right;
+        else if (box.left < group.left) this.group.scrollLeft -= group.left - box.left;
     }
 
     destroy() {
-        this.onChange = null;
-        this.buttons = [];
-        this.group = null;
+        this.stopCue();
     }
 }

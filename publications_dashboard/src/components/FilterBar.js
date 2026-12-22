@@ -30,7 +30,7 @@
 import { el, mount, replaceContent } from '../utils/dom.js';
 import { countActive, parseVenueKey, venueKey } from '../store/filters.js';
 import { countValues } from '../utils/aggregate.js';
-import { fold } from '../utils/format.js';
+import { fold, formatNumber } from '../utils/format.js';
 import { translateType } from '../utils/translations.js';
 
 const SEARCH_DEBOUNCE_MS = 180;
@@ -43,6 +43,8 @@ const MAX_SUGGESTIONS = 8;
 
 export class FilterBar {
     #searchTimer = null;
+    /** The search as this bar last sent it to the store. */
+    #sent = null;
     #searchInput = null;
     #controlsRow = null;
     #chipsRow = null;
@@ -94,11 +96,13 @@ export class FilterBar {
         this.#build(extent);
         this.#buildIndex(state.publications);
 
-        // Only written back when the reader is not in the box: they are ahead
-        // of the debounced state by up to one word, and overwriting what they
-        // have typed with what the store last heard would lose it.
-        if (document.activeElement !== this.#searchInput) {
+        // Not written back while the reader is in the box and the store has
+        // only what they typed: they are ahead of the debounced state by up to
+        // one word, which would be lost. A search from anywhere else — the
+        // back button, a chip — is written whoever has the focus.
+        if (document.activeElement !== this.#searchInput || filters.search !== this.#sent) {
             this.#searchInput.value = filters.search;
+            this.#sent = filters.search;
         }
 
         if (this.#yearSelects) {
@@ -140,7 +144,10 @@ export class FilterBar {
                 input: event => {
                     const { value } = event.target;
                     clearTimeout(this.#searchTimer);
-                    this.#searchTimer = setTimeout(() => this.store.setSearch(value), SEARCH_DEBOUNCE_MS);
+                    this.#searchTimer = setTimeout(() => {
+                        this.#sent = value;
+                        this.store.setSearch(value);
+                    }, SEARCH_DEBOUNCE_MS);
                     // Not debounced: a suggestion list that lagged the caret
                     // by a fifth of a second would be read as broken.
                     this.#suggest(value);
@@ -316,7 +323,7 @@ export class FilterBar {
             }
         }, [
             el('span', { class: 'suggestion__value', text: entry.value }),
-            el('span', { class: 'suggestion__count', text: String(entry.count) }),
+            el('span', { class: 'suggestion__count', text: formatNumber(entry.count, this.strings.locale) }),
             el('span', { class: 'suggestion__kind', text: kindLabel[entry.kind] })
         ]));
 
@@ -451,10 +458,16 @@ export class FilterBar {
 
     /** Every filter, including a search still being typed, back to none. */
     clear() {
-        clearTimeout(this.#searchTimer);
+        this.cancel();
         this.#searchInput.value = '';
-        this.#closeSuggestions();
         this.store.clearFilters();
+    }
+
+    /** Drops a search not yet sent: the filters are being replaced from elsewhere. */
+    cancel() {
+        clearTimeout(this.#searchTimer);
+        this.#sent = null;
+        this.#closeSuggestions();
     }
 
     /**
@@ -474,42 +487,51 @@ export class FilterBar {
      * its own set beside this bar's.
      */
     chips(filters) {
-        const chips = [];
-
-        const chip = (label, onRemove) => el('span', { class: 'chip', role: 'listitem' }, [
-            el('span', { class: 'chip__label', text: label }),
+        return this.describe(filters).map(({ label, remove }) => el('span', { class: 'chip', role: 'listitem' }, [
+            el('span', { class: 'chip__label', title: label, text: label }),
             el('button', {
                 class: 'chip__remove',
                 type: 'button',
                 'aria-label': `${this.strings.removeFilter}: ${label}`,
                 text: '×',
-                on: { click: onRemove }
+                on: { click: remove }
             })
-        ]);
+        ]));
+    }
+
+    /**
+     * Every active filter in words, with what undoes it. A saved chart is
+     * headed with the same words.
+     *
+     * @returns {{label: string, remove: () => void}[]}
+     */
+    describe(filters) {
+        const active = [];
+        const add = (label, remove) => active.push({ label, remove });
 
         if (filters.search.trim()) {
-            chips.push(chip(`“${filters.search.trim()}”`, () => {
+            add(`“${filters.search.trim()}”`, () => {
                 this.#searchInput.value = '';
                 this.store.setSearch('');
-            }));
+            });
         }
 
         if (filters.years) {
             const [from, to] = filters.years;
-            chips.push(chip(from === to ? String(from) : `${from}–${to}`, () => this.store.setYears(null)));
+            add(from === to ? String(from) : `${from}–${to}`, () => this.store.setYears(null));
         }
 
         for (const type of filters.type) {
-            chips.push(chip(type ? translateType(this.strings, type) : this.strings.untyped,
-                () => this.store.toggle('type', type)));
+            add(type ? translateType(this.strings, type) : this.strings.untyped,
+                () => this.store.toggle('type', type));
         }
 
         for (const author of filters.author) {
-            chips.push(chip(author, () => this.store.toggle('author', author)));
+            add(author, () => this.store.toggle('author', author));
         }
 
         for (const key of filters.venue) {
-            chips.push(chip(parseVenueKey(key).value, () => this.store.toggle('venue', key)));
+            add(parseVenueKey(key).value, () => this.store.toggle('venue', key));
         }
 
         const named = [['theme', this.strings.chipTheme], ['region', this.strings.chipRegion], ['place', this.strings.chipPlace],
@@ -517,11 +539,11 @@ export class FilterBar {
         for (const [dimension, prefix] of named) {
             for (const value of filters[dimension]) {
                 const label = this.labels[dimension]?.(value) ?? value;
-                chips.push(chip(`${prefix}: ${label}`, () => this.store.toggle(dimension, value)));
+                add(`${prefix}: ${label}`, () => this.store.toggle(dimension, value));
             }
         }
 
-        return chips;
+        return active;
     }
 
     destroy() {

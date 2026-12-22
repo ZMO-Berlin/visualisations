@@ -1,97 +1,117 @@
 /*
- * Page frame.
+ * Page frame: context strip, toolbar, view switch, then the cloud beside its
+ * ranked list, or one of the two tables in their place.
  *
- * The page is a fixed, full-viewport column that never scrolls: site bar,
- * context strip, toolbar, then the cloud and its ranked list filling whatever
- * is left. Everything above the cloud is `flex: none` and sized by its own
- * content, and the cloud takes the remainder — which is the point of the
- * rewrite. The heights used to be hard-coded as `calc(100vh - 70px)` in four
- * places, a figure that was only ever true for one arrangement of controls and
- * was already wrong for the two narrow breakpoints that patched it with 90px
- * and 80px.
+ * The page scrolls. The stage — the cloud and the list — takes about two
+ * thirds of the window, so the methodology below it is within reach and a term
+ * chosen in it has somewhere to open.
+ *
+ * Which view is on is an attribute of `<body>` (see Explorer.js); the rules at
+ * the end of this file are the only place it decides what is shown.
  */
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
+    min-height: 100vh;
     font-family: var(--font-ui);
     font-size: var(--text-base);
     line-height: var(--lh-normal);
     color: var(--c-ink);
     background: var(--c-page);
     -webkit-font-smoothing: antialiased;
-
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-}
-
-/* The three bands above the cloud: each as tall as it needs to be. */
-.site-bar,
-.context,
-.controls-container {
-    flex: none;
 }
 
 .controls-container {
-    width: 100%;
-    position: relative;
-    z-index: 100;
     background: var(--c-surface);
     border-bottom: 1px solid var(--c-line);
 }
 
+/* Straight children only: the comparison has a row of actions of its own. */
+main > .explore-actions,
+main > .methodology,
+.vocabulary-panel {
+    max-width: 1280px;
+    margin: var(--s-4) 0;
+    padding: 0 var(--s-8);
+}
+
+.vocabulary-panel h2 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: var(--weight-regular);
+    color: var(--c-brand-strong);
+}
+
+.view-status {
+    padding: 0 var(--s-8);
+}
+
+.view-status:not(:empty) {
+    padding-block: var(--s-2);
+}
+
+/* ----------------------------------------------------------------- Stage */
+
 .content-container {
     display: flex;
-    flex: 1;
-    width: 100%;
-    /* Without this a flex child refuses to shrink below its content, and the
-       ranked list pushes the cloud out of the viewport instead of scrolling. */
-    min-height: 0;
+    height: 65vh;
+    min-height: 560px;
+    max-height: 760px;
     overflow: hidden;
-    position: relative;
 }
 
 .wordcloud-container {
-    position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
     padding: var(--s-5) var(--s-6);
 }
 
 /*
- * The layout box, and the element whose size the cloud is measured against.
- *
- * `aspect-ratio` with `max-width` expresses the same constraint the old
- * `max-width: min(100%, calc((100vh - 70px) * 1.5))` did, without needing to
- * know the height of the chrome: at most one and a half times as wide as it is
- * tall, and otherwise as wide as there is room for.
+ * The layout box, and the element whose size the cloud is measured against: at
+ * most one and a half times as wide as it is tall, and otherwise as wide as
+ * there is room for.
  */
 #wordcloud {
     height: 100%;
     aspect-ratio: 1.5;
     max-width: 100%;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    position: relative;
     overflow: hidden;
-    background-color: transparent;
 }
 
 #wordcloud svg {
+    display: block;
     width: 100%;
     height: 100%;
-    display: block;
     /* Words are placed from their centres and may reach past the box. */
     overflow: visible;
+}
+
+/* ----------------------------------------------------------------- Views */
+
+body[data-view="list"] .wordcloud-container,
+body[data-view="compare"] .content-container,
+body[data-view="context"] .content-container {
+    display: none;
+}
+
+body[data-view="list"] #wordlist,
+body[data-view="list"] .word-list-container {
+    display: flex;
+    flex: 1;
+    width: 100%;
+}
+
+/* The tables are about whole texts: neither the number of words nor the
+   figures for the words on screen apply to them, and there is no picture. */
+body[data-view="compare"] :is(.field--slider, .field--action, .context__stats),
+body[data-view="context"] :is(.field--slider, .field--action, .context__stats) {
+    display: none;
 }

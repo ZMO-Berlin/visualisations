@@ -34,6 +34,7 @@ export class VenueChart {
         this.#bars = new BarChart(this.#barsContainer, {
             settings,
             strings,
+            label: strings.venues,
             onSelect: value => store.toggle('venue', venueKey(this.#field, value))
         });
 
@@ -47,6 +48,10 @@ export class VenueChart {
 
     get data() {
         return this.#bars.data;
+    }
+
+    invalidate() {
+        this.#bars.invalidate();
     }
 
     /** @param {object[]} records Filtered by everything except venue. */

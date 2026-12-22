@@ -20,6 +20,7 @@ export async function copyView(button, strings) {
     try {
         await navigator.clipboard.writeText(location.href);
         button.textContent = strings.copied;
+        setTimeout(() => { button.textContent = strings.copyLink; }, 2000);
     } catch {
         const field = document.createElement('input');
         field.value = location.href;

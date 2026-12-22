@@ -31,14 +31,16 @@ export function createSettings({ basePath }) {
              * than truncating silently at a top-N.
              */
             pageSize: 12,
+            /** Bars per page where a full page would tower over the panel beside it. */
+            shortPageSize: 6,
             /**
              * Document types drawn as their own stacked series; the rest fold
-             * into one bucket. Eight is the ceiling for a categorical palette
-             * that stays distinguishable to a colourblind reader, and the
-             * bucket takes the eighth slot — so seven are named.
+             * into one grey bucket. Six is what `--type-1` to `--type-6` in
+             * shared/tokens.css hold: a set that stays distinguishable to a
+             * colourblind reader and apart from the theme areas' colours.
              */
-            seriesLimit: 7,
-            networkHeight: 420
+            seriesLimit: 6,
+            networkHeight: 520
         },
 
         network: {

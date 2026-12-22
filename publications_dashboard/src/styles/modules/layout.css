@@ -99,13 +99,80 @@ body {
     margin-bottom: var(--s-4);
 }
 
+.dashboard > .explore-hint {
+    margin-bottom: var(--s-4);
+}
+
+/* What is stuck to the top of the window: the line of sections, and above it
+   the filter dock while that is on show (its height is set by FilterDock.js). */
+:root {
+    --h-nav: 2.75rem;
+    --stuck: calc(var(--h-nav) + var(--h-dock, 0px));
+}
+
+/* The page's own background, edge to edge, so panels pass under it cleanly. */
+.section-nav {
+    position: sticky;
+    top: var(--h-dock, 0px);
+    z-index: 7;
+    margin: 0 calc(-1 * var(--s-2)) var(--s-3);
+    padding: 0 var(--s-2);
+    background: var(--c-page);
+    border-bottom: 1px solid var(--c-line);
+    transition: top var(--dur-base) var(--ease-out);
+}
+
+.section-nav__list {
+    display: flex;
+    gap: var(--s-1);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+}
+
+.section-nav__list::-webkit-scrollbar {
+    display: none;
+}
+
+.section-nav__link {
+    display: flex;
+    align-items: center;
+    height: var(--h-nav);
+    padding: 0 var(--s-2);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    color: var(--c-ink-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.section-nav__link:hover {
+    color: var(--c-brand-strong);
+}
+
+.section-nav__link[aria-current] {
+    color: var(--c-brand-strong);
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--c-frame);
+}
+
+/* The strip clips what overflows it, an outset ring included. */
+.section-nav__link:focus-visible {
+    outline-offset: -3px;
+}
+
 .panels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-4);
 }
 
+/* A link in the section line, or "View publications", lands clear of the
+   strips stuck to the top of the window. */
 .panel {
+    scroll-margin-top: calc(var(--stuck) + var(--s-2));
     background: var(--c-surface);
     border: 1px solid var(--c-line);
     border-radius: var(--r-sm);
@@ -121,14 +188,30 @@ body {
 
 .panel__head {
     display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--s-4);
+    gap: var(--s-2) var(--s-4);
+}
+
+/* Save and full screen: one pair, at the far end of the title's line. */
+.panel__actions {
+    order: 2;
+    display: flex;
+    flex: none;
+    gap: var(--s-2);
+}
+
+.panel__foot-link {
+    display: inline-block;
+    margin-top: var(--s-4);
 }
 
 .panel__title {
+    flex: 1 1 0;
+    min-width: 0;
     font-family: var(--font-display);
-    font-size: var(--text-md);
+    font-size: 1.25rem;
     font-weight: var(--weight-regular);
     line-height: 1.2;
     color: var(--c-brand-strong);
@@ -143,9 +226,9 @@ body {
     flex: 1 1 100%;
     order: 3;
     text-align: left;
-    font-size: var(--text-2xs);
+    font-size: var(--text-sm);
     line-height: 1.4;
-    color: var(--c-ink-faint);
+    color: var(--c-ink-muted);
 }
 
 .panel__body {

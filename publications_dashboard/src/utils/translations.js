@@ -7,6 +7,8 @@
  */
 export const translations = {
     en: {
+        /** For numbers: a component handed only the strings formats with this. */
+        locale: 'en',
         // `title` is the document title; `heading` is the <h1>, which sits
         // under an eyebrow that already says whose register this is.
         title: 'ZMO Publications',
@@ -21,7 +23,6 @@ export const translations = {
 
         publications: 'publications',
         authors: 'authors',
-        years: 'years',
         ofTotal: 'of',
 
         search: 'Search titles, authors, journals…',
@@ -46,14 +47,21 @@ export const translations = {
         documentTypes: 'Document types',
         topAuthors: 'Most published authors',
         venues: 'Where ZMO publishes',
+        // The line of links to the panels: one word each, so that all fit.
+        sections: 'Sections of this page',
+        nav: {
+            years: 'Years', themes: 'Themes', regions: 'Regions', types: 'Types', authors: 'Authors', languages: 'Languages',
+            access: 'Open access', subjects: 'Subjects', venues: 'Journals', patterns: 'Patterns', coauthors: 'Co-authors',
+            list: 'Publication list'
+        },
         coauthorship: 'Co-authorship',
-        coauthorshipHint: 'Authors who have published together. Drag the background to pan and ⌘/Ctrl + scroll to zoom; drag a node to rearrange, click to filter.',
+        coauthorshipHint: 'Authors who have published together. Click an author to filter; drag a node to rearrange. Drag the background to move the graph (two fingers on a touch screen) and ⌘/Ctrl + scroll to zoom.',
         zoomIn: 'Zoom in',
         zoomOut: 'Zoom out',
         resetView: 'Reset view',
         wholeWorld: 'Show the whole world',
-        mapScrollHint: 'Hold Ctrl (⌘ on a Mac) and scroll to zoom the map',
-        mapTouchHint: 'Use two fingers to move and zoom the map',
+        mapScrollHint: 'Hold Ctrl (⌘ on a Mac) and scroll to zoom',
+        mapTouchHint: 'Use two fingers to move and zoom',
         noCoauthors: 'No co-authored publications match the current filters.',
         // Shown when the author being filtered on has published alone: they are
         // not in the co-authorship graph at all, so the panel says why instead
@@ -73,6 +81,11 @@ export const translations = {
         noResults: 'No publication matches the current filters.',
         untyped: 'No document type',
         openOnZmo: 'View on zmo.de',
+        // The two rows of tags under a list entry.
+        tagsRecorded: 'Catalogued',
+        tagsRecordedHint: 'Recorded for this publication by a catalogue: DOI, OpenAlex, library subject headings (GND)',
+        tagsDerived: 'Detected',
+        tagsDerivedHint: 'Worked out automatically from the title and abstract, and may be wrong: theme, places named, language',
 
         // --- Enrichment layers ---------------------------------------------
         themes: 'Research themes',
@@ -91,7 +104,8 @@ export const translations = {
         filterPlace: 'Click to filter by this place',
         themesOverTime: 'Themes over time',
         themesOverTimeHint: 'Share of each theme among the selected publications in each five-year period.',
-        shareLegend: 'Darker cells hold a larger share of their period, shaded up to the largest share in the table, leaving aside periods with fewer than ten publications: the darkest shade is {max}% of a period. The number in a cell is the count.',
+        shareLegend: 'Darker cells hold a larger share of their period, shaded up to the largest share in the table: the darkest shade is {max} of a period. The number in a cell is the count.',
+        shareFew: 'Periods with fewer than {few} publications are not shaded, since one record can be most of them; their counts are in grey.',
         languages: 'Language of the title',
         languagesHint: 'Detected automatically from titles. Where a title cannot tell — a book review, whose title is the reviewed book’s, a bare name, a bilingual title — Claude Haiku 5.5 decided from the journal or volume, publisher and abstract; what it could not decide is “undetermined”.',
         languagesOverTime: 'Languages over time',
@@ -178,7 +192,7 @@ export const translations = {
         coauthorShareLabel: 'Columns: share of publications with more than one author, per {unit}. The table below holds the figures.',
         coauthorMeanLabel: 'Line: mean number of authors per publication, per {unit}. The table below holds the figures.',
         regions: 'Regions studied',
-        regionsHint: 'Places named in titles and abstracts. Click a place or a region to filter. Drag the map to move it (two fingers on a touch screen) and ⌘/Ctrl + scroll to zoom; the globe shows the whole world.',
+        regionsHint: 'Places named in titles and abstracts. Click a place or a region to filter; point at a region to light up its places. Drag the map to move it (two fingers on a touch screen) and ⌘/Ctrl + scroll to zoom; the globe shows the whole world.',
         places: 'Places',
         regionsProvenance: 'How places are found: by matching a reviewed list of {count} place names — countries, regions, cities and seas in English, German and French, with their adjectives — in titles and, where the register has one, abstracts. Matches were checked by {by} on {date}: {scope}.',
         regionsProvenanceModel: 'And by {model}, which read every title and abstract and listed the places each publication is about, among them towns, rivers and mountains the list has no names for: {places} more places, in {records} publications. Each had to appear in the text, and was resolved to Wikidata; the resolution was checked by {by} on {date}: {scope}. A language model can still misread a title.',
@@ -221,6 +235,7 @@ export const translations = {
     },
 
     de: {
+        locale: 'de',
         title: 'ZMO-Publikationen',
         register: 'Publikationsverzeichnis',
         heading: 'Publikationen',
@@ -233,7 +248,6 @@ export const translations = {
 
         publications: 'Publikationen',
         authors: 'Autorinnen und Autoren',
-        years: 'Jahre',
         ofTotal: 'von',
 
         search: 'Titel, Autorschaft, Zeitschriften durchsuchen…',
@@ -256,14 +270,20 @@ export const translations = {
         documentTypes: 'Dokumenttypen',
         topAuthors: 'Meistpublizierte Autorinnen und Autoren',
         venues: 'Wo das ZMO publiziert',
+        sections: 'Abschnitte dieser Seite',
+        nav: {
+            years: 'Jahre', themes: 'Themen', regions: 'Regionen', types: 'Typen', authors: 'Autorschaft', languages: 'Sprachen',
+            access: 'Open Access', subjects: 'Schlagwörter', venues: 'Zeitschriften', patterns: 'Muster', coauthors: 'Ko-Autorschaft',
+            list: 'Publikationsliste'
+        },
         coauthorship: 'Ko-Autorschaft',
-        coauthorshipHint: 'Autorinnen und Autoren, die gemeinsam publiziert haben. Den Hintergrund ziehen, um den Ausschnitt zu verschieben, ⌘/Strg + Scrollen zum Zoomen; einen Knoten ziehen, um umzuordnen, klicken, um zu filtern.',
+        coauthorshipHint: 'Autorinnen und Autoren, die gemeinsam publiziert haben. Eine Person anklicken, um zu filtern; einen Knoten ziehen, um umzuordnen. Den Hintergrund ziehen, um den Graphen zu verschieben (auf Touchscreens mit zwei Fingern), und mit ⌘/Strg + Scrollen zoomen.',
         zoomIn: 'Vergrößern',
         zoomOut: 'Verkleinern',
         resetView: 'Ansicht zurücksetzen',
         wholeWorld: 'Ganze Welt zeigen',
-        mapScrollHint: 'Strg (auf dem Mac ⌘) gedrückt halten und scrollen, um die Karte zu zoomen',
-        mapTouchHint: 'Mit zwei Fingern lässt sich die Karte verschieben und zoomen',
+        mapScrollHint: 'Strg (auf dem Mac ⌘) gedrückt halten und scrollen, um zu zoomen',
+        mapTouchHint: 'Mit zwei Fingern verschieben und zoomen',
         noCoauthors: 'Keine gemeinsam verfasste Publikation entspricht den aktuellen Filtern.',
         noCollaboration: '{names} hat in der aktuellen Auswahl keine gemeinsam verfasste Publikation.',
         noCollaborationMany: '{names} haben in der aktuellen Auswahl keine gemeinsam verfasste Publikation.',
@@ -280,6 +300,10 @@ export const translations = {
         noResults: 'Keine Publikation entspricht den aktuellen Filtern.',
         untyped: 'Ohne Dokumenttyp',
         openOnZmo: 'Auf zmo.de ansehen',
+        tagsRecorded: 'Verzeichnet',
+        tagsRecordedHint: 'Von einem Katalog zu dieser Publikation verzeichnet: DOI, OpenAlex, bibliothekarische Schlagwörter (GND)',
+        tagsDerived: 'Erkannt',
+        tagsDerivedHint: 'Automatisch aus Titel und Abstract ermittelt und möglicherweise falsch: Thema, genannte Orte, Sprache',
 
         themes: 'Forschungsthemen',
         themesHint: 'Jeder Punkt ist eine Publikation, platziert in der Nähe von Publikationen mit ähnlichen Titeln. Einen Punkt berühren, um ihn zu lesen; einen Punkt oder ein Thema anklicken, um zu filtern.',
@@ -297,7 +321,8 @@ export const translations = {
         filterPlace: 'Klicken, um nach diesem Ort zu filtern',
         themesOverTime: 'Themen im Zeitverlauf',
         themesOverTimeHint: 'Anteil jedes Themas an den ausgewählten Publikationen je Fünfjahreszeitraum.',
-        shareLegend: 'Dunklere Zellen stehen für einen größeren Anteil am Zeitraum, abgestuft bis zum größten Anteil in der Tabelle, Zeiträume mit weniger als zehn Publikationen ausgenommen: Der dunkelste Ton entspricht {max} % eines Zeitraums. Die Zahl in einer Zelle ist die Anzahl.',
+        shareLegend: 'Dunklere Zellen stehen für einen größeren Anteil am Zeitraum, abgestuft bis zum größten Anteil in der Tabelle: Der dunkelste Ton entspricht {max} eines Zeitraums. Die Zahl in einer Zelle ist die Anzahl.',
+        shareFew: 'Zeiträume mit weniger als {few} Publikationen sind nicht schattiert, da dort ein einziger Eintrag den Großteil ausmachen kann; ihre Zahlen stehen in Grau.',
         languages: 'Sprache des Titels',
         languagesHint: 'Automatisch aus den Titeln erkannt. Wo der Titel es nicht verrät – bei Rezensionen, deren Titel der des besprochenen Buches ist, bei bloßen Namen und zweisprachigen Titeln –, hat Claude Haiku 5.5 anhand von Zeitschrift oder Sammelband, Verlag und Abstract entschieden; was es nicht entscheiden konnte, gilt als „unbestimmt“.',
         languagesOverTime: 'Sprachen im Zeitverlauf',
@@ -358,7 +383,7 @@ export const translations = {
         themeRegionTheme: 'Thema',
         themeRegionTotal: 'Nennen einen Ort',
         themeRegionCell: '{theme}, {region}: {n} Publikationen, {share} der Publikationen des Themas, die einen Ort nennen',
-        themeRegionEncoding: 'Jede Zahl zählt die ausgewählten Publikationen dieses Themas, die einen Ort in dieser Region nennen. Die Schattierung ist der Anteil an der Zeile: von den Publikationen des Themas, die überhaupt einen Ort nennen (letzte Spalte), wie viele diese Region nennen. Eine Publikation, die Orte in zwei Regionen nennt, zählt in beiden; eine Zeile kann daher über 100 % ergeben.',
+        themeRegionEncoding: 'Jede Zahl zählt die ausgewählten Publikationen dieses Themas, die einen Ort in dieser Region nennen. Die Schattierung ist der Anteil an der Zeile: von den Publikationen des Themas, die überhaupt einen Ort nennen (letzte Spalte), wie viele diese Region nennen. Eine Publikation, die Orte in zwei Regionen nennt, zählt in beiden; eine Zeile kann daher über 100 % ergeben.',
         themeRegionCoverage: '{none} der {counted} hier gezählten Publikationen nennen keinen Ort und fehlen in der Tabelle; {multi} nennen Orte in mehr als einer Region. Orte stammen aus Titeln und Abstracts, und ein genannter Ort ist nicht immer ein untersuchter. Gezählt mit allen Filtern außer Thema und Region.',
         themeRegionHowTo: 'Eine Zahl anklicken, um nach diesem Thema und dieser Region zu filtern; erneut anklicken, um beide Filter zu entfernen.',
         accessOverTime: 'Open Access im Zeitverlauf',
@@ -382,7 +407,7 @@ export const translations = {
         coauthorShareLabel: 'Säulen: Anteil der Publikationen mit mehr als einer Person, je {unit}. Die Tabelle darunter enthält die Werte.',
         coauthorMeanLabel: 'Linie: durchschnittliche Zahl der Personen je Publikation, je {unit}. Die Tabelle darunter enthält die Werte.',
         regions: 'Untersuchte Regionen',
-        regionsHint: 'In Titeln und Abstracts genannte Orte. Einen Ort oder eine Region anklicken, um zu filtern. Die Karte ziehen, um sie zu verschieben (auf Touchscreens mit zwei Fingern), und mit ⌘/Strg + Scrollen zoomen; der Globus zeigt die ganze Welt.',
+        regionsHint: 'In Titeln und Abstracts genannte Orte. Einen Ort oder eine Region anklicken, um zu filtern; auf eine Region zeigen, um ihre Orte hervorzuheben. Die Karte ziehen, um sie zu verschieben (auf Touchscreens mit zwei Fingern), und mit ⌘/Strg + Scrollen zoomen; der Globus zeigt die ganze Welt.',
         places: 'Orte',
         regionsProvenance: 'So werden Orte gefunden: durch Abgleich einer geprüften Liste von {count} Ortsnamen – Länder, Regionen, Städte und Meere auf Englisch, Deutsch und Französisch, samt Adjektiven – mit Titeln und, wo das Verzeichnis eines hat, Abstracts. Die Treffer wurden am {date} von {by} geprüft: {scope}.',
         regionsProvenanceModel: 'Und durch {model}, das jeden Titel und jedes Abstract gelesen und die Orte aufgelistet hat, um die es in einer Publikation geht, darunter Städte, Flüsse und Gebirge, für die die Liste keine Namen hat: {places} weitere Orte, in {records} Publikationen. Jeder musste im Text vorkommen und wurde Wikidata zugeordnet; die Zuordnung wurde am {date} von {by} geprüft: {scope}. Ein Sprachmodell kann einen Titel dennoch missverstehen.',
@@ -394,7 +419,7 @@ export const translations = {
         focusHint: 'Wie auf den zmo.de-Seiten der aktuellen Forschenden angegeben; Orte mit derselben Liste zugeordnet.',
         regionalFocus: 'Regionaler Schwerpunkt',
         regionsOverTime: 'Regionen im Zeitverlauf',
-        regionsOverTimeHint: 'Anteil der ausgewählten Publikationen, die eine Region nennen, je Fünfjahreszeitraum. Eine Publikation kann mehrere Regionen nennen; Spalten können daher über 100 % ergeben.',
+        regionsOverTimeHint: 'Anteil der ausgewählten Publikationen, die eine Region nennen, je Fünfjahreszeitraum. Eine Publikation kann mehrere Regionen nennen; Spalten können daher über 100 % ergeben.',
         subjects: 'Bibliothekarische Schlagwörter (GND)',
         subjectsHint: 'Von deutschen Bibliotheken für {with} der {books} Monografien und Sammelbände vergeben, aus den Katalogen des hbz und der Deutschen Nationalbibliothek. Anklicken, um zu filtern.',
         chipRegion: 'Region',

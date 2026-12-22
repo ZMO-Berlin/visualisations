@@ -33,7 +33,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 /** Controls that drive the page and mean nothing in a picture. */
 const CONTROLS = [
-    '[data-no-export]', '.panel__fullscreen', '.panel__export', '.panel__save', '.world__controls', '.world__nudge',
+    '[data-no-export]', '.panel__fullscreen', '.panel__export', '.panel__save', '.zoom-controls', '.zoom-note',
     '.network__controls', '.fullscreen-row', '.pager__button', '.link-button', 'details:not([open])'
 ].join(',');
 

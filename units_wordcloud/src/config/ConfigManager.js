@@ -67,21 +67,11 @@ export class ConfigManager {
                     duration: 200,
                     scaleOnHover: 1.2
                 },
-                export: {
-                    scale: 2,
-                    format: 'png',
-                    filename: 'word_cloud'
-                },
                 colors: {
-                    // 'frequency' | 'random' | 'fixed'
-                    colorAssignment: 'frequency',
                     schemeSize: 6,
                     opacity: {
                         normal: 1,
                         hover: 0.8
-                    },
-                    transition: {
-                        duration: 200
                     }
                 }
             },
@@ -98,9 +88,7 @@ export class ConfigManager {
                     { value: 'Lives_Ecologies', label: 'Lives and Ecologies' },
                     { value: 'Religion-Intellectual-Culture', label: 'Religion and Intellectual Culture' }
                 ]
-            },
-            /** Emit verbose event logs to the console. */
-            debug: false
+            }
         };
     }
 
@@ -162,17 +150,13 @@ export class ConfigManager {
         return { ...this.config.wordcloud.animation };
     }
 
-    getExportConfig() {
-        return { ...this.config.wordcloud.export };
-    }
-
     getColorConfig() {
         return this.config.wordcloud.colors;
     }
 
     /**
      * Resolves the URL of a group's frequency file.
-     * `basePath` is set per-deployment by the page bootstrap (see `bootstrap.js`).
+     * `basePath` is set per-deployment by the page bootstrap (see `main.js`).
      */
     getDataPath(group) {
         const basePath = this.get('paths.basePath') ?? '..';

@@ -1,0 +1,226 @@
+/* The sections under "Explore patterns". */
+
+/* ------------------------------------------------------------ Heat tables */
+
+/* A cell runs from the surface to the brand navy as --heat goes from 0 to 1;
+   what 1 stands for is said above each table (components/tables.js). */
+.heatmap td.heat-cell {
+    padding: 0;
+    text-align: center;
+    background: color-mix(in srgb, var(--c-brand) calc(var(--heat) * 100%), var(--c-surface));
+}
+
+.heatmap td.heat-cell button {
+    width: 100%;
+    min-width: 30px;
+    min-height: 32px;
+    text-align: center;
+    color: var(--c-brand-strong);
+    text-decoration: none;
+}
+
+.heatmap td.heat-cell button:hover {
+    text-decoration: underline;
+}
+
+.heatmap td.heat-cell--dark,
+.heatmap td.heat-cell--dark button {
+    color: var(--c-surface);
+}
+
+/* The default focus ring is the brand colour, which vanishes on a dark cell. */
+.heatmap td.heat-cell button:focus-visible {
+    outline-offset: -3px;
+}
+
+.heatmap td.heat-cell--dark button:focus-visible {
+    outline-color: var(--c-surface);
+}
+
+/* Too few publications in the column for a share to mean much. */
+.heatmap td.heat-cell--few,
+.heatmap td.heat-cell--few button {
+    color: var(--c-ink-soft);
+}
+
+/* The cell the filters point at: outlined, since its shade is already data. */
+.heatmap td.heat-cell--chosen {
+    outline: 2px solid var(--c-accent);
+    outline-offset: -2px;
+}
+
+/* A cell that is not a button is as tall as one that is. */
+.share-table td.heat-cell {
+    height: 32px;
+    vertical-align: middle;
+}
+
+.share-table th[scope="col"] {
+    text-align: center;
+}
+
+.share-table th[scope="row"] {
+    white-space: nowrap;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------ Document types over time */
+
+/* Each mini chart carries its shared maximum and zero beside it. Only two
+   labels, so they are laid out in flow — which gives the gutter its width —
+   with negative margins that shrink each to zero height, centring one on the
+   top line and the other on the baseline. */
+.mini-plot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-1);
+    padding-top: var(--s-1);
+}
+
+.mini-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: var(--text-2xs);
+    line-height: 1;
+    color: var(--c-ink-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* Mirrors the chart's top line and baseline, so both label centres land
+       on them. */
+    border-block: 1px solid transparent;
+}
+
+.mini-scale span {
+    margin-block: -0.5em;
+}
+
+/* The top line is the shared maximum the label names. */
+.mini-plot .mini-chart {
+    border-top: 1px solid var(--c-line);
+}
+
+.mini-plot .mini-axis {
+    grid-column: 2;
+}
+
+/* ------------------------------------------------------ Themes and regions */
+
+.theme-region th[scope="col"] {
+    min-width: 5.5rem;
+    hyphens: auto;
+    font-size: var(--text-xs);
+    line-height: var(--lh-snug);
+    vertical-align: bottom;
+}
+
+.theme-region th[scope="col"]:first-child {
+    min-width: 0;
+}
+
+.theme-region th[scope="row"] {
+    white-space: nowrap;
+    max-width: 20rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--weight-regular);
+}
+
+.theme-region__area th {
+    padding-top: var(--s-4);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    color: var(--c-ink-muted);
+}
+
+.theme-region td.number {
+    color: var(--c-ink-muted);
+}
+
+/* ------------------------------------------------------- Time-axis charts */
+
+.xchart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--s-2) 0 var(--s-4);
+    font-family: var(--font-ui);
+    font-variant-numeric: var(--figures-tabular);
+}
+
+.xchart text {
+    font-size: 11px;
+    fill: var(--c-ink-faint);
+}
+
+.xchart__grid line {
+    stroke: var(--c-line);
+    stroke-width: 1;
+}
+
+/* A column resting on few publications: still drawn, visibly provisional. */
+.xchart__few {
+    opacity: 0.4;
+}
+
+/* Open access: three fixed colours that also separate in greyscale — dark
+   navy, mid blue, light neutral, the same three as the Open access panel —
+   with "unknown" the recessive one, since it says nothing about the
+   publication, only about OpenAlex. */
+.access-open { fill: var(--c-brand); background: var(--c-brand); }
+.access-closed { fill: var(--c-bar); background: var(--c-bar); }
+.access-unknown { fill: var(--c-line-strong); background: var(--c-line-strong); }
+
+.access-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    font-size: var(--text-xs);
+    color: var(--c-ink-muted);
+}
+
+.access-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+
+.access-legend__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 10px;
+    border-radius: var(--r-xs);
+}
+
+/* Co-authorship: one quantity per chart, so one hue (the bar token). */
+.coauthor-bar {
+    fill: var(--c-bar);
+}
+
+.coauthor-bar--few {
+    fill: var(--c-line);
+}
+
+.coauthor-line {
+    fill: none;
+    stroke: var(--c-brand-soft);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.coauthor-point {
+    fill: var(--c-brand-soft);
+    stroke: var(--c-surface);
+    stroke-width: 1;
+}
+
+.coauthor-point--few {
+    fill: var(--c-surface);
+    stroke: var(--c-ink-faint);
+    stroke-width: 1.5;
+}
