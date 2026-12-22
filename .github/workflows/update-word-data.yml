@@ -1,4 +1,6 @@
 name: Update word cloud data
+# Deploy Pages reads this title: a dry run is not a refresh, and must not date the data.
+run-name: "Update word cloud data${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 # Refreshes the corpus from zmo.de and regenerates the frequency files.
 # Successful completion triggers the validated Deploy Pages workflow.
