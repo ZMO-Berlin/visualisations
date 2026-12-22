@@ -24,7 +24,7 @@
 import { el } from './dom.js';
 import { syncLanguageLink } from './state-url.js';
 
-const STRINGS = {
+export const STRINGS = {
     en: {
         section: 'Visualisations',
         overview: 'Overview',
@@ -157,7 +157,9 @@ export function renderSiteBar() {
     });
 }
 
-renderSiteBar();
-syncLanguageLink();
-
-window.addEventListener('hashchange', syncLanguageLink);
+// Imported without a page by the tests, which compare the two languages.
+if (typeof document !== 'undefined') {
+    renderSiteBar();
+    syncLanguageLink();
+    window.addEventListener('hashchange', syncLanguageLink);
+}

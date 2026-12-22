@@ -20,3 +20,6 @@ Thumbs.db
 
 # Embedding cache written by build_themes.py: rebuilt from the model, not committed
 data_prep/.cache/
+
+# Browser tests (tests/e2e)
+node_modules/

@@ -1,0 +1,37 @@
+name: Set up the project
+description: >-
+  Python, Node.js and the NLTK corpora, as every workflow here needs them.
+  Check the repository out first: a local action is read from the checkout.
+
+inputs:
+  requirements:
+    description: The requirements file to install and to key the pip cache on.
+    default: requirements-test.txt
+  install:
+    description: Set to 'false' to install the requirements in a later step.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7.1.0
+      with:
+        # Pinned to the version the pipeline is developed against.
+        python-version: '3.13'
+        cache: pip
+        cache-dependency-path: requirements*.txt
+
+    - uses: actions/setup-node@v7.1.0
+      with:
+        node-version: '24.18.1'
+
+    # Downloaded by the word cloud generator, and by the check that its output
+    # is current.
+    - uses: actions/cache@v6.1.0
+      with:
+        path: ~/nltk_data
+        key: nltk-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+    - if: inputs.install == 'true'
+      shell: bash
+      run: pip install -r '${{ inputs.requirements }}'

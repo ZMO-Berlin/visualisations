@@ -1,15 +1,16 @@
 version: 2
 
 updates:
-  # GitHub Actions only. The Python pipelines in requirements.txt are pinned
-  # deliberately and run monthly against a live site, so they are reviewed by
-  # hand rather than bumped automatically.
+  # The Python pipelines in requirements.txt are pinned deliberately and run
+  # monthly against a live site, so they are reviewed by hand rather than bumped
+  # automatically. So are the scripts in shared/vendor/ (see its README).
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
     schedule:
-      # Monthly, not weekly: there are four actions in three workflows, and a
-      # PR a week for them would be noise. This lands just before the 1st-of-
-      # the-month data refreshes, so a broken runner shows up before they run.
+      # Monthly, not weekly: there are a handful of actions, and a pull request
+      # a week for them would be noise.
       interval: monthly
       time: "06:00"
       timezone: Europe/Berlin
@@ -24,3 +25,16 @@ updates:
       - fmadore
     commit-message:
       prefix: ci
+
+  # Playwright, which only the browser tests use.
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    assignees:
+      - fmadore
+    commit-message:
+      prefix: test
