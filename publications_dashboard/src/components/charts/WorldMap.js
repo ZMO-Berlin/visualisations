@@ -22,7 +22,7 @@
  */
 
 import { svg, el, mount } from '../../utils/dom.js';
-import { formatNumber } from '../../utils/format.js';
+import { publicationCount } from '../../utils/format.js';
 import { ZOOM_STEP, ZoomGestures, wheelDelta, zoomControls } from '../../utils/zoom.js';
 
 const MAX_ZOOM = 16;
@@ -260,7 +260,7 @@ export class WorldMap {
         const id = event.target.dataset?.id;
         if (!id) return;
         const count = this.counts?.get(id) ?? 0;
-        this.tooltip.show([this.label(id), `${formatNumber(count, this.strings.locale)} ${this.strings.publications}`, this.strings.filterPlace], event);
+        this.tooltip.show([this.label(id), publicationCount(count, this.strings), this.strings.filterPlace], event);
     }
 
     destroy() {

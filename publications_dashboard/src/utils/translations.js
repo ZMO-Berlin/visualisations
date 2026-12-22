@@ -22,6 +22,7 @@ export const translations = {
         retry: 'Try again',
 
         publications: 'publications',
+        publication: 'publication',
         authors: 'authors',
         ofTotal: 'of',
 
@@ -247,6 +248,7 @@ export const translations = {
         retry: 'Erneut versuchen',
 
         publications: 'Publikationen',
+        publication: 'Publikation',
         authors: 'Autorinnen und Autoren',
         ofTotal: 'von',
 

@@ -12,7 +12,7 @@
  */
 
 import { el, mount } from '../../utils/dom.js';
-import { formatNumber } from '../../utils/format.js';
+import { formatNumber, publicationCount } from '../../utils/format.js';
 import { niceTicks } from '../../utils/ticks.js';
 import { roving } from '../../../../shared/roving.js';
 
@@ -119,7 +119,7 @@ export class Timeline {
             }
         }));
 
-        const label = `${year}: ${total} ${this.strings.publications}. ${segments.map(segment => `${this.formatSeries(segment.key)}: ${segment.count}`).join('; ')}`;
+        const label = `${year}: ${publicationCount(total, this.strings)}. ${segments.map(segment => `${this.formatSeries(segment.key)}: ${segment.count}`).join('; ')}`;
 
         return el('button', {
             class: `column${selected ? ' column--selected' : ''}`,
@@ -133,7 +133,7 @@ export class Timeline {
                 // the column itself when the reader arrives by keyboard.
                 focus: event => {
                     const box = event.target.getBoundingClientRect();
-                    this.tooltip.show([String(year), `${total} ${this.strings.publications}`],
+                    this.tooltip.show([String(year), publicationCount(total, this.strings)],
                         { clientX: box.left, clientY: box.top });
                 },
                 blur: () => this.tooltip.hide(),

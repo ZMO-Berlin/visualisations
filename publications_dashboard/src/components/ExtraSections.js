@@ -11,7 +11,7 @@
 
 import { el, svg, mount } from '../utils/dom.js';
 import { fill } from '../utils/translations.js';
-import { formatNumber, formatPercent } from '../utils/format.js';
+import { formatNumber, formatPercent, publicationCount } from '../utils/format.js';
 import { possibleYears } from '../utils/periods.js';
 import { niceTicks } from '../utils/ticks.js';
 import { applyFilters, cloneFilters } from '../store/filters.js';
@@ -135,7 +135,7 @@ export function extraSections({ store, strings, locale, service, openalex, d3, t
                     on: {
                         pointerover: event => {
                             const code = event.target.dataset?.code;
-                            if (code) tooltip.show([name(code), `${number(counts.get(code))} ${strings.publications}`], event);
+                            if (code) tooltip.show([name(code), publicationCount(counts.get(code), strings)], event);
                         },
                         pointermove: event => { if (event.target.dataset?.code) tooltip.move(event); },
                         pointerout: () => tooltip.hide()

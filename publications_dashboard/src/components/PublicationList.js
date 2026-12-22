@@ -8,7 +8,7 @@
  */
 
 import { el, mount } from '../utils/dom.js';
-import { formatNumber } from '../utils/format.js';
+import { publicationCount } from '../utils/format.js';
 import { accessOf } from '../store/filters.js';
 import { Pager } from '../../../shared/pager.js';
 import { roving } from '../../../shared/roving.js';
@@ -68,7 +68,7 @@ export class PublicationList {
         mount(this.container, el('div', {}, [
             el('p', {
                 class: 'list__count',
-                text: `${formatNumber(this.#records.length, this.locale)} ${this.strings.publications}`
+                text: publicationCount(this.#records.length, this.strings)
             }),
             el('ol', { class: 'list' }, page.map(record => this.#item(record))),
             this.pager.control(this.#records.length)

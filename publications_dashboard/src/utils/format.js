@@ -19,6 +19,11 @@ export function formatNumber(value, locale, options) {
     return new Intl.NumberFormat(locale, options).format(value);
 }
 
+/** "1 publication", "1,995 publications". */
+export function publicationCount(count, strings) {
+    return `${formatNumber(count, strings.locale)} ${count === 1 ? strings.publication : strings.publications}`;
+}
+
 /**
  * A share of 0–1 as "50%" or "50 %", whichever the page's language writes.
  * Whole, except a sliver, which would otherwise read "0%".

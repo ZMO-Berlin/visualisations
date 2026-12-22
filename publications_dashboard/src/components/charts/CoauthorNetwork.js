@@ -30,7 +30,7 @@
 
 import { svg, el, mount } from '../../utils/dom.js';
 import { roving } from '../../../../shared/roving.js';
-import { formatNumber, shortName } from '../../utils/format.js';
+import { formatNumber, shortName, publicationCount } from '../../utils/format.js';
 import { graphSignature } from '../../utils/graph-signature.js';
 import { ZOOM_STEP, ZoomGestures, wheelDelta } from '../../utils/zoom.js';
 
@@ -279,7 +279,7 @@ export class CoauthorNetwork {
                 tabindex: '-1',
                 role: 'button',
                 'data-key': node.id,
-                'aria-label': `${node.id}: ${formatNumber(node.count, this.locale)} ${this.strings.publications}`,
+                'aria-label': `${node.id}: ${publicationCount(node.count, this.strings)}`,
                 on: {
                     click: () => this.onSelect(node.id),
                     keydown: event => {
@@ -289,7 +289,7 @@ export class CoauthorNetwork {
                         }
                     },
                     pointerenter: event => this.tooltip.show(
-                        [node.id, `${formatNumber(node.count, this.locale)} ${this.strings.publications}`,
+                        [node.id, publicationCount(node.count, this.strings),
                             person && (person.current ? this.strings.zmoCurrent : this.strings.zmoFormer)], event
                     ),
                     pointermove: event => this.tooltip.move(event),

@@ -6,6 +6,8 @@ import { AppStore } from '../publications_dashboard/src/store/AppStore.js';
 import { coauthorGraph, stackedYearSeries } from '../publications_dashboard/src/utils/aggregate.js';
 import { validateDataset } from '../publications_dashboard/src/utils/contracts.js';
 import { csv } from '../shared/download.js';
+import { getTranslations } from '../publications_dashboard/src/utils/translations.js';
+import { publicationCount } from '../publications_dashboard/src/utils/format.js';
 import { bindLifecycle } from '../shared/state-url.js';
 import { WordCloudLayoutManager } from '../units_wordcloud/src/components/wordcloud/LayoutManager.js';
 
@@ -216,10 +218,14 @@ test('regions and subjects files validate against the committed dataset', async 
 });
 
 test('English and German strings have the same keys', async () => {
-    const { getTranslations } = await import('../publications_dashboard/src/utils/translations.js');
     const keys = locale => Object.keys(getTranslations(locale)).sort();
     assert.deepEqual(keys('de'), keys('en'));
     for (const key of ['oneFilter', 'manyFilters', 'wholeWorld', 'mapScrollHint', 'mapTouchHint', 'filterPlace']) {
         assert.ok(getTranslations('de')[key], key);
     }
+});
+test('one publication is counted in the singular', () => {
+    assert.equal(publicationCount(1, getTranslations('de')), '1 Publikation');
+    assert.equal(publicationCount(1995, getTranslations('en')), '1,995 publications');
+    assert.equal(publicationCount(0, getTranslations('en')), '0 publications');
 });
